@@ -98,10 +98,19 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap }: Props) {
             style={{ transition: "stroke-dashoffset 0.4s ease-out" }}
           />
         </svg>
+        {burst && (
+          <div
+            className="pointer-events-none absolute inset-0 rounded-full animate-complete-burst"
+            style={{
+              background: `radial-gradient(circle, ${ringColor} 0%, transparent 65%)`,
+            }}
+          />
+        )}
         <div
           className={`absolute inset-6 rounded-full flex flex-col items-center justify-center ${
             goldMode ? "bg-gradient-gold/10 shadow-gold-glow" : "bg-gradient-primary/10 shadow-glow"
-          } border border-border/40 backdrop-blur-sm ${pop ? "animate-tap-pop" : ""}`}
+          } border border-border/40 backdrop-blur-sm ${pop ? "animate-tap-pop" : ""} ${burst ? "animate-complete-glow" : ""}`}
+
           style={{
             background: goldMode
               ? "radial-gradient(circle, oklch(0.82 0.13 85 / 0.15), transparent 70%)"
