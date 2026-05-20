@@ -1,15 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Menu, Sparkles } from "lucide-react";
+import { Menu, Sparkles, Library } from "lucide-react";
 import { SideDrawer } from "@/components/SideDrawer";
 import { DhikrCounter } from "@/components/DhikrCounter";
 import {
-  DHUL_HIJJAH_DHIKRS,
   isDhulHijjahFirst10,
   updateStreak,
   useDhikrStore,
-  vibrate,
 } from "@/lib/dhikr-store";
+import { resolveActivePack } from "@/lib/active-pack";
 
 export const Route = createFileRoute("/")({
   component: DhikrPage,
@@ -30,8 +29,10 @@ function DhikrPage() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [goldMode] = useState(() => isDhulHijjahFirst10());
 
-  const dhikrs = goldMode ? DHUL_HIJJAH_DHIKRS : state.dhikrs;
-  const current = dhikrs[state.currentIndex % dhikrs.length];
+  const pack = resolveActivePack(state, goldMode);
+  const dhikrs = pack.dhikrs;
+  const safeIndex = dhikrs.length > 0 ? state.currentIndex % dhikrs.length : 0;
+  const current = dhikrs[safeIndex];
 
   // Swipe handling
   const touchStartX = useRef<number | null>(null);
@@ -46,8 +47,21 @@ function DhikrPage() {
     const dx = e.changedTouches[0].clientX - touchStartX.current;
     const dy = e.changedTouches[0].clientY - touchStartY.current;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
-      if (dx > 0 && touchStartX.current < 40) setDrawerOpen(true);
-      else if (dx < 0 && drawerOpen) setDrawerOpen(false);
+      if (dx > 0 && touchStartX.current < 40) {
+        setDrawerOpen(true);
+      } else if (dx < 0 && drawerOpen) {
+        setDrawerOpen(false);
+      } else if (!drawerOpen && dhikrs.length > 1) {
+        // Swipe left/right to navigate dhikr within pack
+        setState((s) => {
+          const len = dhikrs.length;
+          const nextIndex =
+            dx < 0
+              ? (s.currentIndex + 1) % len
+              : (s.currentIndex - 1 + len) % len;
+          return { ...s, currentIndex: nextIndex, currentCount: 0 };
+        });
+      }
     }
     touchStartX.current = null;
     touchStartY.current = null;
@@ -55,8 +69,10 @@ function DhikrPage() {
 
   const handleTap = () => {
     setState((s) => {
-      const active = goldMode ? DHUL_HIJJAH_DHIKRS : s.dhikrs;
-      const cur = active[s.currentIndex % active.length];
+      const active = resolveActivePack(s, goldMode).dhikrs;
+      if (active.length === 0) return s;
+      const idx = s.currentIndex % active.length;
+      const cur = active[idx];
       const newCount = s.currentCount + 1;
       const todayCounts = {
         ...s.todayCounts,
@@ -66,22 +82,35 @@ function DhikrPage() {
       next = updateStreak(next);
 
       if (newCount >= cur.target) {
-        // Advance to next dhikr; completion vibration + animation handled in DhikrCounter.
         return {
           ...next,
           currentCount: 0,
-          currentIndex: (s.currentIndex + 1) % active.length,
+          currentIndex: (idx + 1) % active.length,
         };
       }
       return next;
     });
   };
 
-  // Reset to first dhikr when entering/leaving gold mode
+  // Reset to first dhikr when entering/leaving gold mode or pack
   useEffect(() => {
     setState((s) => ({ ...s, currentIndex: 0, currentCount: 0 }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [goldMode]);
+  }, [goldMode, pack.id]);
+
+  if (!current) {
+    return (
+      <main className="flex h-dvh flex-col items-center justify-center px-6 text-center">
+        <p className="text-muted-foreground mb-4">This pack is empty.</p>
+        <Link
+          to="/library"
+          className="rounded-full bg-primary text-primary-foreground px-5 py-2 text-sm"
+        >
+          Browse library
+        </Link>
+      </main>
+    );
+  }
 
   return (
     <main
@@ -98,12 +127,24 @@ function DhikrPage() {
         >
           <Menu className="h-5 w-5 text-muted-foreground" />
         </button>
-        {goldMode && (
-          <div className="flex items-center gap-1.5 text-gold text-xs uppercase tracking-widest animate-shimmer-gold">
-            <Sparkles className="h-3.5 w-3.5" />
-            Dhul Hijjah
-          </div>
-        )}
+
+        <Link
+          to="/library"
+          className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.25em] text-muted-foreground/80 hover:text-foreground transition-colors px-3 py-1.5 rounded-full"
+        >
+          {goldMode ? (
+            <span className="flex items-center gap-1.5 text-gold animate-shimmer-gold">
+              <Sparkles className="h-3.5 w-3.5" />
+              Dhul Hijjah
+            </span>
+          ) : (
+            <>
+              <span className="truncate max-w-[180px]">{pack.name}</span>
+              <Library className="h-3 w-3 opacity-60" />
+            </>
+          )}
+        </Link>
+
         <div className="w-11" />
       </header>
 
