@@ -1,0 +1,112 @@
+import { useEffect, useRef, useState } from "react";
+import { Dhikr, vibrate } from "@/lib/dhikr-store";
+
+interface Props {
+  dhikr: Dhikr;
+  count: number;
+  goldMode: boolean;
+  onTap: () => void;
+}
+
+export function DhikrCounter({ dhikr, count, goldMode, onTap }: Props) {
+  const [pop, setPop] = useState(false);
+  const [keyId, setKeyId] = useState(dhikr.id);
+  const progressRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setKeyId(dhikr.id + "-" + Date.now());
+  }, [dhikr.id]);
+
+  const progress = Math.min(count / dhikr.target, 1);
+  const ringColor = goldMode ? "var(--gold)" : "var(--primary)";
+
+  const handleTap = () => {
+    vibrate(15);
+    setPop(true);
+    setTimeout(() => setPop(false), 250);
+    onTap();
+  };
+
+  return (
+    <div
+      key={keyId}
+      onClick={handleTap}
+      role="button"
+      aria-label={`Tap to count ${dhikr.transliteration}`}
+      className="relative flex flex-1 flex-col items-center justify-center w-full px-6 cursor-pointer select-none animate-fade-slide-up"
+    >
+      {/* Dhikr text */}
+      <div className="flex flex-col items-center text-center mb-12">
+        <p
+          className={`font-arabic text-5xl sm:text-6xl leading-tight mb-4 ${
+            goldMode ? "text-gold animate-shimmer-gold" : "text-foreground"
+          }`}
+          dir="rtl"
+        >
+          {dhikr.arabic}
+        </p>
+        <p className="text-lg tracking-wide text-foreground/90">{dhikr.transliteration}</p>
+        <p className="text-xs text-muted-foreground mt-1">{dhikr.meaning}</p>
+      </div>
+
+      {/* Tap circle */}
+      <div className="relative flex items-center justify-center">
+        <div
+          ref={progressRef}
+          className="absolute inset-0 rounded-full animate-pulse-ring"
+          style={{
+            background: `radial-gradient(circle, ${ringColor} 0%, transparent 70%)`,
+            opacity: 0.3,
+          }}
+        />
+        <svg className="w-64 h-64 -rotate-90" viewBox="0 0 200 200">
+          <circle
+            cx="100"
+            cy="100"
+            r="92"
+            fill="none"
+            stroke="var(--border)"
+            strokeWidth="2"
+          />
+          <circle
+            cx="100"
+            cy="100"
+            r="92"
+            fill="none"
+            stroke={ringColor}
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeDasharray={2 * Math.PI * 92}
+            strokeDashoffset={2 * Math.PI * 92 * (1 - progress)}
+            style={{ transition: "stroke-dashoffset 0.4s ease-out" }}
+          />
+        </svg>
+        <div
+          className={`absolute inset-6 rounded-full flex flex-col items-center justify-center ${
+            goldMode ? "bg-gradient-gold/10 shadow-gold-glow" : "bg-gradient-primary/10 shadow-glow"
+          } border border-border/40 backdrop-blur-sm ${pop ? "animate-tap-pop" : ""}`}
+          style={{
+            background: goldMode
+              ? "radial-gradient(circle, oklch(0.82 0.13 85 / 0.15), transparent 70%)"
+              : "radial-gradient(circle, oklch(0.72 0.13 158 / 0.15), transparent 70%)",
+          }}
+        >
+          <span
+            className={`text-7xl font-extralight tabular-nums ${
+              goldMode ? "text-gold" : "text-foreground"
+            }`}
+          >
+            {count}
+          </span>
+          <span className="text-xs text-muted-foreground mt-1 uppercase tracking-widest">
+            of {dhikr.target}
+          </span>
+        </div>
+      </div>
+
+      <p className="mt-12 text-xs text-muted-foreground/70 uppercase tracking-[0.3em]">
+        Tap anywhere
+      </p>
+    </div>
+  );
+}
