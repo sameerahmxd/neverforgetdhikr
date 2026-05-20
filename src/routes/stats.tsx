@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Flame } from "lucide-react";
-import { useDhikrStore, DHUL_HIJJAH_DHIKRS, isDhulHijjahFirst10 } from "@/lib/dhikr-store";
+import { useMemo } from "react";
+import { useDhikrStore } from "@/lib/dhikr-store";
+import { LIBRARY_PACKS } from "@/lib/dhikr-library";
 
 export const Route = createFileRoute("/stats")({
   component: StatsPage,
@@ -14,9 +16,26 @@ export const Route = createFileRoute("/stats")({
 
 function StatsPage() {
   const { state } = useDhikrStore();
-  const goldMode = isDhulHijjahFirst10();
-  const list = goldMode ? DHUL_HIJJAH_DHIKRS : state.dhikrs;
   const total = Object.values(state.todayCounts).reduce((a, b) => a + b, 0);
+
+  // Build a lookup of dhikr id -> readable info, combining library + custom + personal lists.
+  const dhikrInfo = useMemo(() => {
+    const map: Record<string, { arabic: string; transliteration: string }> = {};
+    for (const p of LIBRARY_PACKS) {
+      for (const d of p.dhikrs) map[d.id] = { arabic: d.arabic, transliteration: d.transliteration };
+    }
+    for (const d of state.dhikrs) {
+      map[d.id] = { arabic: d.arabic, transliteration: d.transliteration };
+    }
+    for (const p of state.customPacks) {
+      for (const d of p.dhikrs) map[d.id] = { arabic: d.arabic, transliteration: d.transliteration };
+    }
+    return map;
+  }, [state.dhikrs, state.customPacks]);
+
+  const breakdown = Object.entries(state.todayCounts)
+    .filter(([, c]) => c > 0)
+    .sort((a, b) => b[1] - a[1]);
 
   return (
     <main className="min-h-dvh px-6 py-6 max-w-md mx-auto">
@@ -51,18 +70,25 @@ function StatsPage() {
         <p className="text-xs uppercase tracking-widest text-muted-foreground px-2 mb-2">
           Today's breakdown
         </p>
-        {list.map((d) => {
-          const c = state.todayCounts[d.id] ?? 0;
+        {breakdown.length === 0 && (
+          <p className="text-xs text-muted-foreground/70 text-center py-8 italic">
+            No dhikr counted yet today.
+          </p>
+        )}
+        {breakdown.map(([id, c]) => {
+          const info = dhikrInfo[id];
           return (
             <div
-              key={d.id}
+              key={id}
               className="flex items-center justify-between rounded-2xl bg-card/60 border border-border px-5 py-4"
             >
-              <div>
-                <p className="font-arabic text-xl" dir="rtl">
-                  {d.arabic}
+              <div className="min-w-0">
+                <p className="font-arabic text-xl truncate" dir="rtl">
+                  {info?.arabic ?? id}
                 </p>
-                <p className="text-xs text-muted-foreground">{d.transliteration}</p>
+                <p className="text-xs text-muted-foreground truncate">
+                  {info?.transliteration ?? ""}
+                </p>
               </div>
               <p className="text-2xl font-light tabular-nums text-primary">{c}</p>
             </div>
