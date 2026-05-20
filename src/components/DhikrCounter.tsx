@@ -10,22 +10,39 @@ interface Props {
 
 export function DhikrCounter({ dhikr, count, goldMode, onTap }: Props) {
   const [pop, setPop] = useState(false);
+  const [burst, setBurst] = useState(false);
   const [keyId, setKeyId] = useState(dhikr.id);
   const progressRef = useRef<HTMLDivElement>(null);
+  const prevCountRef = useRef(count);
 
   useEffect(() => {
     setKeyId(dhikr.id + "-" + Date.now());
   }, [dhikr.id]);
 
+  // Detect completion: count reset to 0 after being > 0 means target was hit.
+  useEffect(() => {
+    const prev = prevCountRef.current;
+    if (prev > 0 && count === 0) {
+      // Stronger, distinct completion vibration pattern.
+      vibrate([40, 50, 80, 50, 40]);
+      setBurst(true);
+      const t = setTimeout(() => setBurst(false), 900);
+      return () => clearTimeout(t);
+    }
+    prevCountRef.current = count;
+  }, [count]);
+
   const progress = Math.min(count / dhikr.target, 1);
   const ringColor = goldMode ? "var(--gold)" : "var(--primary)";
 
   const handleTap = () => {
-    vibrate(15);
+    // Soft tap vibration on every tap.
+    vibrate(12);
     setPop(true);
     setTimeout(() => setPop(false), 250);
     onTap();
   };
+
 
   return (
     <div
