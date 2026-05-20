@@ -92,6 +92,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "Dhikr — Peaceful Remembrance of Allah" },
+      { name: "description", content: "Dhikr Space is a modern, minimal Islamic Dhikr PWA for focused spiritual remembrance." },
+      { property: "og:description", content: "Dhikr Space is a modern, minimal Islamic Dhikr PWA for focused spiritual remembrance." },
+      { name: "twitter:description", content: "Dhikr Space is a modern, minimal Islamic Dhikr PWA for focused spiritual remembrance." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/fe8057c8-9a95-4054-a289-7ea5cfa87673/id-preview-a6bbc58b--af63cfec-dda7-4937-b47a-2cb06e31fb45.lovable.app-1779260122829.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/fe8057c8-9a95-4054-a289-7ea5cfa87673/id-preview-a6bbc58b--af63cfec-dda7-4937-b47a-2cb06e31fb45.lovable.app-1779260122829.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
