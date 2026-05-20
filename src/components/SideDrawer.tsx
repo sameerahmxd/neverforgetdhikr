@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, BarChart3, Settings, Heart, X } from "lucide-react";
+import { Home, BarChart3, Settings, Heart, X, Library } from "lucide-react";
 import { useEffect } from "react";
 
 interface Props {
@@ -10,9 +10,10 @@ interface Props {
 
 const items = [
   { to: "/", label: "Dhikr", icon: Home },
+  { to: "/library", label: "Library", icon: Library },
   { to: "/stats", label: "Statistics", icon: BarChart3 },
   { to: "/settings", label: "Customize", icon: Settings },
-];
+] as const;
 
 export function SideDrawer({ open, onClose, streak }: Props) {
   const location = useLocation();
