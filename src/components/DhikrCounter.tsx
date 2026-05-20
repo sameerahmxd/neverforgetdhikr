@@ -10,22 +10,39 @@ interface Props {
 
 export function DhikrCounter({ dhikr, count, goldMode, onTap }: Props) {
   const [pop, setPop] = useState(false);
+  const [burst, setBurst] = useState(false);
   const [keyId, setKeyId] = useState(dhikr.id);
   const progressRef = useRef<HTMLDivElement>(null);
+  const prevCountRef = useRef(count);
 
   useEffect(() => {
     setKeyId(dhikr.id + "-" + Date.now());
   }, [dhikr.id]);
 
+  // Detect completion: count reset to 0 after being > 0 means target was hit.
+  useEffect(() => {
+    const prev = prevCountRef.current;
+    if (prev > 0 && count === 0) {
+      // Stronger, distinct completion vibration pattern.
+      vibrate([40, 50, 80, 50, 40]);
+      setBurst(true);
+      const t = setTimeout(() => setBurst(false), 900);
+      return () => clearTimeout(t);
+    }
+    prevCountRef.current = count;
+  }, [count]);
+
   const progress = Math.min(count / dhikr.target, 1);
   const ringColor = goldMode ? "var(--gold)" : "var(--primary)";
 
   const handleTap = () => {
-    vibrate(15);
+    // Soft tap vibration on every tap.
+    vibrate(12);
     setPop(true);
     setTimeout(() => setPop(false), 250);
     onTap();
   };
+
 
   return (
     <div
@@ -81,10 +98,19 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap }: Props) {
             style={{ transition: "stroke-dashoffset 0.4s ease-out" }}
           />
         </svg>
+        {burst && (
+          <div
+            className="pointer-events-none absolute inset-0 rounded-full animate-complete-burst"
+            style={{
+              background: `radial-gradient(circle, ${ringColor} 0%, transparent 65%)`,
+            }}
+          />
+        )}
         <div
           className={`absolute inset-6 rounded-full flex flex-col items-center justify-center ${
             goldMode ? "bg-gradient-gold/10 shadow-gold-glow" : "bg-gradient-primary/10 shadow-glow"
-          } border border-border/40 backdrop-blur-sm ${pop ? "animate-tap-pop" : ""}`}
+          } border border-border/40 backdrop-blur-sm ${pop ? "animate-tap-pop" : ""} ${burst ? "animate-complete-glow" : ""}`}
+
           style={{
             background: goldMode
               ? "radial-gradient(circle, oklch(0.82 0.13 85 / 0.15), transparent 70%)"

@@ -66,10 +66,7 @@ function DhikrPage() {
       next = updateStreak(next);
 
       if (newCount >= cur.target) {
-        // Advance to next dhikr after a brief moment of completion
-        setTimeout(() => {
-          vibrate([20, 40, 20]);
-        }, 0);
+        // Advance to next dhikr; completion vibration + animation handled in DhikrCounter.
         return {
           ...next,
           currentCount: 0,
