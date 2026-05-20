@@ -1,0 +1,175 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, GripVertical, Plus, Trash2, RotateCcw } from "lucide-react";
+import { useState } from "react";
+import { Dhikr, DEFAULT_DHIKRS, useDhikrStore } from "@/lib/dhikr-store";
+
+export const Route = createFileRoute("/settings")({
+  component: SettingsPage,
+  head: () => ({
+    meta: [
+      { title: "Customize — Dhikr" },
+      { name: "description", content: "Create, edit, reorder and set targets for your dhikr." },
+    ],
+  }),
+});
+
+function SettingsPage() {
+  const { state, setState } = useDhikrStore();
+  const [dragId, setDragId] = useState<string | null>(null);
+
+  const update = (id: string, patch: Partial<Dhikr>) => {
+    setState((s) => ({
+      ...s,
+      dhikrs: s.dhikrs.map((d) => (d.id === id ? { ...d, ...patch } : d)),
+    }));
+  };
+
+  const remove = (id: string) => {
+    setState((s) => ({
+      ...s,
+      dhikrs: s.dhikrs.filter((d) => d.id !== id),
+      currentIndex: 0,
+      currentCount: 0,
+    }));
+  };
+
+  const add = () => {
+    const id = "custom-" + Date.now();
+    setState((s) => ({
+      ...s,
+      dhikrs: [
+        ...s.dhikrs,
+        {
+          id,
+          arabic: "",
+          transliteration: "New dhikr",
+          meaning: "",
+          target: 33,
+        },
+      ],
+    }));
+  };
+
+  const reset = () => {
+    setState((s) => ({
+      ...s,
+      dhikrs: DEFAULT_DHIKRS,
+      currentIndex: 0,
+      currentCount: 0,
+    }));
+  };
+
+  const reorder = (overId: string) => {
+    if (!dragId || dragId === overId) return;
+    setState((s) => {
+      const list = [...s.dhikrs];
+      const from = list.findIndex((d) => d.id === dragId);
+      const to = list.findIndex((d) => d.id === overId);
+      if (from < 0 || to < 0) return s;
+      const [item] = list.splice(from, 1);
+      list.splice(to, 0, item);
+      return { ...s, dhikrs: list };
+    });
+  };
+
+  return (
+    <main className="min-h-dvh px-5 py-6 max-w-md mx-auto pb-32">
+      <header className="flex items-center justify-between mb-8">
+        <div className="flex items-center gap-2">
+          <Link
+            to="/"
+            className="p-2 -ml-2 rounded-full hover:bg-accent transition-colors"
+            aria-label="Back"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Link>
+          <h1 className="text-lg font-medium tracking-tight">Customize</h1>
+        </div>
+        <button
+          onClick={reset}
+          className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+          Reset
+        </button>
+      </header>
+
+      <p className="text-xs text-muted-foreground px-1 mb-4">
+        Drag to reorder. Edit Arabic, transliteration and target count.
+      </p>
+
+      <div className="space-y-3">
+        {state.dhikrs.map((d) => (
+          <div
+            key={d.id}
+            draggable
+            onDragStart={() => setDragId(d.id)}
+            onDragOver={(e) => {
+              e.preventDefault();
+              reorder(d.id);
+            }}
+            onDragEnd={() => setDragId(null)}
+            className={`rounded-2xl bg-card border border-border p-4 transition-opacity ${
+              dragId === d.id ? "opacity-50" : ""
+            }`}
+          >
+            <div className="flex items-start gap-3">
+              <GripVertical className="h-5 w-5 text-muted-foreground mt-2 cursor-grab" />
+              <div className="flex-1 space-y-2">
+                <input
+                  dir="rtl"
+                  value={d.arabic}
+                  onChange={(e) => update(d.id, { arabic: e.target.value })}
+                  placeholder="العربية"
+                  className="w-full bg-transparent font-arabic text-2xl text-right outline-none border-b border-border/50 pb-1 focus:border-primary"
+                />
+                <input
+                  value={d.transliteration}
+                  onChange={(e) => update(d.id, { transliteration: e.target.value })}
+                  placeholder="Transliteration"
+                  className="w-full bg-transparent text-sm outline-none border-b border-border/50 pb-1 focus:border-primary"
+                />
+                <input
+                  value={d.meaning}
+                  onChange={(e) => update(d.id, { meaning: e.target.value })}
+                  placeholder="Meaning (optional)"
+                  className="w-full bg-transparent text-xs text-muted-foreground outline-none border-b border-border/50 pb-1 focus:border-primary"
+                />
+                <div className="flex items-center justify-between pt-2">
+                  <label className="text-xs text-muted-foreground uppercase tracking-wider">
+                    Target
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={9999}
+                    value={d.target}
+                    onChange={(e) =>
+                      update(d.id, { target: Math.max(1, Number(e.target.value) || 1) })
+                    }
+                    className="w-20 bg-input rounded-lg px-3 py-1.5 text-right tabular-nums outline-none focus:ring-2 focus:ring-primary"
+                  />
+                </div>
+              </div>
+              <button
+                onClick={() => remove(d.id)}
+                className="p-2 text-muted-foreground hover:text-destructive transition-colors"
+                aria-label="Remove"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <button
+        onClick={add}
+        className="mt-6 w-full flex items-center justify-center gap-2 rounded-2xl border border-dashed border-border py-4 text-sm text-muted-foreground hover:text-foreground hover:border-primary transition-colors"
+      >
+        <Plus className="h-4 w-4" />
+        Add dhikr
+      </button>
+    </main>
+  );
+}
