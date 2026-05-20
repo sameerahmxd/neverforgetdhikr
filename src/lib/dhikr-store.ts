@@ -8,17 +8,28 @@ export interface Dhikr {
   target: number;
 }
 
-export interface AppState {
+export interface CustomPack {
+  id: string;
+  name: string;
+  description?: string;
   dhikrs: Dhikr[];
+}
+
+export interface AppState {
+  /** Editable list backing the "my dhikr" custom pack (legacy field, kept for Settings). */
+  dhikrs: Dhikr[];
+  /** ID of the currently active pack — library pack id, "custom:<id>", or "my-dhikrs". */
+  activePackId: string;
   currentIndex: number;
   currentCount: number;
   todayKey: string;
-  todayCounts: Record<string, number>; // dhikrId -> count today
+  todayCounts: Record<string, number>;
   streak: number;
   lastActiveDate: string | null;
+  customPacks: CustomPack[];
 }
 
-const STORAGE_KEY = "dhikr-app-state-v1";
+const STORAGE_KEY = "dhikr-app-state-v2";
 
 export const DEFAULT_DHIKRS: Dhikr[] = [
   {
@@ -86,40 +97,49 @@ function todayStr(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+function defaultState(): AppState {
+  return {
+    dhikrs: DEFAULT_DHIKRS,
+    activePackId: "basic-tasbeeh",
+    currentIndex: 0,
+    currentCount: 0,
+    todayKey: todayStr(),
+    todayCounts: {},
+    streak: 0,
+    lastActiveDate: null,
+    customPacks: [],
+  };
+}
+
 function loadState(): AppState {
-  if (typeof window === "undefined") {
-    return {
-      dhikrs: DEFAULT_DHIKRS,
-      currentIndex: 0,
-      currentCount: 0,
-      todayKey: todayStr(),
-      todayCounts: {},
-      streak: 0,
-      lastActiveDate: null,
-    };
-  }
+  if (typeof window === "undefined") return defaultState();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) throw new Error("no state");
-    const parsed = JSON.parse(raw) as AppState;
-    // Reset today counts if new day
-    const today = todayStr();
-    if (parsed.todayKey !== today) {
-      parsed.todayKey = today;
-      parsed.todayCounts = {};
-      parsed.currentCount = 0;
+    if (!raw) {
+      // Migrate from v1 if present
+      const legacy = localStorage.getItem("dhikr-app-state-v1");
+      if (legacy) {
+        const parsed = JSON.parse(legacy);
+        const merged: AppState = {
+          ...defaultState(),
+          ...parsed,
+          customPacks: [],
+          activePackId: "basic-tasbeeh",
+        };
+        return merged;
+      }
+      return defaultState();
     }
-    return parsed;
+    const parsed = JSON.parse(raw) as AppState;
+    const merged: AppState = { ...defaultState(), ...parsed };
+    if (merged.todayKey !== todayStr()) {
+      merged.todayKey = todayStr();
+      merged.todayCounts = {};
+      merged.currentCount = 0;
+    }
+    return merged;
   } catch {
-    return {
-      dhikrs: DEFAULT_DHIKRS,
-      currentIndex: 0,
-      currentCount: 0,
-      todayKey: todayStr(),
-      todayCounts: {},
-      streak: 0,
-      lastActiveDate: null,
-    };
+    return defaultState();
   }
 }
 
@@ -142,10 +162,6 @@ export function useDhikrStore() {
   return { state, setState: update };
 }
 
-/**
- * Approximate Islamic calendar Dhul Hijjah detection (first 10 days).
- * Uses Intl.DateTimeFormat with islamic-umalqura calendar.
- */
 export function isDhulHijjahFirst10(date = new Date()): boolean {
   try {
     const fmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
