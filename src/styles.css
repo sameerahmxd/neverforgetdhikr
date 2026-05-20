@@ -170,3 +170,21 @@
   50% { filter: drop-shadow(0 0 24px oklch(0.82 0.13 85 / 0.7)); }
 }
 .animate-shimmer-gold { animation: shimmer-gold 3s ease-in-out infinite; }
+
+@keyframes complete-burst {
+  0%   { transform: scale(1);    opacity: 0.9; }
+  40%  { transform: scale(1.18); opacity: 0.5; }
+  100% { transform: scale(1.6);  opacity: 0; }
+}
+.animate-complete-burst {
+  animation: complete-burst 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes complete-glow {
+  0%   { transform: scale(1);    filter: brightness(1); }
+  35%  { transform: scale(1.06); filter: brightness(1.35); }
+  100% { transform: scale(1);    filter: brightness(1); }
+}
+.animate-complete-glow {
+  animation: complete-glow 0.9s ease-out;
+}
