@@ -38,8 +38,6 @@ export type DhikrCategoryId = (typeof CATEGORY_DEFINITIONS)[number]["id"];
 
 export const CATEGORIES = CATEGORY_DEFINITIONS.map((category) => category.name);
 
-const categoryName = (id: string) => CATEGORY_DEFINITIONS.find((category) => category.id === id)?.name ?? id;
-
 function dhikr(category: DhikrCategoryId, item: Omit<Dhikr, "category">): Dhikr {
   return { ...item, category };
 }
