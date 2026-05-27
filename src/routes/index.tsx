@@ -3,12 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { Menu, Sparkles, Library } from "lucide-react";
 import { SideDrawer } from "@/components/SideDrawer";
 import { DhikrCounter } from "@/components/DhikrCounter";
-import {
-  isDhulHijjahFirst10,
-  updateStreak,
-  useDhikrStore,
-} from "@/lib/dhikr-store";
-import { resolveActivePack } from "@/lib/active-pack";
+import { updateStreak, useDhikrStore } from "@/lib/dhikr-store";
+import { chooseNextDhikr, resolveActivePack } from "@/lib/active-pack";
 
 export const Route = createFileRoute("/")({
   component: DhikrPage,
@@ -27,12 +23,12 @@ export const Route = createFileRoute("/")({
 function DhikrPage() {
   const { state, setState } = useDhikrStore();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [goldMode] = useState(() => isDhulHijjahFirst10());
 
-  const pack = resolveActivePack(state, goldMode);
+  const pack = resolveActivePack(state);
   const dhikrs = pack.dhikrs;
   const safeIndex = dhikrs.length > 0 ? state.currentIndex % dhikrs.length : 0;
-  const current = dhikrs[safeIndex];
+  const current = dhikrs.find((d) => d.id === state.currentDhikrId) ?? dhikrs[safeIndex];
+  const goldMode = state.settings.dhulHijjahMode;
 
   // Swipe handling
   const touchStartX = useRef<number | null>(null);
@@ -52,14 +48,24 @@ function DhikrPage() {
       } else if (dx < 0 && drawerOpen) {
         setDrawerOpen(false);
       } else if (!drawerOpen && dhikrs.length > 1) {
-        // Swipe left/right to navigate dhikr within pack
         setState((s) => {
+          if (s.settings.rotationMode === "balanced") {
+            const next = chooseNextDhikr(s);
+            if (!next) return s;
+            return {
+              ...s,
+              currentDhikrId: next.dhikr.id,
+              currentIndex: dhikrs.findIndex((d) => d.id === next.dhikr.id),
+              currentCount: 0,
+              rotationHistory: next.history,
+            };
+          }
           const len = dhikrs.length;
           const nextIndex =
             dx < 0
               ? (s.currentIndex + 1) % len
               : (s.currentIndex - 1 + len) % len;
-          return { ...s, currentIndex: nextIndex, currentCount: 0 };
+          return { ...s, currentIndex: nextIndex, currentDhikrId: dhikrs[nextIndex]?.id, currentCount: 0 };
         });
       }
     }
@@ -69,9 +75,10 @@ function DhikrPage() {
 
   const handleTap = () => {
     setState((s) => {
-      const active = resolveActivePack(s, goldMode).dhikrs;
+      const active = resolveActivePack(s).dhikrs;
       if (active.length === 0) return s;
-      const idx = s.currentIndex % active.length;
+      const byId = s.currentDhikrId ? active.findIndex((d) => d.id === s.currentDhikrId) : -1;
+      const idx = byId >= 0 ? byId : s.currentIndex % active.length;
       const cur = active[idx];
       const newCount = s.currentCount + 1;
       const todayCounts = {
@@ -82,21 +89,48 @@ function DhikrPage() {
       next = updateStreak(next);
 
       if (newCount >= cur.target) {
+        if (s.settings.rotationMode === "balanced") {
+          const selected = chooseNextDhikr(next);
+          if (selected) {
+            return {
+              ...next,
+              currentCount: 0,
+              currentDhikrId: selected.dhikr.id,
+              currentIndex: active.findIndex((d) => d.id === selected.dhikr.id),
+              rotationHistory: selected.history,
+            };
+          }
+        }
+        const nextIndex = (idx + 1) % active.length;
         return {
           ...next,
           currentCount: 0,
-          currentIndex: (idx + 1) % active.length,
+          currentIndex: nextIndex,
+          currentDhikrId: active[nextIndex]?.id,
         };
       }
       return next;
     });
   };
 
-  // Reset to first dhikr when entering/leaving gold mode or pack
+  // Ensure the active session always points to a valid dhikr when pack/settings change.
   useEffect(() => {
-    setState((s) => ({ ...s, currentIndex: 0, currentCount: 0 }));
+    setState((s) => {
+      const active = resolveActivePack(s).dhikrs;
+      if (active.length === 0) return s;
+      if (s.currentDhikrId && active.some((d) => d.id === s.currentDhikrId)) return s;
+      const selected = s.settings.rotationMode === "balanced" ? chooseNextDhikr(s) : null;
+      const first = selected?.dhikr ?? active[0];
+      return {
+        ...s,
+        currentIndex: active.findIndex((d) => d.id === first.id),
+        currentDhikrId: first.id,
+        currentCount: 0,
+        rotationHistory: selected?.history ?? s.rotationHistory,
+      };
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [goldMode, pack.id]);
+  }, [pack.id, state.settings.rotationMode, state.settings.enabledCategories.join("|"), state.settings.dhulHijjahMode]);
 
   if (!current) {
     return (

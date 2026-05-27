@@ -6,6 +6,8 @@ export interface Dhikr {
   transliteration: string;
   meaning: string;
   target: number;
+  /** Primary library category. Custom adhkar may omit it. */
+  category?: string;
 }
 
 export interface CustomPack {
@@ -15,11 +17,29 @@ export interface CustomPack {
   dhikrs: Dhikr[];
 }
 
+export type RotationMode = "balanced" | "focused";
+
+export interface SessionSettings {
+  rotationMode: RotationMode;
+  enabledCategories: string[];
+  favoriteCategories: string[];
+  startupCategory: string;
+  dhulHijjahMode: boolean;
+  targetOverrides: Record<string, number>;
+}
+
+export interface RotationHistory {
+  dhikrIds: string[];
+  categoryIds: string[];
+}
+
 export interface AppState {
   /** Editable list backing the "my dhikr" custom pack (legacy field, kept for Settings). */
   dhikrs: Dhikr[];
   /** ID of the currently active pack — library pack id, "custom:<id>", or "my-dhikrs". */
   activePackId: string;
+  /** ID of the dhikr currently displayed by the dynamic rotation engine. */
+  currentDhikrId?: string;
   currentIndex: number;
   currentCount: number;
   todayKey: string;
@@ -27,9 +47,39 @@ export interface AppState {
   streak: number;
   lastActiveDate: string | null;
   customPacks: CustomPack[];
+  settings: SessionSettings;
+  rotationHistory: RotationHistory;
 }
 
 const STORAGE_KEY = "dhikr-app-state-v2";
+
+export const BALANCED_PACK_ID = "balanced-mixed";
+
+const DEFAULT_ENABLED_CATEGORIES = [
+  "tasbeeh",
+  "istighfar",
+  "salawat",
+  "morning",
+  "evening",
+  "sleep",
+  "after-salah",
+  "tawbah",
+  "stress-relief",
+  "study-focus",
+  "gratitude",
+  "tawakkul",
+];
+
+function defaultSettings(): SessionSettings {
+  return {
+    rotationMode: "balanced",
+    enabledCategories: DEFAULT_ENABLED_CATEGORIES,
+    favoriteCategories: ["tasbeeh", "istighfar", "salawat"],
+    startupCategory: "balanced",
+    dhulHijjahMode: false,
+    targetOverrides: {},
+  };
+}
 
 export const DEFAULT_DHIKRS: Dhikr[] = [
   {
@@ -100,7 +150,7 @@ function todayStr(): string {
 function defaultState(): AppState {
   return {
     dhikrs: DEFAULT_DHIKRS,
-    activePackId: "basic-tasbeeh",
+    activePackId: BALANCED_PACK_ID,
     currentIndex: 0,
     currentCount: 0,
     todayKey: todayStr(),
@@ -108,6 +158,8 @@ function defaultState(): AppState {
     streak: 0,
     lastActiveDate: null,
     customPacks: [],
+    settings: defaultSettings(),
+    rotationHistory: { dhikrIds: [], categoryIds: [] },
   };
 }
 
@@ -124,14 +176,27 @@ function loadState(): AppState {
           ...defaultState(),
           ...parsed,
           customPacks: [],
-          activePackId: "basic-tasbeeh",
+          activePackId: BALANCED_PACK_ID,
+          settings: defaultSettings(),
+          rotationHistory: { dhikrIds: [], categoryIds: [] },
         };
         return merged;
       }
       return defaultState();
     }
     const parsed = JSON.parse(raw) as AppState;
-    const merged: AppState = { ...defaultState(), ...parsed };
+    const merged: AppState = {
+      ...defaultState(),
+      ...parsed,
+      settings: { ...defaultSettings(), ...(parsed.settings ?? {}) },
+      rotationHistory: {
+        dhikrIds: parsed.rotationHistory?.dhikrIds ?? [],
+        categoryIds: parsed.rotationHistory?.categoryIds ?? [],
+      },
+    };
+    if (!Array.isArray(merged.settings.enabledCategories) || merged.settings.enabledCategories.length === 0) {
+      merged.settings.enabledCategories = DEFAULT_ENABLED_CATEGORIES;
+    }
     if (merged.todayKey !== todayStr()) {
       merged.todayKey = todayStr();
       merged.todayCounts = {};
@@ -195,4 +260,14 @@ export function updateStreak(state: AppState): AppState {
   const yStr = yesterday.toISOString().slice(0, 10);
   const newStreak = state.lastActiveDate === yStr ? state.streak + 1 : 1;
   return { ...state, lastActiveDate: today, streak: newStreak };
+}
+
+/** Return the effective target for a dhikr in a pack, respecting user overrides. */
+export function effectiveTarget(
+  packId: string,
+  dhikrId: string,
+  defaultTarget: number,
+  settings: SessionSettings
+): number {
+  return settings.targetOverrides[`${packId}__${dhikrId}`] ?? defaultTarget;
 }

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Check, Plus, Trash2, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
-import { LIBRARY_PACKS, CATEGORIES } from "@/lib/dhikr-library";
+import { BALANCED_LIBRARY_PACK_ID, LIBRARY_PACKS, CATEGORIES } from "@/lib/dhikr-library";
 import { MY_DHIKRS_PACK_ID } from "@/lib/active-pack";
 import { useDhikrStore, type CustomPack } from "@/lib/dhikr-store";
 
@@ -57,7 +57,7 @@ function LibraryPage() {
     setState((s) => ({
       ...s,
       customPacks: s.customPacks.filter((p) => p.id !== id),
-      activePackId: s.activePackId === "custom:" + id ? "basic-tasbeeh" : s.activePackId,
+      activePackId: s.activePackId === "custom:" + id ? BALANCED_LIBRARY_PACK_ID : s.activePackId,
     }));
   };
 

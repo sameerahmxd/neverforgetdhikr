@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, GripVertical, Plus, Trash2, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { Dhikr, DEFAULT_DHIKRS, useDhikrStore } from "@/lib/dhikr-store";
+import { CATEGORY_DEFINITIONS } from "@/lib/dhikr-library";
+import { startupPackId } from "@/lib/active-pack";
 
 export const Route = createFileRoute("/settings")({
   component: SettingsPage,
@@ -72,6 +74,36 @@ function SettingsPage() {
     });
   };
 
+  const toggleCategory = (id: string) => {
+    setState((s) => {
+      const enabled = s.settings.enabledCategories.includes(id)
+        ? s.settings.enabledCategories.filter((category) => category !== id)
+        : [...s.settings.enabledCategories, id];
+      return {
+        ...s,
+        currentCount: 0,
+        currentDhikrId: undefined,
+        settings: {
+          ...s.settings,
+          enabledCategories: enabled.length > 0 ? enabled : s.settings.enabledCategories,
+        },
+      };
+    });
+  };
+
+  const toggleFavorite = (id: string) => {
+    setState((s) => ({
+      ...s,
+      currentDhikrId: undefined,
+      settings: {
+        ...s.settings,
+        favoriteCategories: s.settings.favoriteCategories.includes(id)
+          ? s.settings.favoriteCategories.filter((category) => category !== id)
+          : [...s.settings.favoriteCategories, id],
+      },
+    }));
+  };
+
   return (
     <main className="min-h-dvh px-5 py-6 max-w-md mx-auto pb-32">
       <header className="flex items-center justify-between mb-8">
@@ -97,6 +129,124 @@ function SettingsPage() {
       <p className="text-xs text-muted-foreground px-1 mb-4">
         Drag to reorder. Edit Arabic, transliteration and target count.
       </p>
+
+      <section className="mb-8 space-y-4 rounded-2xl bg-card border border-border p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-medium">Rotation</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Balanced random or focused sequence</p>
+          </div>
+          <button
+            onClick={() =>
+              setState((s) => ({
+                ...s,
+                currentCount: 0,
+                currentDhikrId: undefined,
+                settings: {
+                  ...s.settings,
+                  rotationMode: s.settings.rotationMode === "balanced" ? "focused" : "balanced",
+                },
+              }))
+            }
+            className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground"
+          >
+            {state.settings.rotationMode === "balanced" ? "Random" : "Focused"}
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-medium">Dhul Hijjah mode</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Optional only, never automatic</p>
+          </div>
+          <button
+            onClick={() =>
+              setState((s) => ({
+                ...s,
+                currentCount: 0,
+                currentDhikrId: undefined,
+                settings: { ...s.settings, dhulHijjahMode: !s.settings.dhulHijjahMode },
+              }))
+            }
+            className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
+              state.settings.dhulHijjahMode
+                ? "border-primary bg-primary/10 text-primary"
+                : "border-border text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {state.settings.dhulHijjahMode ? "On" : "Off"}
+          </button>
+        </div>
+
+        <label className="block">
+          <span className="text-xs uppercase tracking-widest text-muted-foreground">Startup category</span>
+          <select
+            value={state.settings.startupCategory}
+            onChange={(e) => {
+              const startupCategory = e.target.value;
+              setState((s) => ({
+                ...s,
+                activePackId: startupPackId(startupCategory),
+                currentCount: 0,
+                currentDhikrId: undefined,
+                settings: { ...s.settings, startupCategory },
+              }));
+            }}
+            className="mt-2 w-full rounded-xl bg-input border border-border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
+          >
+            <option value="balanced">Balanced Dhikr</option>
+            {CATEGORY_DEFINITIONS.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div>
+          <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Enabled categories</p>
+          <div className="flex flex-wrap gap-2">
+            {CATEGORY_DEFINITIONS.filter((category) => category.id !== "dhul-hijjah").map((category) => {
+              const active = state.settings.enabledCategories.includes(category.id);
+              return (
+                <button
+                  key={category.id}
+                  onClick={() => toggleCategory(category.id)}
+                  className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                    active
+                      ? "border-primary/50 bg-primary/10 text-foreground"
+                      : "border-border text-muted-foreground/60"
+                  }`}
+                >
+                  {category.name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div>
+          <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Favorites</p>
+          <div className="flex flex-wrap gap-2">
+            {CATEGORY_DEFINITIONS.filter((category) => category.id !== "dhul-hijjah").map((category) => {
+              const active = state.settings.favoriteCategories.includes(category.id);
+              return (
+                <button
+                  key={category.id}
+                  onClick={() => toggleFavorite(category.id)}
+                  className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                    active
+                      ? "border-gold/60 bg-gold/10 text-gold"
+                      : "border-border text-muted-foreground/60"
+                  }`}
+                >
+                  {category.name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
       <div className="space-y-3">
         {state.dhikrs.map((d) => (
