@@ -44,6 +44,22 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap }: Props) {
   };
 
 
+  // Auto-size Arabic and transliteration based on content length to avoid clipping.
+  const arabicLen = dhikr.arabic.length;
+  const arabicSizeClass =
+    arabicLen <= 18
+      ? "text-5xl sm:text-6xl leading-snug"
+      : arabicLen <= 36
+        ? "text-4xl sm:text-5xl leading-snug"
+        : arabicLen <= 70
+          ? "text-3xl sm:text-4xl leading-relaxed"
+          : arabicLen <= 120
+            ? "text-2xl sm:text-3xl leading-loose"
+            : "text-xl sm:text-2xl leading-loose";
+  const translitLen = dhikr.transliteration.length;
+  const translitSizeClass =
+    translitLen <= 30 ? "text-lg" : translitLen <= 60 ? "text-base" : "text-sm";
+
   return (
     <div
       key={keyId}
@@ -53,17 +69,20 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap }: Props) {
       className="relative flex flex-1 flex-col items-center justify-center w-full px-6 cursor-pointer select-none animate-fade-slide-up"
     >
       {/* Dhikr text */}
-      <div className="flex flex-col items-center text-center mb-12">
+      <div className="flex flex-col items-center text-center mb-10 w-full max-w-[34rem]">
         <p
-          className={`font-arabic text-5xl sm:text-6xl leading-tight mb-4 ${
+          className={`font-arabic ${arabicSizeClass} mb-4 break-words whitespace-pre-wrap ${
             goldMode ? "text-gold animate-shimmer-gold" : "text-foreground"
           }`}
           dir="rtl"
+          style={{ wordSpacing: "0.05em" }}
         >
           {dhikr.arabic}
         </p>
-        <p className="text-lg tracking-wide text-foreground/90">{dhikr.transliteration}</p>
-        <p className="text-xs text-muted-foreground mt-1">{dhikr.meaning}</p>
+        <p className={`${translitSizeClass} tracking-wide text-foreground/90 break-words`}>
+          {dhikr.transliteration}
+        </p>
+        <p className="text-xs text-muted-foreground mt-1 break-words">{dhikr.meaning}</p>
       </div>
 
       {/* Tap circle */}

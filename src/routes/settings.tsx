@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, GripVertical, Plus, Trash2, RotateCcw } from "lucide-react";
-import { useState } from "react";
-import { Dhikr, DEFAULT_DHIKRS, useDhikrStore } from "@/lib/dhikr-store";
-import { CATEGORY_DEFINITIONS } from "@/lib/dhikr-library";
+import { ArrowLeft, GripVertical, Plus, Trash2, RotateCcw, ChevronUp, ChevronDown } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Dhikr, DEFAULT_DHIKRS, useDhikrStore, type RotationMode } from "@/lib/dhikr-store";
+import { CATEGORY_DEFINITIONS, DHIKR_DATABASE, getDhikrsByCategory } from "@/lib/dhikr-library";
 import { startupPackId } from "@/lib/active-pack";
 
 export const Route = createFileRoute("/settings")({
@@ -104,6 +104,53 @@ function SettingsPage() {
     }));
   };
 
+  const setRotationMode = (mode: RotationMode) =>
+    setState((s) => ({
+      ...s,
+      currentCount: 0,
+      currentDhikrId: undefined,
+      settings: { ...s.settings, rotationMode: mode },
+    }));
+
+  const toggleFavoritesOnly = () =>
+    setState((s) => ({
+      ...s,
+      currentCount: 0,
+      currentDhikrId: undefined,
+      settings: { ...s.settings, favoritesOnly: !s.settings.favoritesOnly },
+    }));
+
+  const moveCategory = (id: string, dir: -1 | 1) =>
+    setState((s) => {
+      const order = s.settings.categoryOrder.filter((cid) =>
+        CATEGORY_DEFINITIONS.some((c) => c.id === cid)
+      );
+      // Ensure all known categories appear in the order list.
+      for (const cat of CATEGORY_DEFINITIONS) {
+        if (!order.includes(cat.id)) order.push(cat.id);
+      }
+      const from = order.indexOf(id);
+      const to = from + dir;
+      if (from < 0 || to < 0 || to >= order.length) return s;
+      [order[from], order[to]] = [order[to], order[from]];
+      return { ...s, settings: { ...s.settings, categoryOrder: order } };
+    });
+
+  const orderedCategories = useMemo(() => {
+    const order = state.settings.categoryOrder;
+    const known = CATEGORY_DEFINITIONS.filter((c) => c.id !== "dhul-hijjah");
+    return [...known].sort((a, b) => {
+      const ia = order.indexOf(a.id);
+      const ib = order.indexOf(b.id);
+      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+    });
+  }, [state.settings.categoryOrder]);
+
+  const startupCategoryDhikrs = useMemo(() => {
+    if (state.settings.startupCategory === "balanced") return DHIKR_DATABASE;
+    return getDhikrsByCategory(state.settings.startupCategory);
+  }, [state.settings.startupCategory]);
+
   return (
     <main className="min-h-dvh px-5 py-6 max-w-md mx-auto pb-32">
       <header className="flex items-center justify-between mb-8">
@@ -130,27 +177,46 @@ function SettingsPage() {
         Drag to reorder. Edit Arabic, transliteration and target count.
       </p>
 
-      <section className="mb-8 space-y-4 rounded-2xl bg-card border border-border p-4">
+      <section className="mb-8 space-y-5 rounded-2xl bg-card border border-border p-4">
+        <div>
+          <p className="text-sm font-medium">Rotation mode</p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Balanced is recommended. Random is fully uniform. Focused keeps the
+            current pack in order.
+          </p>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {(["balanced", "random", "focused"] as const).map((mode) => (
+              <button
+                key={mode}
+                onClick={() => setRotationMode(mode)}
+                className={`rounded-full border px-3 py-1.5 text-xs transition-colors capitalize ${
+                  state.settings.rotationMode === mode
+                    ? "border-primary bg-primary/10 text-foreground"
+                    : "border-border text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {mode}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-medium">Rotation</p>
-            <p className="text-xs text-muted-foreground mt-0.5">Balanced random or focused sequence</p>
+            <p className="text-sm font-medium">Favorites only</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Rotate only through your starred adhkar
+            </p>
           </div>
           <button
-            onClick={() =>
-              setState((s) => ({
-                ...s,
-                currentCount: 0,
-                currentDhikrId: undefined,
-                settings: {
-                  ...s.settings,
-                  rotationMode: s.settings.rotationMode === "balanced" ? "focused" : "balanced",
-                },
-              }))
-            }
-            className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground"
+            onClick={toggleFavoritesOnly}
+            className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
+              state.settings.favoritesOnly
+                ? "border-gold/60 bg-gold/10 text-gold"
+                : "border-border text-muted-foreground hover:text-foreground"
+            }`}
           >
-            {state.settings.rotationMode === "balanced" ? "Random" : "Focused"}
+            {state.settings.favoritesOnly ? "On" : "Off"}
           </button>
         </div>
 
@@ -189,7 +255,7 @@ function SettingsPage() {
                 activePackId: startupPackId(startupCategory),
                 currentCount: 0,
                 currentDhikrId: undefined,
-                settings: { ...s.settings, startupCategory },
+                settings: { ...s.settings, startupCategory, startupDhikrId: undefined },
               }));
             }}
             className="mt-2 w-full rounded-xl bg-input border border-border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
@@ -203,10 +269,34 @@ function SettingsPage() {
           </select>
         </label>
 
+        <label className="block">
+          <span className="text-xs uppercase tracking-widest text-muted-foreground">Startup dhikr</span>
+          <select
+            value={state.settings.startupDhikrId ?? ""}
+            onChange={(e) => {
+              const startupDhikrId = e.target.value || undefined;
+              setState((s) => ({
+                ...s,
+                currentDhikrId: startupDhikrId,
+                currentCount: 0,
+                settings: { ...s.settings, startupDhikrId },
+              }));
+            }}
+            className="mt-2 w-full rounded-xl bg-input border border-border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
+          >
+            <option value="">Auto (engine picks)</option>
+            {startupCategoryDhikrs.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.transliteration}
+              </option>
+            ))}
+          </select>
+        </label>
+
         <div>
           <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Enabled categories</p>
           <div className="flex flex-wrap gap-2">
-            {CATEGORY_DEFINITIONS.filter((category) => category.id !== "dhul-hijjah").map((category) => {
+            {orderedCategories.map((category) => {
               const active = state.settings.enabledCategories.includes(category.id);
               return (
                 <button
@@ -226,9 +316,9 @@ function SettingsPage() {
         </div>
 
         <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Favorites</p>
+          <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Favorite categories</p>
           <div className="flex flex-wrap gap-2">
-            {CATEGORY_DEFINITIONS.filter((category) => category.id !== "dhul-hijjah").map((category) => {
+            {orderedCategories.map((category) => {
               const active = state.settings.favoriteCategories.includes(category.id);
               return (
                 <button
@@ -244,6 +334,38 @@ function SettingsPage() {
                 </button>
               );
             })}
+          </div>
+        </div>
+
+        <div>
+          <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Reorder categories</p>
+          <div className="space-y-1.5">
+            {orderedCategories.map((category, idx) => (
+              <div
+                key={category.id}
+                className="flex items-center justify-between rounded-xl border border-border bg-background/40 px-3 py-2 text-xs"
+              >
+                <span className="truncate">{category.name}</span>
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => moveCategory(category.id, -1)}
+                    disabled={idx === 0}
+                    className="p-1 rounded-md hover:bg-accent disabled:opacity-30"
+                    aria-label="Move up"
+                  >
+                    <ChevronUp className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    onClick={() => moveCategory(category.id, 1)}
+                    disabled={idx === orderedCategories.length - 1}
+                    className="p-1 rounded-md hover:bg-accent disabled:opacity-30"
+                    aria-label="Move down"
+                  >
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
