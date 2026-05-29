@@ -48,46 +48,92 @@ export function packDhikrs(state: AppState): Dhikr[] {
 }
 
 function weightedPick<T>(items: T[], weight: (item: T) => number): T {
-  const total = items.reduce((sum, item) => sum + Math.max(0.1, weight(item)), 0);
+  const total = items.reduce((sum, item) => sum + Math.max(0.05, weight(item)), 0);
   let roll = Math.random() * total;
   for (const item of items) {
-    roll -= Math.max(0.1, weight(item));
+    roll -= Math.max(0.05, weight(item));
     if (roll <= 0) return item;
   }
   return items[items.length - 1];
 }
 
+/**
+ * Pick the next dhikr from the active pack with strong anti-repetition and
+ * fair category coverage. Supports balanced (weighted), random (uniform),
+ * and focused (sequential — handled by caller) modes.
+ */
 export function chooseNextDhikr(state: AppState): { dhikr: Dhikr; history: RotationHistory } | null {
   const pack = resolveActivePack(state);
-  const dhikrs = pack.dhikrs.filter((item) => Boolean(item.arabic && item.transliteration));
+  let dhikrs = pack.dhikrs.filter((item) => Boolean(item.arabic && item.transliteration));
+
+  // Apply favorites-only filter when meaningful.
+  if (state.settings.favoritesOnly && state.settings.favoriteDhikrIds.length > 0) {
+    const favs = new Set(state.settings.favoriteDhikrIds);
+    const filtered = dhikrs.filter((d) => favs.has(d.id));
+    if (filtered.length > 0) dhikrs = filtered;
+  }
   if (dhikrs.length === 0) return null;
-
-  const recentDhikrIds = state.rotationHistory.dhikrIds.slice(-6);
-  const recentCategoryIds = state.rotationHistory.categoryIds.slice(-4);
-  const balanced = pack.id === BALANCED_LIBRARY_PACK_ID;
-
-  let pool = dhikrs.filter((item) => !recentDhikrIds.slice(-3).includes(item.id));
-  if (pool.length === 0) pool = dhikrs;
-
-  if (balanced && pool.some((item) => !recentCategoryIds.slice(-2).includes(item.category ?? ""))) {
-    pool = pool.filter((item) => !recentCategoryIds.slice(-2).includes(item.category ?? ""));
+  if (dhikrs.length === 1) {
+    const only = dhikrs[0];
+    return {
+      dhikr: only,
+      history: {
+        dhikrIds: [...state.rotationHistory.dhikrIds, only.id].slice(-12),
+        categoryIds: [...state.rotationHistory.categoryIds, only.category ?? pack.id].slice(-12),
+      },
+    };
   }
 
-  const coreCategories = ["tasbeeh", "istighfar", "salawat"];
-  const overdueCore = coreCategories.find((category) => !recentCategoryIds.includes(category));
-  if (balanced && overdueCore && pool.some((item) => item.category === overdueCore)) {
-    pool = pool.filter((item) => item.category === overdueCore);
+  const recentDhikrIds = state.rotationHistory.dhikrIds.slice(-12);
+  const recentCategoryIds = state.rotationHistory.categoryIds.slice(-6);
+  const balanced = state.settings.rotationMode === "balanced" && pack.id === BALANCED_LIBRARY_PACK_ID;
+  const random = state.settings.rotationMode === "random";
+
+  // Hard avoidance window: avoid the last N distinct dhikrs whenever possible.
+  const avoidWindow = Math.min(dhikrs.length - 1, 8);
+  const avoid = new Set(recentDhikrIds.slice(-avoidWindow));
+  let pool = dhikrs.filter((item) => !avoid.has(item.id));
+  if (pool.length === 0) {
+    // Fall back: still avoid the immediate previous one.
+    const last = recentDhikrIds.at(-1);
+    pool = dhikrs.filter((item) => item.id !== last);
+    if (pool.length === 0) pool = dhikrs;
   }
 
-  const chosen = weightedPick(pool, (item) => {
-    const category = item.category ?? "custom";
-    let score = 1;
-    if (state.settings.favoriteCategories.includes(category)) score += 1.2;
-    if (coreCategories.includes(category)) score += 0.8;
-    if (recentCategoryIds.at(-1) === category) score -= 0.7;
-    if (recentDhikrIds.includes(item.id)) score -= 0.6;
-    return score;
-  });
+  // For balanced rotation in the mixed pack, avoid back-to-back categories
+  // and pull forward an overdue core category for fairness.
+  if (balanced) {
+    const lastCat = recentCategoryIds.at(-1);
+    const noLastCat = pool.filter((item) => (item.category ?? "") !== lastCat);
+    if (noLastCat.length > 0) pool = noLastCat;
+
+    const coreCategories = ["tasbeeh", "istighfar", "salawat"];
+    const overdueCore = coreCategories.find((category) => !recentCategoryIds.includes(category));
+    if (overdueCore) {
+      const corePool = pool.filter((item) => item.category === overdueCore);
+      if (corePool.length > 0 && Math.random() < 0.55) pool = corePool;
+    }
+  }
+
+  let chosen: Dhikr;
+  if (random || !balanced) {
+    // Uniform random (focused/random/single-category packs).
+    chosen = pool[Math.floor(Math.random() * pool.length)];
+  } else {
+    const coreCategories = ["tasbeeh", "istighfar", "salawat"];
+    chosen = weightedPick(pool, (item) => {
+      const category = item.category ?? "custom";
+      let score = 1;
+      if (state.settings.favoriteCategories.includes(category)) score += 1.0;
+      if (state.settings.favoriteDhikrIds.includes(item.id)) score += 0.6;
+      if (coreCategories.includes(category)) score += 0.7;
+      // Decay for anything seen recently.
+      const idx = recentDhikrIds.lastIndexOf(item.id);
+      if (idx >= 0) score -= 0.4 + (idx / recentDhikrIds.length) * 0.5;
+      if (recentCategoryIds.at(-1) === category) score -= 0.6;
+      return score;
+    });
+  }
 
   return {
     dhikr: chosen,
