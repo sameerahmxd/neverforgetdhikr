@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, GripVertical, Plus, Trash2, RotateCcw } from "lucide-react";
-import { useState } from "react";
-import { Dhikr, DEFAULT_DHIKRS, useDhikrStore } from "@/lib/dhikr-store";
-import { CATEGORY_DEFINITIONS } from "@/lib/dhikr-library";
+import { ArrowLeft, GripVertical, Plus, Trash2, RotateCcw, ChevronUp, ChevronDown } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Dhikr, DEFAULT_DHIKRS, useDhikrStore, type RotationMode } from "@/lib/dhikr-store";
+import { CATEGORY_DEFINITIONS, DHIKR_DATABASE, getDhikrsByCategory } from "@/lib/dhikr-library";
 import { startupPackId } from "@/lib/active-pack";
 
 export const Route = createFileRoute("/settings")({
