@@ -713,6 +713,53 @@ export const DHIKR_DATABASE: Dhikr[] = [
     meaning: "The talbiyah of Hajj",
     target: 33,
   }),
+
+  // ===== Expansion: additional authentic adhkar =====
+  dhikr("tasbeeh", { id: "tasbeeh-subhanallah-adada", arabic: "سُبْحَانَ ٱللَّٰهِ عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ", transliteration: "SubhanAllahi 'adada khalqih, wa rida nafsih, wa zinata 'arshih, wa midada kalimatih", meaning: "Glory be to Allah, as much as His creation, His pleasure, the weight of His Throne, and the ink of His words", target: 3 }),
+  dhikr("tasbeeh", { id: "tasbeeh-bismillah", arabic: "بِسْمِ ٱللَّٰهِ", transliteration: "Bismillah", meaning: "In the name of Allah", target: 33 }),
+  dhikr("tasbeeh", { id: "tasbeeh-subhana-rabbi-azeem", arabic: "سُبْحَانَ رَبِّيَ ٱلْعَظِيمِ", transliteration: "Subhana Rabbiyal-'Azeem", meaning: "Glory be to my Lord, the Most Great", target: 33 }),
+  dhikr("tasbeeh", { id: "tasbeeh-subhana-rabbi-ala", arabic: "سُبْحَانَ رَبِّيَ ٱلْأَعْلَىٰ", transliteration: "Subhana Rabbiyal-A'la", meaning: "Glory be to my Lord, the Most High", target: 33 }),
+  dhikr("tasbeeh", { id: "tasbeeh-allahumma-ainni", arabic: "ٱللَّٰهُمَّ أَعِنِّي عَلَىٰ ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ", transliteration: "Allahumma a'inni 'ala dhikrika wa shukrika wa husni 'ibadatik", meaning: "O Allah, help me to remember You, thank You, and worship You well", target: 7 }),
+
+  dhikr("istighfar", { id: "istighfar-allahumma-anta-rabbi", arabic: "ٱللَّٰهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ", transliteration: "Allahumma Anta Rabbi la ilaha illa Ant", meaning: "O Allah, You are my Lord; none has the right to be worshipped but You", target: 33 }),
+  dhikr("istighfar", { id: "istighfar-ghaffar", arabic: "يَا غَفَّارُ ٱغْفِرْ لِي", transliteration: "Ya Ghaffar, ighfir li", meaning: "O Oft-Forgiving, forgive me", target: 33 }),
+  dhikr("istighfar", { id: "istighfar-allahumma-tahhirni", arabic: "ٱللَّٰهُمَّ طَهِّرْنِي مِنَ ٱلذُّنُوبِ وَٱلْخَطَايَا", transliteration: "Allahumma tahhirni minadh-dhunubi wal-khataya", meaning: "O Allah, purify me from sins and wrongdoings", target: 11 }),
+  dhikr("istighfar", { id: "istighfar-naseer", arabic: "أَسْتَغْفِرُ ٱللَّٰهَ رَبِّي مِنْ كُلِّ ذَنْبٍ وَأَتُوبُ إِلَيْهِ", transliteration: "Astaghfirullaha Rabbi min kulli dhanbin wa atubu ilayh", meaning: "I seek Allah my Lord's forgiveness from every sin and turn to Him", target: 33 }),
+
+  dhikr("salawat", { id: "salawat-allahumma-salli-wa-baarik", arabic: "ٱللَّٰهُمَّ صَلِّ وَبَارِكْ عَلَىٰ سَيِّدِنَا مُحَمَّدٍ", transliteration: "Allahumma salli wa barik 'ala sayyidina Muhammad", meaning: "O Allah, send blessings and barakah upon our master Muhammad ﷺ", target: 100 }),
+  dhikr("salawat", { id: "salawat-afdal", arabic: "ٱللَّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ ٱلنَّبِيِّ ٱلْأُمِّيِّ وَعَلَىٰ آلِهِ وَسَلِّمْ", transliteration: "Allahumma salli 'ala Muhammadinin-nabiyyil-ummiyyi wa 'ala alihi wa sallim", meaning: "O Allah, bless Muhammad ﷺ the unlettered Prophet and his family", target: 33 }),
+  dhikr("salawat", { id: "salawat-noor", arabic: "ٱللَّٰهُمَّ صَلِّ عَلَىٰ نُورِ ٱلْأَنْوَارِ سَيِّدِنَا مُحَمَّدٍ", transliteration: "Allahumma salli 'ala nuril-anwari sayyidina Muhammad", meaning: "O Allah, bless the light of lights, our master Muhammad ﷺ", target: 33 }),
+
+  dhikr("morning", { id: "morning-subhanallahi-wa-bihamdihi", arabic: "سُبْحَانَ ٱللَّٰهِ وَبِحَمْدِهِ", transliteration: "SubhanAllahi wa bihamdihi", meaning: "Glory and praise to Allah (100x in morning)", target: 100 }),
+  dhikr("morning", { id: "morning-la-ilaha-100", arabic: "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ", transliteration: "La ilaha illAllahu wahdahu la shareeka lah, lahul-mulku wa lahul-hamd, wa Huwa 'ala kulli shay'in Qadeer", meaning: "Recited 100x in the morning for great reward", target: 100 }),
+  dhikr("morning", { id: "morning-allahumma-afini", arabic: "ٱللَّٰهُمَّ عَافِنِي فِي بَدَنِي، ٱللَّٰهُمَّ عَافِنِي فِي سَمْعِي، ٱللَّٰهُمَّ عَافِنِي فِي بَصَرِي", transliteration: "Allahumma 'afini fi badani, Allahumma 'afini fi sam'i, Allahumma 'afini fi basari", meaning: "O Allah, grant me well-being in my body, hearing, and sight", target: 3 }),
+
+  dhikr("evening", { id: "evening-subhanallahi-wa-bihamdihi", arabic: "سُبْحَانَ ٱللَّٰهِ وَبِحَمْدِهِ", transliteration: "SubhanAllahi wa bihamdihi", meaning: "Glory and praise to Allah (100x in evening)", target: 100 }),
+  dhikr("evening", { id: "evening-la-ilaha-100", arabic: "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ", transliteration: "La ilaha illAllahu wahdahu la shareeka lah...", meaning: "Tahlil — equivalent to freeing 10 slaves", target: 10 }),
+  dhikr("evening", { id: "evening-hasbiyallah-7", arabic: "حَسْبِيَ ٱللَّٰهُ لَا إِلَٰهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ ٱلْعَرْشِ ٱلْعَظِيمِ", transliteration: "HasbiyAllahu la ilaha illa Huwa 'alayhi tawakkalt wa Huwa Rabbul-'Arshil-'Azeem", meaning: "Allah is sufficient for me (7x)", target: 7 }),
+
+  dhikr("sleep", { id: "sleep-alhamdulillahilladhi", arabic: "ٱلْحَمْدُ لِلَّٰهِ ٱلَّذِي أَطْعَمَنَا وَسَقَانَا وَكَفَانَا وَآوَانَا", transliteration: "Alhamdulillahilladhi at'amana wa saqana wa kafana wa awana", meaning: "Praise be to Allah who has fed, given drink, sufficed, and sheltered us", target: 1 }),
+  dhikr("sleep", { id: "sleep-allahumma-aslamtu", arabic: "ٱللَّٰهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ", transliteration: "Allahumma aslamtu nafsi ilayk, wa fawwadtu amri ilayk", meaning: "O Allah, I submit myself to You and entrust my affair to You", target: 1 }),
+
+  dhikr("after-salah", { id: "after-salah-la-hawla", arabic: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّٰهِ", transliteration: "La hawla wa la quwwata illa billah", meaning: "There is no power nor strength except with Allah", target: 10 }),
+  dhikr("after-salah", { id: "after-salah-allahumma-ainni", arabic: "ٱللَّٰهُمَّ أَعِنِّي عَلَىٰ ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ", transliteration: "Allahumma a'inni 'ala dhikrika wa shukrika wa husni 'ibadatik", meaning: "O Allah, help me remember You, thank You, and worship You well", target: 1 }),
+
+  dhikr("tawbah", { id: "tawbah-rabbi-tubt", arabic: "رَبِّ تُبْتُ إِلَيْكَ فَتُبْ عَلَيَّ", transliteration: "Rabbi tubtu ilayka fa tub 'alayy", meaning: "My Lord, I turn to You in repentance, so accept my repentance", target: 33 }),
+  dhikr("tawbah", { id: "tawbah-ya-tawwab", arabic: "يَا تَوَّابُ تُبْ عَلَيَّ", transliteration: "Ya Tawwab, tub 'alayy", meaning: "O Acceptor of Repentance, accept my repentance", target: 33 }),
+  dhikr("tawbah", { id: "tawbah-allahumma-inni-as-aluka-tawbatan", arabic: "ٱللَّٰهُمَّ إِنِّي أَسْأَلُكَ تَوْبَةً نَصُوحًا", transliteration: "Allahumma inni as'aluka tawbatan nasuha", meaning: "O Allah, I ask You for sincere repentance", target: 11 }),
+
+  dhikr("stress-relief", { id: "stress-allahumma-inni-aoodhu", arabic: "ٱللَّٰهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ ٱلْهَمِّ وَٱلْحَزَنِ", transliteration: "Allahumma inni a'udhu bika minal-hammi wal-hazan", meaning: "O Allah, I seek refuge in You from anxiety and sorrow", target: 7 }),
+  dhikr("stress-relief", { id: "stress-la-ilaha-illallah-haleem", arabic: "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ ٱلْعَظِيمُ ٱلْحَلِيمُ، لَا إِلَٰهَ إِلَّا ٱللَّٰهُ رَبُّ ٱلْعَرْشِ ٱلْعَظِيمِ", transliteration: "La ilaha illAllahul-'Azeemul-Haleem, la ilaha illAllahu Rabbul-'Arshil-'Azeem", meaning: "Du'a of distress", target: 3 }),
+  dhikr("stress-relief", { id: "stress-allahumma-rahmataka", arabic: "ٱللَّٰهُمَّ رَحْمَتَكَ أَرْجُو", transliteration: "Allahumma rahmataka arju", meaning: "O Allah, I hope for Your mercy", target: 33 }),
+
+  dhikr("study-focus", { id: "study-allahumma-la-sahla", arabic: "ٱللَّٰهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا", transliteration: "Allahumma la sahla illa ma ja'altahu sahla", meaning: "O Allah, nothing is easy except what You make easy", target: 7 }),
+  dhikr("study-focus", { id: "study-allahumma-anfa-ni", arabic: "ٱللَّٰهُمَّ ٱنْفَعْنِي بِمَا عَلَّمْتَنِي وَعَلِّمْنِي مَا يَنْفَعُنِي وَزِدْنِي عِلْمًا", transliteration: "Allahumma anfa'ni bima 'allamtani wa 'allimni ma yanfa'uni wa zidni 'ilma", meaning: "O Allah, benefit me with what You have taught me, and increase me in knowledge", target: 3 }),
+
+  dhikr("gratitude", { id: "gratitude-alhamdulillah-hamdan", arabic: "ٱلْحَمْدُ لِلَّٰهِ حَمْدًا يُوَافِي نِعَمَهُ وَيُكَافِئُ مَزِيدَهُ", transliteration: "Alhamdulillahi hamdan yuwafi ni'amahu wa yukafi'u mazeedah", meaning: "Praise that matches His blessings and equals His increase", target: 11 }),
+  dhikr("gratitude", { id: "gratitude-ya-shakur", arabic: "يَا شَكُورُ", transliteration: "Ya Shakur", meaning: "O Most Appreciative", target: 33 }),
+
+  dhikr("tawakkul", { id: "tawakkul-rabbi-hasbi", arabic: "حَسْبِيَ ٱللَّٰهُ", transliteration: "HasbiyAllah", meaning: "Allah is sufficient for me", target: 33 }),
+  dhikr("tawakkul", { id: "tawakkul-wakil", arabic: "نِعْمَ ٱلْمَوْلَىٰ وَنِعْمَ ٱلنَّصِيرُ", transliteration: "Ni'mal-Mawla wa ni'man-Naseer", meaning: "An excellent Protector, an excellent Helper", target: 11 }),
 ];
 
 const PACK_ALIASES: Record<string, string> = {
