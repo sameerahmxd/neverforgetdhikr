@@ -89,7 +89,7 @@ function DhikrPage() {
       next = updateStreak(next);
 
       if (newCount >= cur.target) {
-        if (s.settings.rotationMode === "balanced") {
+        if (s.settings.rotationMode !== "focused") {
           const selected = chooseNextDhikr(next);
           if (selected) {
             return {
@@ -119,8 +119,11 @@ function DhikrPage() {
       const active = resolveActivePack(s).dhikrs;
       if (active.length === 0) return s;
       if (s.currentDhikrId && active.some((d) => d.id === s.currentDhikrId)) return s;
-      const selected = s.settings.rotationMode === "balanced" ? chooseNextDhikr(s) : null;
-      const first = selected?.dhikr ?? active[0];
+      const selected = s.settings.rotationMode !== "focused" ? chooseNextDhikr(s) : null;
+      const preferred = s.settings.startupDhikrId
+        ? active.find((d) => d.id === s.settings.startupDhikrId)
+        : undefined;
+      const first = preferred ?? selected?.dhikr ?? active[0];
       return {
         ...s,
         currentIndex: active.findIndex((d) => d.id === first.id),
