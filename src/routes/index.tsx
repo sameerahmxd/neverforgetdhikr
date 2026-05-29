@@ -133,7 +133,7 @@ function DhikrPage() {
       };
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pack.id, state.settings.rotationMode, state.settings.enabledCategories.join("|"), state.settings.dhulHijjahMode]);
+  }, [pack.id, state.settings.rotationMode, state.settings.enabledCategories.join("|"), state.settings.dhulHijjahMode, state.settings.favoritesOnly, state.settings.favoriteDhikrIds.join("|")]);
 
   if (!current) {
     return (
