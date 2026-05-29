@@ -104,6 +104,53 @@ function SettingsPage() {
     }));
   };
 
+  const setRotationMode = (mode: RotationMode) =>
+    setState((s) => ({
+      ...s,
+      currentCount: 0,
+      currentDhikrId: undefined,
+      settings: { ...s.settings, rotationMode: mode },
+    }));
+
+  const toggleFavoritesOnly = () =>
+    setState((s) => ({
+      ...s,
+      currentCount: 0,
+      currentDhikrId: undefined,
+      settings: { ...s.settings, favoritesOnly: !s.settings.favoritesOnly },
+    }));
+
+  const moveCategory = (id: string, dir: -1 | 1) =>
+    setState((s) => {
+      const order = s.settings.categoryOrder.filter((cid) =>
+        CATEGORY_DEFINITIONS.some((c) => c.id === cid)
+      );
+      // Ensure all known categories appear in the order list.
+      for (const cat of CATEGORY_DEFINITIONS) {
+        if (!order.includes(cat.id)) order.push(cat.id);
+      }
+      const from = order.indexOf(id);
+      const to = from + dir;
+      if (from < 0 || to < 0 || to >= order.length) return s;
+      [order[from], order[to]] = [order[to], order[from]];
+      return { ...s, settings: { ...s.settings, categoryOrder: order } };
+    });
+
+  const orderedCategories = useMemo(() => {
+    const order = state.settings.categoryOrder;
+    const known = CATEGORY_DEFINITIONS.filter((c) => c.id !== "dhul-hijjah");
+    return [...known].sort((a, b) => {
+      const ia = order.indexOf(a.id);
+      const ib = order.indexOf(b.id);
+      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+    });
+  }, [state.settings.categoryOrder]);
+
+  const startupCategoryDhikrs = useMemo(() => {
+    if (state.settings.startupCategory === "balanced") return DHIKR_DATABASE;
+    return getDhikrsByCategory(state.settings.startupCategory);
+  }, [state.settings.startupCategory]);
+
   return (
     <main className="min-h-dvh px-5 py-6 max-w-md mx-auto pb-32">
       <header className="flex items-center justify-between mb-8">
