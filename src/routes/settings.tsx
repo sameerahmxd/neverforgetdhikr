@@ -177,27 +177,46 @@ function SettingsPage() {
         Drag to reorder. Edit Arabic, transliteration and target count.
       </p>
 
-      <section className="mb-8 space-y-4 rounded-2xl bg-card border border-border p-4">
+      <section className="mb-8 space-y-5 rounded-2xl bg-card border border-border p-4">
+        <div>
+          <p className="text-sm font-medium">Rotation mode</p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Balanced is recommended. Random is fully uniform. Focused keeps the
+            current pack in order.
+          </p>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {(["balanced", "random", "focused"] as const).map((mode) => (
+              <button
+                key={mode}
+                onClick={() => setRotationMode(mode)}
+                className={`rounded-full border px-3 py-1.5 text-xs transition-colors capitalize ${
+                  state.settings.rotationMode === mode
+                    ? "border-primary bg-primary/10 text-foreground"
+                    : "border-border text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {mode}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-medium">Rotation</p>
-            <p className="text-xs text-muted-foreground mt-0.5">Balanced random or focused sequence</p>
+            <p className="text-sm font-medium">Favorites only</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Rotate only through your starred adhkar
+            </p>
           </div>
           <button
-            onClick={() =>
-              setState((s) => ({
-                ...s,
-                currentCount: 0,
-                currentDhikrId: undefined,
-                settings: {
-                  ...s.settings,
-                  rotationMode: s.settings.rotationMode === "balanced" ? "focused" : "balanced",
-                },
-              }))
-            }
-            className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground"
+            onClick={toggleFavoritesOnly}
+            className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
+              state.settings.favoritesOnly
+                ? "border-gold/60 bg-gold/10 text-gold"
+                : "border-border text-muted-foreground hover:text-foreground"
+            }`}
           >
-            {state.settings.rotationMode === "balanced" ? "Random" : "Focused"}
+            {state.settings.favoritesOnly ? "On" : "Off"}
           </button>
         </div>
 
@@ -236,7 +255,7 @@ function SettingsPage() {
                 activePackId: startupPackId(startupCategory),
                 currentCount: 0,
                 currentDhikrId: undefined,
-                settings: { ...s.settings, startupCategory },
+                settings: { ...s.settings, startupCategory, startupDhikrId: undefined },
               }));
             }}
             className="mt-2 w-full rounded-xl bg-input border border-border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
@@ -250,10 +269,34 @@ function SettingsPage() {
           </select>
         </label>
 
+        <label className="block">
+          <span className="text-xs uppercase tracking-widest text-muted-foreground">Startup dhikr</span>
+          <select
+            value={state.settings.startupDhikrId ?? ""}
+            onChange={(e) => {
+              const startupDhikrId = e.target.value || undefined;
+              setState((s) => ({
+                ...s,
+                currentDhikrId: startupDhikrId,
+                currentCount: 0,
+                settings: { ...s.settings, startupDhikrId },
+              }));
+            }}
+            className="mt-2 w-full rounded-xl bg-input border border-border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
+          >
+            <option value="">Auto (engine picks)</option>
+            {startupCategoryDhikrs.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.transliteration}
+              </option>
+            ))}
+          </select>
+        </label>
+
         <div>
           <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Enabled categories</p>
           <div className="flex flex-wrap gap-2">
-            {CATEGORY_DEFINITIONS.filter((category) => category.id !== "dhul-hijjah").map((category) => {
+            {orderedCategories.map((category) => {
               const active = state.settings.enabledCategories.includes(category.id);
               return (
                 <button
@@ -273,9 +316,9 @@ function SettingsPage() {
         </div>
 
         <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Favorites</p>
+          <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Favorite categories</p>
           <div className="flex flex-wrap gap-2">
-            {CATEGORY_DEFINITIONS.filter((category) => category.id !== "dhul-hijjah").map((category) => {
+            {orderedCategories.map((category) => {
               const active = state.settings.favoriteCategories.includes(category.id);
               return (
                 <button
@@ -291,6 +334,38 @@ function SettingsPage() {
                 </button>
               );
             })}
+          </div>
+        </div>
+
+        <div>
+          <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Reorder categories</p>
+          <div className="space-y-1.5">
+            {orderedCategories.map((category, idx) => (
+              <div
+                key={category.id}
+                className="flex items-center justify-between rounded-xl border border-border bg-background/40 px-3 py-2 text-xs"
+              >
+                <span className="truncate">{category.name}</span>
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => moveCategory(category.id, -1)}
+                    disabled={idx === 0}
+                    className="p-1 rounded-md hover:bg-accent disabled:opacity-30"
+                    aria-label="Move up"
+                  >
+                    <ChevronUp className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    onClick={() => moveCategory(category.id, 1)}
+                    disabled={idx === orderedCategories.length - 1}
+                    className="p-1 rounded-md hover:bg-accent disabled:opacity-30"
+                    aria-label="Move down"
+                  >
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
