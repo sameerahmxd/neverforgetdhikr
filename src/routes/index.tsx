@@ -49,7 +49,7 @@ function DhikrPage() {
         setDrawerOpen(false);
       } else if (!drawerOpen && dhikrs.length > 1) {
         setState((s) => {
-          if (s.settings.rotationMode === "balanced") {
+          if (s.settings.rotationMode !== "focused") {
             const next = chooseNextDhikr(s);
             if (!next) return s;
             return {
