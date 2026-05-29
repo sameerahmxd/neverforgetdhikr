@@ -17,13 +17,21 @@ export interface CustomPack {
   dhikrs: Dhikr[];
 }
 
-export type RotationMode = "balanced" | "focused";
+export type RotationMode = "balanced" | "random" | "focused";
 
 export interface SessionSettings {
   rotationMode: RotationMode;
   enabledCategories: string[];
   favoriteCategories: string[];
+  /** Per-dhikr favorites (by dhikr id) used for stars and favorites-only mode. */
+  favoriteDhikrIds: string[];
+  /** When true, only favorited dhikrs appear in balanced/random rotation. */
+  favoritesOnly: boolean;
+  /** User-controlled order of categories (ids). Extras append at the end. */
+  categoryOrder: string[];
   startupCategory: string;
+  /** Optional preferred starting dhikr id (used on first session each day). */
+  startupDhikrId?: string;
   dhulHijjahMode: boolean;
   targetOverrides: Record<string, number>;
 }
@@ -51,7 +59,7 @@ export interface AppState {
   rotationHistory: RotationHistory;
 }
 
-const STORAGE_KEY = "dhikr-app-state-v2";
+const STORAGE_KEY = "dhikr-app-state-v3";
 
 export const BALANCED_PACK_ID = "balanced-mixed";
 
@@ -75,72 +83,28 @@ function defaultSettings(): SessionSettings {
     rotationMode: "balanced",
     enabledCategories: DEFAULT_ENABLED_CATEGORIES,
     favoriteCategories: ["tasbeeh", "istighfar", "salawat"],
+    favoriteDhikrIds: [],
+    favoritesOnly: false,
+    categoryOrder: DEFAULT_ENABLED_CATEGORIES,
     startupCategory: "balanced",
+    startupDhikrId: undefined,
     dhulHijjahMode: false,
     targetOverrides: {},
   };
 }
 
 export const DEFAULT_DHIKRS: Dhikr[] = [
-  {
-    id: "subhanallah",
-    arabic: "سُبْحَانَ ٱللَّٰهِ",
-    transliteration: "SubhanAllah",
-    meaning: "Glory be to Allah",
-    target: 33,
-  },
-  {
-    id: "alhamdulillah",
-    arabic: "ٱلْحَمْدُ لِلَّٰهِ",
-    transliteration: "Alhamdulillah",
-    meaning: "All praise is due to Allah",
-    target: 33,
-  },
-  {
-    id: "allahuakbar",
-    arabic: "ٱللَّٰهُ أَكْبَرُ",
-    transliteration: "Allahu Akbar",
-    meaning: "Allah is the Greatest",
-    target: 34,
-  },
-  {
-    id: "astaghfirullah",
-    arabic: "أَسْتَغْفِرُ ٱللَّٰهَ",
-    transliteration: "Astaghfirullah",
-    meaning: "I seek forgiveness from Allah",
-    target: 33,
-  },
-  {
-    id: "lailahaillallah",
-    arabic: "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ",
-    transliteration: "La ilaha illallah",
-    meaning: "There is no god but Allah",
-    target: 33,
-  },
+  { id: "subhanallah", arabic: "سُبْحَانَ ٱللَّٰهِ", transliteration: "SubhanAllah", meaning: "Glory be to Allah", target: 33 },
+  { id: "alhamdulillah", arabic: "ٱلْحَمْدُ لِلَّٰهِ", transliteration: "Alhamdulillah", meaning: "All praise is due to Allah", target: 33 },
+  { id: "allahuakbar", arabic: "ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar", meaning: "Allah is the Greatest", target: 34 },
+  { id: "astaghfirullah", arabic: "أَسْتَغْفِرُ ٱللَّٰهَ", transliteration: "Astaghfirullah", meaning: "I seek forgiveness from Allah", target: 33 },
+  { id: "lailahaillallah", arabic: "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ", transliteration: "La ilaha illallah", meaning: "There is no god but Allah", target: 33 },
 ];
 
 export const DHUL_HIJJAH_DHIKRS: Dhikr[] = [
-  {
-    id: "allahuakbar",
-    arabic: "ٱللَّٰهُ أَكْبَرُ",
-    transliteration: "Allahu Akbar",
-    meaning: "Allah is the Greatest",
-    target: 33,
-  },
-  {
-    id: "lailahaillallah",
-    arabic: "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ",
-    transliteration: "La ilaha illallah",
-    meaning: "There is no god but Allah",
-    target: 33,
-  },
-  {
-    id: "alhamdulillah",
-    arabic: "ٱلْحَمْدُ لِلَّٰهِ",
-    transliteration: "Alhamdulillah",
-    meaning: "All praise is due to Allah",
-    target: 33,
-  },
+  { id: "allahuakbar", arabic: "ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar", meaning: "Allah is the Greatest", target: 33 },
+  { id: "lailahaillallah", arabic: "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ", transliteration: "La ilaha illallah", meaning: "There is no god but Allah", target: 33 },
+  { id: "alhamdulillah", arabic: "ٱلْحَمْدُ لِلَّٰهِ", transliteration: "Alhamdulillah", meaning: "All praise is due to Allah", target: 33 },
 ];
 
 function todayStr(): string {
@@ -166,37 +130,30 @@ function defaultState(): AppState {
 function loadState(): AppState {
   if (typeof window === "undefined") return defaultState();
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      // Migrate from v1 if present
-      const legacy = localStorage.getItem("dhikr-app-state-v1");
-      if (legacy) {
-        const parsed = JSON.parse(legacy);
-        const merged: AppState = {
-          ...defaultState(),
-          ...parsed,
-          customPacks: [],
-          activePackId: BALANCED_PACK_ID,
-          settings: defaultSettings(),
-          rotationHistory: { dhikrIds: [], categoryIds: [] },
-        };
-        return merged;
-      }
-      return defaultState();
+    const raw =
+      localStorage.getItem(STORAGE_KEY) ??
+      localStorage.getItem("dhikr-app-state-v2") ??
+      localStorage.getItem("dhikr-app-state-v1");
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw) as Partial<AppState>;
+    const settings: SessionSettings = { ...defaultSettings(), ...(parsed.settings ?? {}) };
+    if (!Array.isArray(settings.enabledCategories) || settings.enabledCategories.length === 0) {
+      settings.enabledCategories = DEFAULT_ENABLED_CATEGORIES;
     }
-    const parsed = JSON.parse(raw) as AppState;
+    if (!Array.isArray(settings.categoryOrder) || settings.categoryOrder.length === 0) {
+      settings.categoryOrder = DEFAULT_ENABLED_CATEGORIES;
+    }
+    if (!Array.isArray(settings.favoriteDhikrIds)) settings.favoriteDhikrIds = [];
+    if (typeof settings.favoritesOnly !== "boolean") settings.favoritesOnly = false;
     const merged: AppState = {
       ...defaultState(),
       ...parsed,
-      settings: { ...defaultSettings(), ...(parsed.settings ?? {}) },
+      settings,
       rotationHistory: {
         dhikrIds: parsed.rotationHistory?.dhikrIds ?? [],
         categoryIds: parsed.rotationHistory?.categoryIds ?? [],
       },
     };
-    if (!Array.isArray(merged.settings.enabledCategories) || merged.settings.enabledCategories.length === 0) {
-      merged.settings.enabledCategories = DEFAULT_ENABLED_CATEGORIES;
-    }
     if (merged.todayKey !== todayStr()) {
       merged.todayKey = todayStr();
       merged.todayCounts = {};
@@ -210,7 +167,11 @@ function loadState(): AppState {
 
 function saveState(state: AppState) {
   if (typeof window === "undefined") return;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    /* ignore quota errors */
+  }
 }
 
 export function useDhikrStore() {
