@@ -188,3 +188,13 @@
 .animate-complete-glow {
   animation: complete-glow 0.9s ease-out;
 }
+
+@keyframes count-pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+.animate-count-pop {
+  animation: count-pop 220ms ease-out both;
+  display: inline-block;
+}
