@@ -233,6 +233,9 @@ function LibraryPage() {
                         <p className="text-[10px] text-muted-foreground mt-0.5 truncate">
                           {d.meaning}
                         </p>
+                        <span className="text-[9px] uppercase tracking-widest text-muted-foreground/50 mt-1 block">
+                          {CATEGORY_DEFINITIONS.find((c) => c.id === d.category)?.name}
+                        </span>
                       </div>
                       <Star
                         onClick={(e) => {
@@ -260,21 +263,57 @@ function LibraryPage() {
                 category to browse every dhikr inside.
               </p>
 
+              {/* Starred favorites */}
+              {(() => {
+                const favs = state.settings.favoriteDhikrIds
+                  .map((id) => DHIKR_DATABASE.find((d) => d.id === id))
+                  .filter((d): d is (typeof DHIKR_DATABASE)[number] => !!d);
+                if (favs.length === 0) return null;
+                return (
+                  <section className="mb-6">
+                    <h2 className="text-xs uppercase tracking-widest text-muted-foreground mb-2 px-1">
+                      ★ Starred
+                    </h2>
+                    <div className="-mx-5 px-5 overflow-x-auto">
+                      <div className="flex gap-2 w-max pb-2">
+                        {favs.map((d) => (
+                          <button
+                            key={d.id}
+                            onClick={() => startDhikr(d.id, d.category)}
+                            className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs flex items-center gap-1.5 hover:border-primary/40 transition-colors"
+                          >
+                            <Star className="h-3 w-3 fill-gold text-gold" />
+                            {d.transliteration}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </section>
+                );
+              })()}
+
               <div className="-mx-5 px-5 mb-6 overflow-x-auto">
                 <div className="flex gap-2 w-max pb-2">
-                  {["All", ...CATEGORIES].map((c) => (
-                    <button
-                      key={c}
-                      onClick={() => setActiveCat(c)}
-                      className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs transition-colors border ${
-                        activeCat === c
-                          ? "bg-primary text-primary-foreground border-primary"
-                          : "border-border text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      {c}
-                    </button>
-                  ))}
+                  {["All", ...CATEGORIES].map((c) => {
+                    const emoji =
+                      c === "All"
+                        ? null
+                        : CATEGORY_DEFINITIONS.find((cd) => cd.name === c)?.emoji;
+                    return (
+                      <button
+                        key={c}
+                        onClick={() => setActiveCat(c)}
+                        className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs transition-colors border flex items-center gap-1 ${
+                          activeCat === c
+                            ? "bg-primary text-primary-foreground border-primary"
+                            : "border-border text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        {emoji && <span>{emoji}</span>}
+                        {c}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -295,19 +334,22 @@ function LibraryPage() {
                         onClick={() => selectPack(p.id)}
                         className="w-full text-left p-4"
                       >
-                        <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          {p.emoji && <span className="text-2xl shrink-0">{p.emoji}</span>}
                           <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2">
-                              {p.emoji && <span className="text-sm">{p.emoji}</span>}
+                            <div className="flex items-center gap-2 flex-wrap">
                               <h3 className="text-sm font-medium tracking-tight truncate">
                                 {p.name}
                               </h3>
+                              <span className="text-[10px] bg-muted text-muted-foreground px-2 py-0.5 rounded-full">
+                                {p.dhikrs.length} adhkar
+                              </span>
                             </div>
                             <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
                               {p.description}
                             </p>
                             <p className="text-[10px] text-muted-foreground/70 mt-2 uppercase tracking-widest">
-                              {p.dhikrs.length} adhkar · {p.category}
+                              {p.category}
                             </p>
                           </div>
                           {active && (
@@ -331,6 +373,7 @@ function LibraryPage() {
                 })}
               </div>
 
+              <hr className="border-border/40 my-6" />
               <section className="mt-10">
                 <div className="flex items-center justify-between mb-3 px-1">
                   <h2 className="text-xs uppercase tracking-widest text-muted-foreground">
@@ -370,7 +413,7 @@ function LibraryPage() {
 
                 {state.customPacks.length === 0 && (
                   <p className="text-xs text-muted-foreground/70 text-center py-4 italic">
-                    No custom packs yet. Tap "New" to create one.
+                    Tap + New to build your own sequence of adhkar.
                   </p>
                 )}
 
