@@ -130,21 +130,27 @@ function LibraryPage() {
           </Link>
         )}
         <h1 className="text-lg font-medium tracking-tight">
-          {openCategoryMeta ? openCategoryMeta.name : "Library"}
+          {openCategoryMeta ? (
+            <><span className="text-3xl mr-2">{openCategoryMeta.emoji}</span>{openCategoryMeta.name}</>
+          ) : "Library"}
         </h1>
       </header>
 
       {/* Category detail view */}
       {openCategoryId ? (
         <div className="space-y-3">
-          <p className="text-xs text-muted-foreground px-1 mb-2">
+          <h1 className="sr-only">{openCategoryMeta?.name}</h1>
+          <p className="text-xs text-muted-foreground px-1 mb-1">
             {openCategoryMeta?.description}
+          </p>
+          <p className="text-xs text-muted-foreground/60 px-1 mb-4">
+            {openCategoryDhikrs.length} adhkar in this category
           </p>
           <button
             onClick={() => selectPack(openCategoryId)}
             className="w-full rounded-2xl border border-primary/40 bg-primary/10 px-4 py-3 text-sm text-foreground hover:bg-primary/15 transition-colors flex items-center justify-between"
           >
-            <span>Start this category</span>
+            <span>{openCategoryMeta?.emoji} Start this category</span>
             <ChevronRight className="h-4 w-4" />
           </button>
           {openCategoryDhikrs.map((d) => {
