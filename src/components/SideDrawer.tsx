@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, BarChart3, Settings, Heart, X, Library } from "lucide-react";
+import { Home, BarChart3, Settings, Flame, X, Library } from "lucide-react";
 import { useEffect } from "react";
 
 interface Props {
@@ -53,7 +53,7 @@ export function SideDrawer({ open, onClose, streak }: Props) {
 
           <div className="mb-8 rounded-2xl bg-gradient-primary/10 border border-primary/20 p-4">
             <div className="flex items-center gap-2 text-gold">
-              <Heart className="h-4 w-4 fill-current" />
+              <Flame className="h-4 w-4 fill-current text-gold" />
               <span className="text-xs uppercase tracking-wider">Streak</span>
             </div>
             <p className="mt-1 text-3xl font-light">

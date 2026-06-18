@@ -190,6 +190,7 @@ function DhikrPage() {
         count={state.currentCount}
         goldMode={goldMode}
         onTap={handleTap}
+        totalDhikrs={dhikrs.length}
       />
 
       <SideDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} streak={state.streak} />

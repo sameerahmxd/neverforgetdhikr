@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Dhikr, vibrate } from "@/lib/dhikr-store";
 
 interface Props {
@@ -6,9 +7,14 @@ interface Props {
   count: number;
   goldMode: boolean;
   onTap: () => void;
+  totalDhikrs?: number;
 }
 
-export function DhikrCounter({ dhikr, count, goldMode, onTap }: Props) {
+export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0 }: Props) {
+  const [numKey, setNumKey] = useState(0);
+  useEffect(() => {
+    setNumKey((k) => k + 1);
+  }, [count]);
   const [pop, setPop] = useState(false);
   const [burst, setBurst] = useState(false);
   const [keyId, setKeyId] = useState(dhikr.id);
@@ -137,7 +143,8 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap }: Props) {
           }}
         >
           <span
-            className={`text-7xl font-extralight tabular-nums ${
+            key={numKey}
+            className={`text-7xl font-extralight tabular-nums animate-count-pop ${
               goldMode ? "text-gold" : "text-foreground"
             }`}
           >
@@ -152,6 +159,13 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap }: Props) {
       <p className="mt-12 text-xs text-muted-foreground/70 uppercase tracking-[0.3em]">
         Tap anywhere
       </p>
+      {totalDhikrs > 1 && (
+        <div className="text-muted-foreground/30 text-[10px] tracking-wider flex items-center gap-1 mt-1">
+          <ChevronLeft className="h-3 w-3" />
+          swipe to switch
+          <ChevronRight className="h-3 w-3" />
+        </div>
+      )}
     </div>
   );
 }
