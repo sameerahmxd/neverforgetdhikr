@@ -58,6 +58,8 @@ export interface AppState {
   customPacks: CustomPack[];
   settings: SessionSettings;
   rotationHistory: RotationHistory;
+  history: Record<string, Record<string, number>>;
+  recentDhikrIds: string[];
 }
 
 const STORAGE_KEY = "dhikr-app-state-v3";
