@@ -85,7 +85,8 @@ function DhikrPage() {
         ...s.todayCounts,
         [cur.id]: (s.todayCounts[cur.id] ?? 0) + 1,
       };
-      let next = { ...s, currentCount: newCount, todayCounts };
+      const recent = [cur.id, ...(s.recentDhikrIds ?? []).filter((id) => id !== cur.id)].slice(0, 8);
+      let next = { ...s, currentCount: newCount, todayCounts, recentDhikrIds: recent };
       next = updateStreak(next);
 
       if (newCount >= cur.target) {
