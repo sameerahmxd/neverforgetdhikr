@@ -34,6 +34,7 @@ export interface SessionSettings {
   startupDhikrId?: string;
   dhulHijjahMode: boolean;
   targetOverrides: Record<string, number>;
+  dailyGoal: number;
 }
 
 export interface RotationHistory {
