@@ -244,3 +244,11 @@ export function effectiveTarget(
 ): number {
   return settings.targetOverrides[`${packId}__${dhikrId}`] ?? defaultTarget;
 }
+
+export function computeTotalLifetime(state: AppState): number {
+  const historyTotal = Object.values(state.history).reduce((sum, day) => {
+    return sum + Object.values(day).reduce((s, c) => s + c, 0);
+  }, 0);
+  const todayTotal = Object.values(state.todayCounts).reduce((s, c) => s + c, 0);
+  return historyTotal + todayTotal;
+}
