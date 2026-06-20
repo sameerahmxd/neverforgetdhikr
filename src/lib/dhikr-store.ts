@@ -159,8 +159,14 @@ function loadState(): AppState {
         dhikrIds: parsed.rotationHistory?.dhikrIds ?? [],
         categoryIds: parsed.rotationHistory?.categoryIds ?? [],
       },
+      history: parsed.history ?? {},
+      recentDhikrIds: parsed.recentDhikrIds ?? [],
     };
     if (merged.todayKey !== todayStr()) {
+      // Save yesterday into history
+      if (Object.keys(merged.todayCounts).length > 0) {
+        merged.history = { ...merged.history, [merged.todayKey]: merged.todayCounts };
+      }
       merged.todayKey = todayStr();
       merged.todayCounts = {};
       merged.currentCount = 0;
