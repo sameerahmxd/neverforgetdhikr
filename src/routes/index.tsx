@@ -85,7 +85,8 @@ function DhikrPage() {
         ...s.todayCounts,
         [cur.id]: (s.todayCounts[cur.id] ?? 0) + 1,
       };
-      let next = { ...s, currentCount: newCount, todayCounts };
+      const recent = [cur.id, ...(s.recentDhikrIds ?? []).filter((id) => id !== cur.id)].slice(0, 8);
+      let next = { ...s, currentCount: newCount, todayCounts, recentDhikrIds: recent };
       next = updateStreak(next);
 
       if (newCount >= cur.target) {
@@ -193,7 +194,13 @@ function DhikrPage() {
         totalDhikrs={dhikrs.length}
       />
 
-      <SideDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} streak={state.streak} />
+      <SideDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        streak={state.streak}
+        todayCount={Object.values(state.todayCounts).reduce((s, c) => s + c, 0)}
+        dailyGoal={state.settings.dailyGoal ?? 100}
+      />
     </main>
   );
 }

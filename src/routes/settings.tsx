@@ -177,6 +177,35 @@ function SettingsPage() {
         Drag to reorder. Edit Arabic, transliteration and target count.
       </p>
 
+      <section className="rounded-2xl bg-card border border-border p-5 mb-4">
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <p className="text-sm font-medium">Daily Goal</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Target number of dhikr per day</p>
+          </div>
+          <span className="text-lg font-light tabular-nums text-primary">{state.settings.dailyGoal ?? 100}</span>
+        </div>
+        <input
+          type="range"
+          min={33}
+          max={1000}
+          step={33}
+          value={state.settings.dailyGoal ?? 100}
+          onChange={(e) =>
+            setState((s) => ({
+              ...s,
+              settings: { ...s.settings, dailyGoal: Number(e.target.value) },
+            }))
+          }
+          className="w-full accent-primary"
+        />
+        <div className="flex justify-between text-[10px] text-muted-foreground/60 mt-1">
+          <span>33</span>
+          <span>500</span>
+          <span>1000</span>
+        </div>
+      </section>
+
       <section className="mb-8 space-y-5 rounded-2xl bg-card border border-border p-4">
         <div>
           <p className="text-sm font-medium">Rotation mode</p>

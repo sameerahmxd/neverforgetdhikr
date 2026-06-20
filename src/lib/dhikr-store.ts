@@ -34,6 +34,7 @@ export interface SessionSettings {
   startupDhikrId?: string;
   dhulHijjahMode: boolean;
   targetOverrides: Record<string, number>;
+  dailyGoal: number;
 }
 
 export interface RotationHistory {
@@ -57,6 +58,8 @@ export interface AppState {
   customPacks: CustomPack[];
   settings: SessionSettings;
   rotationHistory: RotationHistory;
+  history: Record<string, Record<string, number>>;
+  recentDhikrIds: string[];
 }
 
 const STORAGE_KEY = "dhikr-app-state-v3";
@@ -90,6 +93,7 @@ function defaultSettings(): SessionSettings {
     startupDhikrId: undefined,
     dhulHijjahMode: false,
     targetOverrides: {},
+    dailyGoal: 100,
   };
 }
 
@@ -124,6 +128,8 @@ function defaultState(): AppState {
     customPacks: [],
     settings: defaultSettings(),
     rotationHistory: { dhikrIds: [], categoryIds: [] },
+    history: {},
+    recentDhikrIds: [],
   };
 }
 
@@ -153,8 +159,14 @@ function loadState(): AppState {
         dhikrIds: parsed.rotationHistory?.dhikrIds ?? [],
         categoryIds: parsed.rotationHistory?.categoryIds ?? [],
       },
+      history: parsed.history ?? {},
+      recentDhikrIds: parsed.recentDhikrIds ?? [],
     };
     if (merged.todayKey !== todayStr()) {
+      // Save yesterday into history
+      if (Object.keys(merged.todayCounts).length > 0) {
+        merged.history = { ...merged.history, [merged.todayKey]: merged.todayCounts };
+      }
       merged.todayKey = todayStr();
       merged.todayCounts = {};
       merged.currentCount = 0;
@@ -231,4 +243,12 @@ export function effectiveTarget(
   settings: SessionSettings
 ): number {
   return settings.targetOverrides[`${packId}__${dhikrId}`] ?? defaultTarget;
+}
+
+export function computeTotalLifetime(state: AppState): number {
+  const historyTotal = Object.values(state.history).reduce((sum, day) => {
+    return sum + Object.values(day).reduce((s, c) => s + c, 0);
+  }, 0);
+  const todayTotal = Object.values(state.todayCounts).reduce((s, c) => s + c, 0);
+  return historyTotal + todayTotal;
 }

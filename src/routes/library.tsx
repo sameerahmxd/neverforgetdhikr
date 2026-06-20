@@ -292,6 +292,34 @@ function LibraryPage() {
                 );
               })()}
 
+              {/* Recently used */}
+              {(() => {
+                const recents = (state.recentDhikrIds ?? [])
+                  .map((id) => DHIKR_DATABASE.find((d) => d.id === id))
+                  .filter((d): d is (typeof DHIKR_DATABASE)[number] => !!d);
+                if (recents.length === 0) return null;
+                return (
+                  <section className="mb-6">
+                    <h2 className="text-xs uppercase tracking-widest text-muted-foreground mb-2 px-1">
+                      🕐 Recently used
+                    </h2>
+                    <div className="-mx-5 px-5 overflow-x-auto">
+                      <div className="flex gap-2 w-max pb-2">
+                        {recents.map((d) => (
+                          <button
+                            key={d.id}
+                            onClick={() => startDhikr(d.id, d.category)}
+                            className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs flex items-center gap-1.5 hover:border-primary/40 transition-colors"
+                          >
+                            {d.transliteration}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </section>
+                );
+              })()}
+
               <div className="-mx-5 px-5 mb-6 overflow-x-auto">
                 <div className="flex gap-2 w-max pb-2">
                   {["All", ...CATEGORIES].map((c) => {
