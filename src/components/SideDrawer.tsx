@@ -6,6 +6,8 @@ interface Props {
   open: boolean;
   onClose: () => void;
   streak: number;
+  todayCount: number;
+  dailyGoal: number;
 }
 
 const items = [
