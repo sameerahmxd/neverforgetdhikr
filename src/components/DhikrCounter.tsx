@@ -31,6 +31,22 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0 }:
     if (prev > 0 && count === 0) {
       // Stronger, distinct completion vibration pattern.
       vibrate([40, 50, 80, 50, 40]);
+      // Play a subtle completion chime
+      try {
+        const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const ctx = new Ctx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.setValueAtTime(528, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(660, ctx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.9);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.9);
+        osc.onended = () => ctx.close();
+      } catch { /* ignore */ }
       setBurst(true);
       const t = setTimeout(() => setBurst(false), 900);
       return () => clearTimeout(t);
