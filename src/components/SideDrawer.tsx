@@ -17,8 +17,10 @@ const items = [
   { to: "/settings", label: "Customize", icon: Settings },
 ] as const;
 
-export function SideDrawer({ open, onClose, streak }: Props) {
+export function SideDrawer({ open, onClose, streak, todayCount, dailyGoal }: Props) {
   const location = useLocation();
+  const goalProgress = Math.min(todayCount / (dailyGoal || 100), 1);
+  const goalMet = todayCount >= (dailyGoal || 100);
 
   useEffect(() => {
     onClose();
