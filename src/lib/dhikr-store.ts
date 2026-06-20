@@ -128,6 +128,8 @@ function defaultState(): AppState {
     customPacks: [],
     settings: defaultSettings(),
     rotationHistory: { dhikrIds: [], categoryIds: [] },
+    history: {},
+    recentDhikrIds: [],
   };
 }
 
