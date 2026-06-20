@@ -63,6 +63,18 @@ export function SideDrawer({ open, onClose, streak, todayCount, dailyGoal }: Pro
             <p className="mt-1 text-3xl font-light">
               {streak} <span className="text-sm text-muted-foreground">days</span>
             </p>
+            <div className="mt-2 w-full h-1 rounded-full bg-border overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-700"
+                style={{
+                  width: `${goalProgress * 100}%`,
+                  background: goalMet ? "var(--gold)" : "var(--primary)",
+                }}
+              />
+            </div>
+            <p className="text-[10px] text-muted-foreground/60 mt-1">
+              {goalMet ? "Goal reached 🎉" : `${todayCount} / ${dailyGoal || 100} today`}
+            </p>
           </div>
 
           <nav className="flex flex-col gap-1">
