@@ -93,6 +93,7 @@ function defaultSettings(): SessionSettings {
     startupDhikrId: undefined,
     dhulHijjahMode: false,
     targetOverrides: {},
+    dailyGoal: 100,
   };
 }
 
