@@ -193,7 +193,13 @@ function DhikrPage() {
         totalDhikrs={dhikrs.length}
       />
 
-      <SideDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} streak={state.streak} />
+      <SideDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        streak={state.streak}
+        todayCount={Object.values(state.todayCounts).reduce((s, c) => s + c, 0)}
+        dailyGoal={state.settings.dailyGoal ?? 100}
+      />
     </main>
   );
 }
