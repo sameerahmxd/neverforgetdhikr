@@ -466,7 +466,7 @@ export const DHIKR_DATABASE: Dhikr[] = [
   dhikr("tawbah", {
     id: "tawbah-rabbana-zalamna",
     arabic: "رَبَّنَا ظَلَمْنَا أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ ٱلْخَاسِرِينَ",
-    transliteration: "Rabbana zalamna anfusana wa in lam taghfir lana wa tarhamna...",
+    transliteration: "Rabbana zalamna anfusana wa in lam taghfir lana wa tarhamna lanakuunanna minal-khasiriin.",
     meaning: "Our Lord, we have wronged ourselves",
     target: 7,
   }),
