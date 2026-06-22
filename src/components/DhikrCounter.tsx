@@ -22,8 +22,8 @@ function arabicFontSize(text: string): string {
 
 function translitFontSize(text: string): string {
   const len = text.length;
-  if (len < 30) return "text-base";
-  if (len < 80) return "text-sm";
+  if (len < 40) return "text-base";
+  if (len < 100) return "text-sm";
   return "text-xs";
 }
 
