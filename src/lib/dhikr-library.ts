@@ -244,8 +244,8 @@ export const DHIKR_DATABASE: Dhikr[] = [
   }),
   dhikr("morning", {
     id: "morning-ikhlas",
-    arabic: "قُلْ هُوَ ٱللَّٰهُ أَحَدٌ",
-    transliteration: "Qul Huwa Allahu Ahad",
+    arabic: "قُلْ هُوَ ٱللَّٰهُ أَحَدٌ ۝ ٱللَّٰهُ ٱلصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",
+    transliteration: "Qul Huwa Allahu Ahad. Allahus-Samad. Lam yalid wa lam yulad. Wa lam yakun lahu kufuwan ahad.",
     meaning: "Surah Al-Ikhlas",
     target: 3,
   }),
