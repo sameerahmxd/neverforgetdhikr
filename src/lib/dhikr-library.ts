@@ -322,8 +322,8 @@ export const DHIKR_DATABASE: Dhikr[] = [
   }),
   dhikr("evening", {
     id: "evening-nas",
-    arabic: "قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ",
-    transliteration: "Qul a'udhu bi Rabbin-Nas",
+    arabic: "قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ ۝ مَلِكِ ٱلنَّاسِ ۝ إِلَٰهِ ٱلنَّاسِ ۝ مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ ۝ ٱلَّذِي يُوَسْوِسُ فِي صُدُورِ ٱلنَّاسِ ۝ مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ",
+    transliteration: "Qul a'udhu bi Rabbin-Nas. Malikin-Nas. Ilahin-Nas. Min sharril-waswasil-khannas. Alladhi yuwaswisu fi sudurin-nas. Minal-jinnati wan-nas.",
     meaning: "Surah An-Nas",
     target: 3,
   }),
