@@ -265,8 +265,8 @@ export const DHIKR_DATABASE: Dhikr[] = [
   }),
   dhikr("morning", {
     id: "morning-bismillah-protection",
-    arabic: "بِسْمِ ٱللَّٰهِ ٱلَّذِي لَا يَضُرُّ مَعَ ٱسْمِهِ شَيْءٌ فِي ٱلْأَرْضِ وَلَا فِي ٱلسَّمَاءِ",
-    transliteration: "Bismillahilladhi la yadurru ma'asmihi shay'un...",
+    arabic: "بِسْمِ ٱللَّٰهِ ٱلَّذِي لَا يَضُرُّ مَعَ ٱسْمِهِ شَيْءٌ فِي ٱلْأَرْضِ وَلَا فِي ٱلسَّمَاءِ وَهُوَ ٱلسَّمِيعُ ٱلْعَلِيمُ",
+    transliteration: "Bismillahilladhi la yadurru ma'asmihi shay'un fil-ardi wa la fis-sama', wa Huwas-Sami'ul-'Aleem.",
     meaning: "In Allah's name, nothing can harm with His name",
     target: 3,
   }),
