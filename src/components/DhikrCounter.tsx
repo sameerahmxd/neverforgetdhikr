@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Dhikr, vibrate } from "@/lib/dhikr-store";
+import { cn } from "@/lib/utils";
 
 interface Props {
   dhikr: Dhikr;
@@ -8,6 +9,22 @@ interface Props {
   goldMode: boolean;
   onTap: () => void;
   totalDhikrs?: number;
+}
+
+function arabicFontSize(text: string): string {
+  const len = text.length;
+  if (len < 40) return "text-5xl";
+  if (len < 100) return "text-4xl";
+  if (len < 200) return "text-3xl";
+  if (len < 400) return "text-2xl";
+  return "text-xl";
+}
+
+function translitFontSize(text: string): string {
+  const len = text.length;
+  if (len < 30) return "text-base";
+  if (len < 80) return "text-sm";
+  return "text-xs";
 }
 
 export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0 }: Props) {
@@ -25,13 +42,10 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0 }:
     setKeyId(dhikr.id + "-" + Date.now());
   }, [dhikr.id]);
 
-  // Detect completion: count reset to 0 after being > 0 means target was hit.
   useEffect(() => {
     const prev = prevCountRef.current;
     if (prev > 0 && count === 0) {
-      // Stronger, distinct completion vibration pattern.
       vibrate([40, 50, 80, 50, 40]);
-      // Play a subtle completion chime
       try {
         const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         const ctx = new Ctx();
@@ -56,31 +70,15 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0 }:
 
   const progress = Math.min(count / dhikr.target, 1);
   const ringColor = goldMode ? "var(--gold)" : "var(--primary)";
+  const isLong = dhikr.arabic.length > 150;
+  const showFade = dhikr.arabic.length > 100;
 
   const handleTap = () => {
-    // Soft tap vibration on every tap.
     vibrate(12);
     setPop(true);
     setTimeout(() => setPop(false), 250);
     onTap();
   };
-
-
-  // Auto-size Arabic and transliteration based on content length to avoid clipping.
-  const arabicLen = dhikr.arabic.length;
-  const arabicSizeClass =
-    arabicLen <= 18
-      ? "text-5xl sm:text-6xl leading-snug"
-      : arabicLen <= 36
-        ? "text-4xl sm:text-5xl leading-snug"
-        : arabicLen <= 70
-          ? "text-3xl sm:text-4xl leading-relaxed"
-          : arabicLen <= 120
-            ? "text-2xl sm:text-3xl leading-loose"
-            : "text-xl sm:text-2xl leading-loose";
-  const translitLen = dhikr.transliteration.length;
-  const translitSizeClass =
-    translitLen <= 30 ? "text-lg" : translitLen <= 60 ? "text-base" : "text-sm";
 
   return (
     <div
@@ -90,24 +88,43 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0 }:
       aria-label={`Tap to count ${dhikr.transliteration}`}
       className="relative flex flex-1 flex-col items-center justify-center w-full px-6 cursor-pointer select-none animate-fade-slide-up"
     >
-      {/* Dhikr text */}
-      <div className="flex flex-col items-center text-center mb-10 w-full max-w-[34rem]">
-        <p
-          className={`font-arabic ${arabicSizeClass} mb-4 break-words whitespace-pre-wrap ${
-            goldMode ? "text-gold animate-shimmer-gold" : "text-foreground"
-          }`}
+      <div className="flex flex-col items-center text-center mb-8 w-full max-w-[36rem]">
+        <div
+          className="overflow-y-auto max-h-[38vh] px-2 w-full scrollbar-thin scrollbar-thumb-border/40 scrollbar-track-transparent"
           dir="rtl"
-          style={{ wordSpacing: "0.05em" }}
+          onClick={(e) => e.stopPropagation()}
         >
-          {dhikr.arabic}
-        </p>
-        <p className={`${translitSizeClass} tracking-wide text-foreground/90 break-words`}>
-          {dhikr.transliteration}
-        </p>
+          <p
+            className={cn(
+              "font-arabic leading-loose text-center break-words",
+              arabicFontSize(dhikr.arabic),
+              goldMode ? "text-gold animate-shimmer-gold" : "text-foreground",
+            )}
+            style={{ wordSpacing: "0.05em" }}
+          >
+            {dhikr.arabic}
+          </p>
+        </div>
+        {showFade && (
+          <div className="pointer-events-none h-6 -mt-6 relative z-10 w-full bg-gradient-to-t from-background/80 to-transparent" />
+        )}
+
+        <div
+          className="overflow-y-auto max-h-[12vh] w-full mt-3 scrollbar-thin scrollbar-thumb-border/40 scrollbar-track-transparent"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <p
+            className={cn(
+              "text-center text-foreground/90 tracking-wide break-words",
+              translitFontSize(dhikr.transliteration),
+            )}
+          >
+            {dhikr.transliteration}
+          </p>
+        </div>
         <p className="text-xs text-muted-foreground mt-1 break-words">{dhikr.meaning}</p>
       </div>
 
-      {/* Tap circle */}
       <div className="relative flex items-center justify-center">
         <div
           ref={progressRef}
@@ -118,14 +135,7 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0 }:
           }}
         />
         <svg className="w-64 h-64 -rotate-90" viewBox="0 0 200 200">
-          <circle
-            cx="100"
-            cy="100"
-            r="92"
-            fill="none"
-            stroke="var(--border)"
-            strokeWidth="2"
-          />
+          <circle cx="100" cy="100" r="92" fill="none" stroke="var(--border)" strokeWidth="2" />
           <circle
             cx="100"
             cy="100"
@@ -142,16 +152,16 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0 }:
         {burst && (
           <div
             className="pointer-events-none absolute inset-0 rounded-full animate-complete-burst"
-            style={{
-              background: `radial-gradient(circle, ${ringColor} 0%, transparent 65%)`,
-            }}
+            style={{ background: `radial-gradient(circle, ${ringColor} 0%, transparent 65%)` }}
           />
         )}
         <div
-          className={`absolute inset-6 rounded-full flex flex-col items-center justify-center ${
-            goldMode ? "bg-gradient-gold/10 shadow-gold-glow" : "bg-gradient-primary/10 shadow-glow"
-          } border border-border/40 backdrop-blur-sm ${pop ? "animate-tap-pop" : ""} ${burst ? "animate-complete-glow" : ""}`}
-
+          className={cn(
+            "absolute inset-6 rounded-full flex flex-col items-center justify-center border border-border/40 backdrop-blur-sm",
+            goldMode ? "shadow-gold-glow" : "shadow-glow",
+            pop && "animate-tap-pop",
+            burst && "animate-complete-glow",
+          )}
           style={{
             background: goldMode
               ? "radial-gradient(circle, oklch(0.82 0.13 85 / 0.15), transparent 70%)"
@@ -160,9 +170,11 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0 }:
         >
           <span
             key={numKey}
-            className={`text-7xl font-extralight tabular-nums animate-count-pop ${
-              goldMode ? "text-gold" : "text-foreground"
-            }`}
+            className={cn(
+              "font-extralight tabular-nums animate-count-pop",
+              isLong ? "text-5xl" : "text-7xl",
+              goldMode ? "text-gold" : "text-foreground",
+            )}
           >
             {count}
           </span>
@@ -172,7 +184,7 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0 }:
         </div>
       </div>
 
-      <p className="mt-12 text-xs text-muted-foreground/70 uppercase tracking-[0.3em]">
+      <p className="mt-10 text-xs text-muted-foreground/70 uppercase tracking-[0.3em]">
         Tap anywhere
       </p>
       {totalDhikrs > 1 && (
