@@ -251,8 +251,8 @@ export const DHIKR_DATABASE: Dhikr[] = [
   }),
   dhikr("morning", {
     id: "morning-falaq",
-    arabic: "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ",
-    transliteration: "Qul a'udhu bi Rabbil-Falaq",
+    arabic: "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِي ٱلْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+    transliteration: "Qul a'udhu bi Rabbil-Falaq. Min sharri ma khalaq. Wa min sharri ghasiqin idha waqab. Wa min sharrin-naffathati fil-'uqad. Wa min sharri hasidin idha hasad.",
     meaning: "Surah Al-Falaq",
     target: 3,
   }),
