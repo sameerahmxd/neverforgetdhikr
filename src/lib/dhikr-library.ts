@@ -336,8 +336,8 @@ export const DHIKR_DATABASE: Dhikr[] = [
   }),
   dhikr("evening", {
     id: "evening-allahumma-inni-amsaytu",
-    arabic: "ٱللَّٰهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ وَأُشْهِدُ حَمَلَةَ عَرْشِكَ",
-    transliteration: "Allahumma inni amsaytu ushhiduka wa ushhidu hamalata 'arshik...",
+    arabic: "ٱللَّٰهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ وَأُشْهِدُ حَمَلَةَ عَرْشِكَ وَمَلَائِكَتَكَ وَجَمِيعَ خَلْقِكَ أَنَّكَ أَنْتَ ٱللَّٰهُ لَا إِلَٰهَ إِلَّا أَنْتَ وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ",
+    transliteration: "Allahumma inni amsaytu ushhiduka wa ushhidu hamalata 'arshik, wa mala'ikataka wa jami'a khalqik, annaka Antallahu la ilaha illa Ant, wa anna Muhammadan 'abduka wa rasuluk.",
     meaning: "O Allah, I have entered evening calling You to witness",
     target: 4,
   }),
