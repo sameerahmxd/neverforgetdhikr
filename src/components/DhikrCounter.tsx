@@ -27,6 +27,11 @@ function translitFontSize(text: string): string {
   return "text-xs";
 }
 
+function splitArabicIntoLines(text: string): string[] {
+  const parts = text.split(/(?<=[۝۩])/).map((s) => s.trim()).filter(Boolean);
+  return parts.length > 1 ? parts : [text];
+}
+
 export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0 }: Props) {
   const [numKey, setNumKey] = useState(0);
   useEffect(() => {
@@ -94,16 +99,34 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0 }:
           dir="rtl"
           onClick={(e) => e.stopPropagation()}
         >
-          <p
-            className={cn(
-              "font-arabic leading-loose text-center break-words",
-              arabicFontSize(dhikr.arabic),
-              goldMode ? "text-gold animate-shimmer-gold" : "text-foreground",
-            )}
-            style={{ wordSpacing: "0.05em" }}
-          >
-            {dhikr.arabic}
-          </p>
+          {dhikr.arabic.length > 100 ? (
+            <div className="space-y-3 py-2">
+              {splitArabicIntoLines(dhikr.arabic).map((line, i) => (
+                <p
+                  key={i}
+                  className={cn(
+                    "font-arabic text-center break-words",
+                    arabicFontSize(dhikr.arabic),
+                    goldMode ? "text-gold animate-shimmer-gold" : "text-foreground",
+                  )}
+                  style={{ wordSpacing: "0.05em", lineHeight: 2.3 }}
+                >
+                  {line}
+                </p>
+              ))}
+            </div>
+          ) : (
+            <p
+              className={cn(
+                "font-arabic text-center break-words py-2",
+                arabicFontSize(dhikr.arabic),
+                goldMode ? "text-gold animate-shimmer-gold" : "text-foreground",
+              )}
+              style={{ wordSpacing: "0.05em", lineHeight: 2.3 }}
+            >
+              {dhikr.arabic}
+            </p>
+          )}
         </div>
         {showFade && (
           <div className="pointer-events-none h-6 -mt-6 relative z-10 w-full bg-gradient-to-t from-background/80 to-transparent" />
