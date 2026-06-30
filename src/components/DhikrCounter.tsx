@@ -27,6 +27,11 @@ function translitFontSize(text: string): string {
   return "text-xs";
 }
 
+function splitArabicIntoLines(text: string): string[] {
+  const parts = text.split(/(?<=[۝۩])/).map((s) => s.trim()).filter(Boolean);
+  return parts.length > 1 ? parts : [text];
+}
+
 export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0 }: Props) {
   const [numKey, setNumKey] = useState(0);
   useEffect(() => {
