@@ -1,42 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <radialGradient id="bgGrad" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#1a1a2e"/>
-      <stop offset="100%" stop-color="#0d0d1a"/>
-    </radialGradient>
-    <radialGradient id="crescentGrad" cx="25%" cy="25%" r="75%">
-      <stop offset="0%" stop-color="#FFE08A"/>
-      <stop offset="60%" stop-color="#D4A017"/>
-      <stop offset="100%" stop-color="#A67C00"/>
-    </radialGradient>
-    <radialGradient id="dotGrad" cx="35%" cy="35%" r="65%">
-      <stop offset="0%" stop-color="#FFF5CC"/>
-      <stop offset="100%" stop-color="#D4A017"/>
-    </radialGradient>
-    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="10" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <filter id="dotGlow" x="-80%" y="-80%" width="260%" height="260%">
-      <feGaussianBlur stdDeviation="5" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F3ECDE"/>
+      <stop offset="100%" stop-color="#E4D9C2"/>
+    </linearGradient>
+    <linearGradient id="arc" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3E6B5E"/>
+      <stop offset="100%" stop-color="#274a41"/>
+    </linearGradient>
+    <linearGradient id="dot" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C9A46B"/>
+      <stop offset="100%" stop-color="#A57F45"/>
+    </linearGradient>
   </defs>
 
-  <!-- Background rounded square -->
-  <rect width="512" height="512" rx="110" ry="110" fill="url(#bgGrad)"/>
+  <!-- Soft warm background -->
+  <rect width="512" height="512" rx="118" ry="118" fill="url(#bg)"/>
 
-  <!-- Crescent moon body -->
-  <g filter="url(#glow)">
-    <circle cx="230" cy="265" r="168" fill="url(#crescentGrad)"/>
-    <!-- Cutout to create crescent -->
-    <circle cx="298" cy="235" r="138" fill="#0d0d1a"/>
+  <!-- Concentric arcs: ripples of remembrance / abstract mihrab -->
+  <g fill="none" stroke="url(#arc)" stroke-linecap="round" opacity="0.95">
+    <path d="M 116 340 A 140 140 0 0 1 396 340" stroke-width="10" opacity="0.35"/>
+    <path d="M 150 340 A 106 106 0 0 1 362 340" stroke-width="11" opacity="0.6"/>
+    <path d="M 184 340 A 72 72 0 0 1 328 340" stroke-width="12" opacity="0.9"/>
   </g>
 
-  <!-- Star dot -->
-  <g filter="url(#dotGlow)">
-    <circle cx="368" cy="152" r="30" fill="#D4A01755"/>
-    <circle cx="368" cy="152" r="22" fill="url(#dotGrad)"/>
-    <circle cx="360" cy="144" r="8" fill="#FFFBEE" opacity="0.8"/>
-  </g>
+  <!-- Baseline -->
+  <rect x="116" y="336" width="280" height="8" rx="4" fill="#274a41" opacity="0.85"/>
+
+  <!-- Centered dot -->
+  <circle cx="256" cy="210" r="22" fill="url(#dot)"/>
+  <circle cx="249" cy="203" r="6" fill="#F7E9CC" opacity="0.75"/>
 </svg>
