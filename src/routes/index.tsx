@@ -195,6 +195,7 @@ function DhikrPage() {
         goldMode={goldMode}
         onTap={handleTap}
         totalDhikrs={dhikrs.length}
+        onReset={() => setState((s) => ({ ...s, currentCount: 0 }))}
       />
 
       <SideDrawer
