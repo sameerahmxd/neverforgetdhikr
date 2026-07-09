@@ -201,6 +201,10 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0, o
           />
         )}
         <div
+          onPointerDown={handlePointerDown}
+          onPointerUp={handlePointerUp}
+          onPointerLeave={handlePointerUp}
+          onPointerCancel={handlePointerUp}
           className={cn(
             "absolute inset-6 rounded-full flex flex-col items-center justify-center border border-border/40 backdrop-blur-sm",
             goldMode ? "shadow-gold-glow" : "shadow-glow",
