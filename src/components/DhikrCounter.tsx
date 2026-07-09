@@ -236,6 +236,16 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0, o
       <p className="mt-10 text-xs text-muted-foreground/70 uppercase tracking-[0.3em]">
         Tap anywhere
       </p>
+      <p
+        className={cn(
+          "tracking-widest mt-1 transition-opacity duration-300",
+          showResetHint
+            ? "text-[10px] text-muted-foreground/60 opacity-100"
+            : "text-[9px] text-muted-foreground/30 opacity-70",
+        )}
+      >
+        {showResetHint ? "Reset ✓" : "Hold to reset"}
+      </p>
       {totalDhikrs > 1 && (
         <div className="text-muted-foreground/30 text-[10px] tracking-wider flex items-center gap-1 mt-1">
           <ChevronLeft className="h-3 w-3" />
