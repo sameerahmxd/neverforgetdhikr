@@ -9,6 +9,7 @@ interface Props {
   goldMode: boolean;
   onTap: () => void;
   totalDhikrs?: number;
+  onReset?: () => void;
 }
 
 function arabicFontSize(text: string): string {
