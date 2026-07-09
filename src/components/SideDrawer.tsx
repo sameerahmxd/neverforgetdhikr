@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, BarChart3, Settings, Flame, X, Library } from "lucide-react";
+import { Home, BarChart3, Settings, Flame, X, Library, Heart, BookOpen } from "lucide-react";
 import { useEffect } from "react";
 
 interface Props {
@@ -13,6 +13,8 @@ interface Props {
 const items = [
   { to: "/", label: "Dhikr", icon: Home },
   { to: "/library", label: "Library", icon: Library },
+  { to: "/duas", label: "Duas", icon: Heart },
+  { to: "/names", label: "99 Names", icon: BookOpen },
   { to: "/stats", label: "Statistics", icon: BarChart3 },
   { to: "/settings", label: "Customize", icon: Settings },
 ] as const;

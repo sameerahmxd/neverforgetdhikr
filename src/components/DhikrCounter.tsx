@@ -9,6 +9,7 @@ interface Props {
   goldMode: boolean;
   onTap: () => void;
   totalDhikrs?: number;
+  onReset?: () => void;
 }
 
 function arabicFontSize(text: string): string {
@@ -32,7 +33,28 @@ function splitArabicIntoLines(text: string): string[] {
   return parts.length > 1 ? parts : [text];
 }
 
-export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0 }: Props) {
+export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0, onReset }: Props) {
+  const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [showResetHint, setShowResetHint] = useState(false);
+  const longPressFiredRef = useRef(false);
+
+  const handlePointerDown = () => {
+    longPressFiredRef.current = false;
+    longPressTimer.current = setTimeout(() => {
+      longPressFiredRef.current = true;
+      vibrate([40, 30, 40]);
+      setShowResetHint(true);
+      setTimeout(() => setShowResetHint(false), 1200);
+      onReset?.();
+    }, 700);
+  };
+
+  const handlePointerUp = () => {
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+  };
   const [numKey, setNumKey] = useState(0);
   useEffect(() => {
     setNumKey((k) => k + 1);
@@ -179,6 +201,10 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0 }:
           />
         )}
         <div
+          onPointerDown={handlePointerDown}
+          onPointerUp={handlePointerUp}
+          onPointerLeave={handlePointerUp}
+          onPointerCancel={handlePointerUp}
           className={cn(
             "absolute inset-6 rounded-full flex flex-col items-center justify-center border border-border/40 backdrop-blur-sm",
             goldMode ? "shadow-gold-glow" : "shadow-glow",
@@ -209,6 +235,16 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0 }:
 
       <p className="mt-10 text-xs text-muted-foreground/70 uppercase tracking-[0.3em]">
         Tap anywhere
+      </p>
+      <p
+        className={cn(
+          "tracking-widest mt-1 transition-opacity duration-300",
+          showResetHint
+            ? "text-[10px] text-muted-foreground/60 opacity-100"
+            : "text-[9px] text-muted-foreground/30 opacity-70",
+        )}
+      >
+        {showResetHint ? "Reset ✓" : "Hold to reset"}
       </p>
       {totalDhikrs > 1 && (
         <div className="text-muted-foreground/30 text-[10px] tracking-wider flex items-center gap-1 mt-1">
