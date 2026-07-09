@@ -81,6 +81,9 @@ function DhikrPage() {
       const idx = byId >= 0 ? byId : s.currentIndex % active.length;
       const cur = active[idx];
       const newCount = s.currentCount + 1;
+      // Milestone vibration
+      if (newCount === 33 || newCount === 66) vibrate([30, 40, 60]);
+      if (newCount === 99) vibrate([40, 50, 80, 50, 80]);
       const todayCounts = {
         ...s.todayCounts,
         [cur.id]: (s.todayCounts[cur.id] ?? 0) + 1,
