@@ -33,7 +33,28 @@ function splitArabicIntoLines(text: string): string[] {
   return parts.length > 1 ? parts : [text];
 }
 
-export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0 }: Props) {
+export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0, onReset }: Props) {
+  const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [showResetHint, setShowResetHint] = useState(false);
+  const longPressFiredRef = useRef(false);
+
+  const handlePointerDown = () => {
+    longPressFiredRef.current = false;
+    longPressTimer.current = setTimeout(() => {
+      longPressFiredRef.current = true;
+      vibrate([40, 30, 40]);
+      setShowResetHint(true);
+      setTimeout(() => setShowResetHint(false), 1200);
+      onReset?.();
+    }, 700);
+  };
+
+  const handlePointerUp = () => {
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+  };
   const [numKey, setNumKey] = useState(0);
   useEffect(() => {
     setNumKey((k) => k + 1);
