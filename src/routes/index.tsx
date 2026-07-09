@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Menu, Sparkles, Library } from "lucide-react";
 import { SideDrawer } from "@/components/SideDrawer";
 import { DhikrCounter } from "@/components/DhikrCounter";
-import { updateStreak, useDhikrStore } from "@/lib/dhikr-store";
+import { updateStreak, useDhikrStore, vibrate } from "@/lib/dhikr-store";
 import { chooseNextDhikr, resolveActivePack } from "@/lib/active-pack";
 
 export const Route = createFileRoute("/")({
