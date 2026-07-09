@@ -13,6 +13,8 @@ interface Props {
 const items = [
   { to: "/", label: "Dhikr", icon: Home },
   { to: "/library", label: "Library", icon: Library },
+  { to: "/duas", label: "Duas", icon: Heart },
+  { to: "/names", label: "99 Names", icon: BookOpen },
   { to: "/stats", label: "Statistics", icon: BarChart3 },
   { to: "/settings", label: "Customize", icon: Settings },
 ] as const;
