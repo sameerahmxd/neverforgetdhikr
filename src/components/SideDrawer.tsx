@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, BarChart3, Settings, Flame, X, Library } from "lucide-react";
+import { Home, BarChart3, Settings, Flame, X, Library, Heart, BookOpen } from "lucide-react";
 import { useEffect } from "react";
 
 interface Props {
