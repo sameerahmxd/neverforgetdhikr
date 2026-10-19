@@ -92,11 +92,15 @@ export function chooseNextDhikr(state: AppState): { dhikr: Dhikr; history: Rotat
   // Hard avoidance window: avoid the last N distinct dhikrs whenever possible.
   const avoidWindow = Math.min(dhikrs.length - 1, 8);
   const avoid = new Set(recentDhikrIds.slice(-avoidWindow));
+  // A skip must always land somewhere new, so the dhikr currently on screen is never a
+  // candidate — even on a fresh profile where the history is still empty.
+  const currentId = state.currentDhikrId;
+  if (currentId) avoid.add(currentId);
   let pool = dhikrs.filter((item) => !avoid.has(item.id));
   if (pool.length === 0) {
-    // Fall back: still avoid the immediate previous one.
+    // Fall back: still avoid the immediate previous one and the one on screen.
     const last = recentDhikrIds.at(-1);
-    pool = dhikrs.filter((item) => item.id !== last);
+    pool = dhikrs.filter((item) => item.id !== last && item.id !== currentId);
     if (pool.length === 0) pool = dhikrs;
   }
 

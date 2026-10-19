@@ -7,6 +7,7 @@ interface Props {
   dhikr: Dhikr;
   count: number;
   goldMode: boolean;
+  skipDirection?: "left" | "right" | null;
   onTap: () => void;
   totalDhikrs?: number;
   onReset?: () => void;
@@ -33,7 +34,15 @@ function splitArabicIntoLines(text: string): string[] {
   return parts.length > 1 ? parts : [text];
 }
 
-export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0, onReset }: Props) {
+export function DhikrCounter({
+  dhikr,
+  count,
+  goldMode,
+  skipDirection = null,
+  onTap,
+  totalDhikrs = 0,
+  onReset,
+}: Props) {
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [showResetHint, setShowResetHint] = useState(false);
   const longPressFiredRef = useRef(false);
@@ -62,11 +71,23 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0, o
   const [pop, setPop] = useState(false);
   const [burst, setBurst] = useState(false);
   const [keyId, setKeyId] = useState(dhikr.id);
+  const [transitionClass, setTransitionClass] = useState("animate-fade-slide-up");
   const progressRef = useRef<HTMLDivElement>(null);
   const prevCountRef = useRef(count);
 
+  // Capture the entrance animation for this dhikr instance: a directional slide when the
+  // session skipped, otherwise the calm fade-and-rise. Held in state so the class is fixed
+  // for the lifetime of the mounted card, even after the skip flag is cleared upstream.
   useEffect(() => {
     setKeyId(dhikr.id + "-" + Date.now());
+    setTransitionClass(
+      skipDirection === "left"
+        ? "animate-slide-in-left"
+        : skipDirection === "right"
+          ? "animate-slide-in-right"
+          : "animate-fade-slide-up",
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dhikr.id]);
 
   useEffect(() => {
@@ -116,7 +137,10 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0, o
       onClick={handleTap}
       role="button"
       aria-label={`Tap to count ${dhikr.transliteration}`}
-      className="relative flex flex-1 flex-col items-center justify-center w-full px-6 cursor-pointer select-none animate-fade-slide-up"
+      className={cn(
+        "relative flex flex-1 flex-col items-center justify-center w-full px-6 cursor-pointer select-none",
+        transitionClass,
+      )}
     >
       <div className="flex flex-col items-center text-center mb-8 w-full max-w-[36rem]">
         <div

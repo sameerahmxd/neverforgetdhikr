@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Menu, Sparkles, Library } from "lucide-react";
 import { SideDrawer } from "@/components/SideDrawer";
 import { DhikrCounter } from "@/components/DhikrCounter";
-import { updateStreak, useDhikrStore, vibrate } from "@/lib/dhikr-store";
+import { updateStreak, useDhikrStore, vibrate, type AppState } from "@/lib/dhikr-store";
 import { chooseNextDhikr, resolveActivePack } from "@/lib/active-pack";
 
 export const Route = createFileRoute("/")({
@@ -24,9 +24,22 @@ export const Route = createFileRoute("/")({
   }),
 });
 
+/**
+ * The dhikr the counter is actually showing. The stored session id can still be unset
+ * (a fresh install falls back to the pack's first entry), so rotation must be steered by
+ * what is on screen rather than by the id alone.
+ */
+function onScreenId(s: AppState): string | undefined {
+  const active = resolveActivePack(s).dhikrs;
+  if (active.length === 0) return undefined;
+  const found = s.currentDhikrId ? active.find((d) => d.id === s.currentDhikrId) : undefined;
+  return (found ?? active[s.currentIndex % active.length] ?? active[0])?.id;
+}
+
 function DhikrPage() {
   const { state, setState } = useDhikrStore();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [skipDirection, setSkipDirection] = useState<"left" | "right" | null>(null);
 
   const pack = resolveActivePack(state);
   const dhikrs = pack.dhikrs;
@@ -52,9 +65,10 @@ function DhikrPage() {
       } else if (dx < 0 && drawerOpen) {
         setDrawerOpen(false);
       } else if (!drawerOpen && dhikrs.length > 1) {
+        setSkipDirection(dx < 0 ? "left" : "right");
         setState((s) => {
           if (s.settings.rotationMode !== "focused") {
-            const next = chooseNextDhikr(s);
+            const next = chooseNextDhikr({ ...s, currentDhikrId: onScreenId(s) });
             if (!next) return s;
             return {
               ...s,
@@ -78,6 +92,12 @@ function DhikrPage() {
   };
 
   const handleTap = () => {
+    // A tap that finishes the current dhikr advances the session — animate it as a forward skip.
+    const activeNow = resolveActivePack(state).dhikrs;
+    const idxNow = activeNow.findIndex((d) => d.id === state.currentDhikrId);
+    const curNow = activeNow[idxNow >= 0 ? idxNow : state.currentIndex % activeNow.length];
+    if (curNow && state.currentCount + 1 >= curNow.target) setSkipDirection("left");
+
     setState((s) => {
       const active = resolveActivePack(s).dhikrs;
       if (active.length === 0) return s;
@@ -98,7 +118,7 @@ function DhikrPage() {
 
       if (newCount >= cur.target) {
         if (s.settings.rotationMode !== "focused") {
-          const selected = chooseNextDhikr(next);
+          const selected = chooseNextDhikr({ ...next, currentDhikrId: cur.id });
           if (selected) {
             return {
               ...next,
@@ -120,6 +140,13 @@ function DhikrPage() {
       return next;
     });
   };
+
+  // The slide class is applied once per transition, then cleared.
+  useEffect(() => {
+    if (!skipDirection) return;
+    const t = setTimeout(() => setSkipDirection(null), 400);
+    return () => clearTimeout(t);
+  }, [skipDirection]);
 
   // Ensure the active session always points to a valid dhikr when pack/settings change.
   useEffect(() => {
@@ -197,6 +224,7 @@ function DhikrPage() {
         dhikr={current}
         count={state.currentCount}
         goldMode={goldMode}
+        skipDirection={skipDirection}
         onTap={handleTap}
         totalDhikrs={dhikrs.length}
         onReset={() => setState((s) => ({ ...s, currentCount: 0 }))}
