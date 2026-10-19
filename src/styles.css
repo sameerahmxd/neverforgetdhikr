@@ -33,6 +33,7 @@
   --color-gold-soft: var(--gold-soft);
   --font-arabic: var(--font-arabic);
   --font-display: var(--font-display);
+  --font-counter: var(--font-counter);
 }
 
 :root {
@@ -72,6 +73,9 @@
 
   --font-arabic: "Amiri", "Scheherazade New", "Noto Naskh Arabic", serif;
   --font-display: "Inter", system-ui, -apple-system, sans-serif;
+  --font-counter: "Cormorant Garamond", Georgia, serif;
+  --counter-vignette: radial-gradient(circle, color-mix(in oklab, var(--gold) 8%, var(--background)) 0%, var(--background) 48%, transparent 72%);
+  --counter-bead-glow: drop-shadow(0 0 3px var(--gold));
 
   --gradient-bg: radial-gradient(
       ellipse at top,
@@ -197,4 +201,20 @@
 .animate-count-pop {
   animation: count-pop 220ms ease-out both;
   display: inline-block;
+}
+
+.counter-vignette { background: var(--counter-vignette); }
+.counter-bead {
+  fill: var(--gold);
+  opacity: 0.22;
+  transition: r 0.35s ease-out, opacity 0.35s ease-out, filter 0.35s ease-out;
+}
+.counter-bead-lit, .counter-bead-marker {
+  opacity: 1;
+  filter: var(--counter-bead-glow);
+}
+@media (prefers-reduced-motion: reduce) {
+  .counter-bead { transition: none; }
+  .animate-count-pop, .animate-tap-pop, .animate-pulse-ring,
+  .animate-complete-burst, .animate-complete-glow { animation: none; }
 }
