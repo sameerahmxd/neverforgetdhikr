@@ -8,6 +8,10 @@ export const Route = createFileRoute("/duas")({
   component: DuasPage,
   head: () => ({
     meta: [
+      { property: "og:title", content: "Daily Duas — Dhikr" },
+      { property: "og:description", content: "A collection of authentic prophetic supplications for morning, evening, protection, gratitude, and more." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Daily Duas — Dhikr" },
       {
         name: "description",

@@ -99,6 +99,9 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0, o
   const ringColor = goldMode ? "var(--gold)" : "var(--primary)";
   const isLong = dhikr.arabic.length > 150;
   const showFade = dhikr.arabic.length > 100;
+  const beadCount = 48;
+  const litBeads = Math.floor(progress * beadCount);
+  const shortLabel = dhikr.transliteration.trim().split(/\s+/)[0] || "Dhikr";
 
   const handleTap = () => {
     vibrate(12);
@@ -170,7 +173,8 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0, o
         <p className="text-xs text-muted-foreground mt-1 break-words">{dhikr.meaning}</p>
       </div>
 
-      <div className="relative flex items-center justify-center">
+      <div className="relative flex items-center justify-center w-72 max-w-full aspect-square shrink-0">
+        <div className="pointer-events-none absolute -inset-8 rounded-full counter-vignette" />
         <div
           ref={progressRef}
           className="absolute inset-0 rounded-full animate-pulse-ring"
@@ -179,20 +183,21 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0, o
             opacity: 0.3,
           }}
         />
-        <svg className="w-64 h-64 -rotate-90" viewBox="0 0 200 200">
-          <circle cx="100" cy="100" r="92" fill="none" stroke="var(--border)" strokeWidth="2" />
-          <circle
-            cx="100"
-            cy="100"
-            r="92"
-            fill="none"
-            stroke={ringColor}
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeDasharray={2 * Math.PI * 92}
-            strokeDashoffset={2 * Math.PI * 92 * (1 - progress)}
-            style={{ transition: "stroke-dashoffset 0.4s ease-out" }}
-          />
+        <svg className="relative w-full h-full overflow-visible" viewBox="0 0 240 240" aria-hidden="true">
+          {Array.from({ length: beadCount }, (_, i) => {
+            const angle = (-78 + (336 * i) / (beadCount - 1)) * Math.PI / 180;
+            const lit = i < litBeads;
+            return (
+              <circle
+                key={i}
+                cx={120 + 104 * Math.cos(angle)}
+                cy={120 + 104 * Math.sin(angle)}
+                r={lit ? 2.8 : 2.1}
+                className={cn("counter-bead", lit && "counter-bead-lit")}
+              />
+            );
+          })}
+          <circle cx="120" cy="16" r="3.8" className="counter-bead counter-bead-marker" />
         </svg>
         {burst && (
           <div
@@ -206,29 +211,25 @@ export function DhikrCounter({ dhikr, count, goldMode, onTap, totalDhikrs = 0, o
           onPointerLeave={handlePointerUp}
           onPointerCancel={handlePointerUp}
           className={cn(
-            "absolute inset-6 rounded-full flex flex-col items-center justify-center border border-border/40 backdrop-blur-sm",
-            goldMode ? "shadow-gold-glow" : "shadow-glow",
+            "absolute inset-8 rounded-full flex flex-col items-center justify-center",
             pop && "animate-tap-pop",
             burst && "animate-complete-glow",
           )}
-          style={{
-            background: goldMode
-              ? "radial-gradient(circle, oklch(0.82 0.13 85 / 0.15), transparent 70%)"
-              : "radial-gradient(circle, oklch(0.72 0.13 158 / 0.15), transparent 70%)",
-          }}
         >
           <span
             key={numKey}
             className={cn(
-              "font-extralight tabular-nums animate-count-pop",
-              isLong ? "text-5xl" : "text-7xl",
-              goldMode ? "text-gold" : "text-foreground",
+              "font-counter font-normal leading-none tabular-nums animate-count-pop text-foreground",
+              isLong || String(count).length > 4 ? "text-5xl" : "text-8xl",
             )}
           >
             {count}
           </span>
-          <span className="text-xs text-muted-foreground mt-1 uppercase tracking-widest">
-            of {dhikr.target}
+          <span className="mt-3 max-w-full truncate text-[10px] uppercase tracking-[0.2em] text-gold">
+            {shortLabel}
+          </span>
+          <span className="text-[10px] text-muted-foreground mt-2 uppercase tracking-widest">
+            {count} of {dhikr.target}
           </span>
         </div>
       </div>

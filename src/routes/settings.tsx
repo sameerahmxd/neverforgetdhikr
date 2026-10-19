@@ -9,6 +9,10 @@ export const Route = createFileRoute("/settings")({
   component: SettingsPage,
   head: () => ({
     meta: [
+      { property: "og:title", content: "Customize — Dhikr" },
+      { property: "og:description", content: "Create, edit, reorder and set targets for your dhikr." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Customize — Dhikr" },
       { name: "description", content: "Create, edit, reorder and set targets for your dhikr." },
     ],

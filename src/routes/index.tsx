@@ -10,6 +10,10 @@ export const Route = createFileRoute("/")({
   component: DhikrPage,
   head: () => ({
     meta: [
+      { property: "og:title", content: "Dhikr — Peaceful Remembrance of Allah" },
+      { property: "og:description", content: "A minimal, distraction-free dhikr counter to support your daily remembrance of Allah. Installable as a PWA." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Dhikr — Peaceful Remembrance of Allah" },
       {
         name: "description",
