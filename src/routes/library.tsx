@@ -15,6 +15,10 @@ export const Route = createFileRoute("/library")({
   component: LibraryPage,
   head: () => ({
     meta: [
+      { property: "og:title", content: "Library — Dhikr" },
+      { property: "og:description", content: "Browse authentic adhkar by category, search any dhikr, mark favorites, and manage custom packs." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Library — Dhikr" },
       {
         name: "description",

@@ -10,6 +10,10 @@ export const Route = createFileRoute("/names")({
   component: NamesPage,
   head: () => ({
     meta: [
+      { property: "og:title", content: "99 Names of Allah — Dhikr" },
+      { property: "og:description", content: "Explore the 99 beautiful names of Allah (Asma ul Husna) with Arabic, transliteration, and meaning." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "99 Names of Allah — Dhikr" },
       {
         name: "description",
