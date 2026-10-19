@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Menu, Sparkles, Library } from "lucide-react";
 import { SideDrawer } from "@/components/SideDrawer";
 import { DhikrCounter } from "@/components/DhikrCounter";
-import { updateStreak, useDhikrStore, vibrate } from "@/lib/dhikr-store";
+import { updateStreak, useDhikrStore, vibrate, type AppState } from "@/lib/dhikr-store";
 import { chooseNextDhikr, resolveActivePack } from "@/lib/active-pack";
 
 export const Route = createFileRoute("/")({
@@ -23,6 +23,18 @@ export const Route = createFileRoute("/")({
     ],
   }),
 });
+
+/**
+ * The dhikr the counter is actually showing. The stored session id can still be unset
+ * (a fresh install falls back to the pack's first entry), so rotation must be steered by
+ * what is on screen rather than by the id alone.
+ */
+function onScreenId(s: AppState): string | undefined {
+  const active = resolveActivePack(s).dhikrs;
+  if (active.length === 0) return undefined;
+  const found = s.currentDhikrId ? active.find((d) => d.id === s.currentDhikrId) : undefined;
+  return (found ?? active[s.currentIndex % active.length] ?? active[0])?.id;
+}
 
 function DhikrPage() {
   const { state, setState } = useDhikrStore();
@@ -56,7 +68,7 @@ function DhikrPage() {
         setSkipDirection(dx < 0 ? "left" : "right");
         setState((s) => {
           if (s.settings.rotationMode !== "focused") {
-            const next = chooseNextDhikr(s);
+            const next = chooseNextDhikr({ ...s, currentDhikrId: onScreenId(s) });
             if (!next) return s;
             return {
               ...s,
@@ -106,7 +118,7 @@ function DhikrPage() {
 
       if (newCount >= cur.target) {
         if (s.settings.rotationMode !== "focused") {
-          const selected = chooseNextDhikr(next);
+          const selected = chooseNextDhikr({ ...next, currentDhikrId: cur.id });
           if (selected) {
             return {
               ...next,
