@@ -245,11 +245,14 @@ export function DhikrCounter({
             {Array.from({ length: BEAD_COUNT }, (_, i) => {
               const angle = (-78 + (336 * i) / (BEAD_COUNT - 1)) * Math.PI / 180;
               const lit = i < litBeads;
+              // Rounded so SSR and client render identical strings (avoids hydration mismatch).
+              const bx = Number((120 + 104 * Math.cos(angle)).toFixed(2));
+              const by = Number((120 + 104 * Math.sin(angle)).toFixed(2));
               return (
                 <circle
                   key={i}
-                  cx={120 + 104 * Math.cos(angle)}
-                  cy={120 + 104 * Math.sin(angle)}
+                  cx={bx}
+                  cy={by}
                   r={lit ? 2.8 : 2.1}
                   className={cn("counter-bead", lit && "counter-bead-lit")}
                 />
