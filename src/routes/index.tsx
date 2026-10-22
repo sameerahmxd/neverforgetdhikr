@@ -66,6 +66,7 @@ function DhikrPage() {
         setDrawerOpen(false);
       } else if (!drawerOpen && dhikrs.length > 1) {
         setSkipDirection(dx < 0 ? "left" : "right");
+        vibrate(10);
         setState((s) => {
           if (s.settings.rotationMode !== "focused") {
             const next = chooseNextDhikr({ ...s, currentDhikrId: onScreenId(s) });
