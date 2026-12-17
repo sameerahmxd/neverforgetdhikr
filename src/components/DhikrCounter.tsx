@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Dhikr, vibrate } from "@/lib/dhikr-store";
 import { cn } from "@/lib/utils";
@@ -84,14 +84,17 @@ export function DhikrCounter({
     count: number;
     direction: "left" | "right";
     key: string;
+    hintsHeight: number;
   } | null>(null);
   const prevDhikrRef = useRef(dhikr);
   const lastCountRef = useRef(count);
+  const hintsRef = useRef<HTMLDivElement>(null);
+  const lastHintsHeightRef = useRef(0);
 
   // Capture the entrance animation for this dhikr instance: a directional slide when the
   // session skipped, otherwise the calm fade-and-rise. Held in state so the class is fixed
   // for the lifetime of the mounted card, even after the skip flag is cleared upstream.
-  useEffect(() => {
+  useLayoutEffect(() => {
     setKeyId(dhikr.id + "-" + Date.now());
     setTransitionClass(
       skipDirection === "left"
@@ -107,7 +110,7 @@ export function DhikrCounter({
   // count) into `outgoing` so it can animate out on top of the incoming card.
   // Declared before the lastCountRef update effect so the previous count is still
   // available here (effects run in declaration order within the same commit).
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (dhikr.id !== prevDhikrRef.current.id) {
       if (skipDirection) {
         setOutgoing({
@@ -115,19 +118,28 @@ export function DhikrCounter({
           count: lastCountRef.current,
           direction: skipDirection,
           key: prevDhikrRef.current.id + "-out-" + Date.now(),
+          hintsHeight: lastHintsHeightRef.current,
         });
-        const t = setTimeout(() => setOutgoing(null), 300);
-        prevDhikrRef.current = dhikr;
-        return () => clearTimeout(t);
+      } else {
+        setOutgoing(null);
       }
       prevDhikrRef.current = dhikr;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dhikr.id]);
 
+  // Keep cleanup tied to the snapshot, not incoming props: another count or
+  // direction update must not cancel the timer and leave an invisible ghost.
   useEffect(() => {
+    if (!outgoing) return;
+    const t = setTimeout(() => setOutgoing(null), 280);
+    return () => clearTimeout(t);
+  }, [outgoing]);
+
+  useLayoutEffect(() => {
     lastCountRef.current = count;
-  }, [count]);
+    lastHintsHeightRef.current = hintsRef.current?.offsetHeight ?? 0;
+  });
 
   useEffect(() => {
     const prev = prevCountRef.current;
@@ -235,7 +247,7 @@ export function DhikrCounter({
           <div className="pointer-events-none absolute -inset-8 rounded-full counter-vignette" />
           <div
             ref={interactive ? progressRef : undefined}
-            className="absolute inset-0 rounded-full animate-pulse-ring"
+            className={cn("absolute inset-0 rounded-full", interactive && "animate-pulse-ring")}
             style={{
               background: `radial-gradient(circle, ${ringColor} 0%, transparent 70%)`,
               opacity: 0.3,
@@ -303,41 +315,45 @@ export function DhikrCounter({
     <div className="relative flex flex-1 flex-col w-full">
       <div
         key={keyId}
+        data-testid="dhikr-live-card"
         onClick={handleTap}
         role="button"
         aria-label={`Tap to count ${dhikr.transliteration}`}
         className={cn(
-          "relative flex flex-1 flex-col items-center justify-center w-full px-6 cursor-pointer select-none",
+          "absolute inset-0 flex flex-col items-center justify-center w-full px-6 cursor-pointer select-none",
           transitionClass,
         )}
       >
         {renderCardContent(dhikr, count, true)}
 
-        <p className="mt-10 text-xs text-muted-foreground/70 uppercase tracking-[0.3em]">
-          Tap anywhere
-        </p>
-        <p
-          className={cn(
-            "tracking-widest mt-1 transition-opacity duration-300",
-            showResetHint
-              ? "text-[10px] text-muted-foreground/60 opacity-100"
-              : "text-[9px] text-muted-foreground/30 opacity-70",
+        <div ref={hintsRef} className="flex shrink-0 flex-col items-center pt-10">
+          <p className="text-xs text-muted-foreground/70 uppercase tracking-[0.3em]">
+            Tap anywhere
+          </p>
+          <p
+            className={cn(
+              "tracking-widest mt-1 transition-opacity duration-300",
+              showResetHint
+                ? "text-[10px] text-muted-foreground/60 opacity-100"
+                : "text-[9px] text-muted-foreground/30 opacity-70",
+            )}
+          >
+            {showResetHint ? "Reset ✓" : "Hold to reset"}
+          </p>
+          {totalDhikrs > 1 && (
+            <div className="text-muted-foreground/30 text-[10px] tracking-wider flex items-center gap-1 mt-1">
+              <ChevronLeft className="h-3 w-3" />
+              swipe to switch
+              <ChevronRight className="h-3 w-3" />
+            </div>
           )}
-        >
-          {showResetHint ? "Reset ✓" : "Hold to reset"}
-        </p>
-        {totalDhikrs > 1 && (
-          <div className="text-muted-foreground/30 text-[10px] tracking-wider flex items-center gap-1 mt-1">
-            <ChevronLeft className="h-3 w-3" />
-            swipe to switch
-            <ChevronRight className="h-3 w-3" />
-          </div>
-        )}
+        </div>
       </div>
 
       {outgoing && (
         <div
           key={outgoing.key}
+          data-testid="dhikr-outgoing-card"
           aria-hidden="true"
           className={cn(
             "pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 select-none",
@@ -345,6 +361,7 @@ export function DhikrCounter({
           )}
         >
           {renderCardContent(outgoing.dhikr, outgoing.count, false)}
+          <div className="shrink-0" style={{ height: outgoing.hintsHeight }} />
         </div>
       )}
     </div>
