@@ -1,13 +1,32 @@
-import { QueryClient } from "@tanstack/react-query";
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 
+// TanStack carries this request's nonce into its streamed scripts and hydration.
+const documentNonce = createIsomorphicFn().server(() => {
+  if (!import.meta.env.PROD || !import.meta.env.DHIKR_VERCEL) return;
+  const nonce = crypto.randomUUID().replaceAll("-", "");
+  setResponseHeader(
+    "Content-Security-Policy",
+    [
+      "default-src 'self'",
+      `script-src 'self' 'nonce-${nonce}'`,
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob:",
+      "object-src 'none'",
+      "base-uri 'none'",
+      "frame-ancestors 'none'",
+      "form-action 'self'",
+      "worker-src 'self'",
+    ].join("; "),
+  );
+  return nonce;
+});
 export const getRouter = () => {
-  const queryClient = new QueryClient();
-
   const router = createRouter({
     routeTree,
-    context: { queryClient },
+    ssr: { nonce: documentNonce() },
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
   });

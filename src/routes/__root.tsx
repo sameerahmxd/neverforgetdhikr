@@ -1,9 +1,9 @@
 import { useDhikrStore } from "@/lib/dhikr-store";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import amiri from "@fontsource/amiri/files/amiri-arabic-400-normal.woff2?url";
 import {
   Outlet,
   Link,
-  createRootRouteWithContext,
+  createRootRoute,
   useRouter,
   HeadContent,
   Scripts,
@@ -70,7 +70,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -113,10 +113,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
     ],
     links: [
+      { rel: "preload", as: "font", type: "font/woff2", href: amiri, crossOrigin: "anonymous" },
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/manifest.json" },
       { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
-      { rel: "apple-touch-icon", href: "/icon.svg" },
+      { rel: "apple-touch-icon", href: "/icon-192.png" },
     ],
   }),
   shellComponent: RootShell,
@@ -126,11 +127,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: React.ReactNode }) {
+  const nonce = useRouter().options.ssr?.nonce;
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
         <script
+          nonce={nonce}
+          suppressHydrationWarning
           dangerouslySetInnerHTML={{
             __html: `try {document.documentElement.dataset.theme=localStorage.getItem("dhikr-theme")||"emerald"} catch {}`,
           }}
@@ -164,16 +168,14 @@ function DeviceStatus() {
 }
 
 function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
-
   useEffect(() => {
     if (import.meta.env.PROD) registerServiceWorker();
   }, []);
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <>
       <DeviceStatus />
       <Outlet />
-    </QueryClientProvider>
+    </>
   );
 }
