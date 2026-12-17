@@ -159,17 +159,59 @@ export const DHUL_HIJJAH_DHIKRS: Dhikr[] = [
   },
 ];
 
-function todayStr(): string {
-  return new Date().toISOString().slice(0, 10);
+export function dayKey(date = new Date(), offset = 0) {
+  const day = new Date(date);
+  day.setHours(12, 0, 0, 0);
+  day.setDate(day.getDate() + offset);
+  return [
+    day.getFullYear(),
+    String(day.getMonth() + 1).padStart(2, "0"),
+    String(day.getDate()).padStart(2, "0"),
+  ].join("-");
 }
 
-function defaultState(): AppState {
+// A time zone change can revisit a day. Move its counts back out of the archive
+// so lifetime totals include each count exactly once.
+export function rollDay(state: AppState, now = new Date()): AppState {
+  const today = dayKey(now);
+  if (state.todayKey === today) return state;
+  const history = { ...state.history };
+  if (Object.keys(state.todayCounts).length) history[state.todayKey] = state.todayCounts;
+  const todayCounts = history[today] ?? {};
+  delete history[today];
+  const active = Object.values(todayCounts).some((n) => n > 0);
+  const yesterday = dayKey(now, -1);
+  let streak = state.lastActiveDate === yesterday ? state.streak : 0;
+  if (active || history[yesterday]) {
+    let days = 0;
+    while (Object.values(history[dayKey(now, -1 - days)] ?? {}).some((n) => n > 0)) days++;
+    streak = Math.max(days, streak) + (active ? 1 : 0);
+  }
+  return {
+    ...state,
+    history,
+    todayKey: today,
+    todayCounts,
+    currentCount: 0,
+    streak,
+    lastActiveDate: active ? today : streak ? yesterday : state.lastActiveDate,
+  };
+}
+
+export function updateStreak(state: AppState, now = new Date()): AppState {
+  const current = rollDay(state, now);
+  if (current.lastActiveDate === current.todayKey) return current;
+  const streak = current.lastActiveDate === dayKey(now, -1) ? current.streak + 1 : 1;
+  return { ...current, lastActiveDate: current.todayKey, streak };
+}
+
+export function defaultState(now = new Date()): AppState {
   return {
     dhikrs: DEFAULT_DHIKRS,
     activePackId: BALANCED_PACK_ID,
     currentIndex: 0,
     currentCount: 0,
-    todayKey: todayStr(),
+    todayKey: dayKey(now),
     todayCounts: {},
     streak: 0,
     lastActiveDate: null,
@@ -210,16 +252,7 @@ function loadState(): AppState {
       history: parsed.history ?? {},
       recentDhikrIds: parsed.recentDhikrIds ?? [],
     };
-    if (merged.todayKey !== todayStr()) {
-      // Save yesterday into history
-      if (Object.keys(merged.todayCounts).length > 0) {
-        merged.history = { ...merged.history, [merged.todayKey]: merged.todayCounts };
-      }
-      merged.todayKey = todayStr();
-      merged.todayCounts = {};
-      merged.currentCount = 0;
-    }
-    return merged;
+    return rollDay(merged);
   } catch {
     return defaultState();
   }
@@ -241,6 +274,23 @@ export function useDhikrStore() {
   useEffect(() => {
     setState(loadState());
     setReady(true);
+    let timer: number;
+    function refresh() {
+      window.clearTimeout(timer);
+      const now = new Date();
+      setState((s) => rollDay(s, now));
+      const midnight = new Date(now);
+      midnight.setHours(24, 0, 0, 0);
+      timer = window.setTimeout(refresh, Math.min(midnight.getTime() - now.getTime(), 60000));
+    }
+    refresh();
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, []);
 
   useEffect(() => {
@@ -248,7 +298,8 @@ export function useDhikrStore() {
   }, [state, ready]);
 
   const update = useCallback((updater: (s: AppState) => AppState) => {
-    setState((s) => updater(s));
+    const now = new Date();
+    setState((s) => updater(rollDay(s, now)));
   }, []);
 
   return { state, ready, setState: update };
@@ -277,16 +328,6 @@ export function vibrate(pattern: number | number[] = 12) {
       /* ignore */
     }
   }
-}
-
-export function updateStreak(state: AppState): AppState {
-  const today = todayStr();
-  if (state.lastActiveDate === today) return state;
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  const yStr = yesterday.toISOString().slice(0, 10);
-  const newStreak = state.lastActiveDate === yStr ? state.streak + 1 : 1;
-  return { ...state, lastActiveDate: today, streak: newStreak };
 }
 
 /** Return the effective target for a dhikr in a pack, respecting user overrides. */

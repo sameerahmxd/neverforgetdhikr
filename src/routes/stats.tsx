@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, CalendarDays, Target, History, TrendingUp } from "lucide-react";
 import { useMemo } from "react";
-import { useDhikrStore, computeTotalLifetime } from "@/lib/dhikr-store";
+import { dayKey, useDhikrStore, computeTotalLifetime } from "@/lib/dhikr-store";
 import { LIBRARY_PACKS } from "@/lib/dhikr-library";
 
 export const Route = createFileRoute("/stats")({
@@ -52,16 +52,16 @@ function StatsPage() {
   const last7 = useMemo(() => {
     const days: { label: string; count: number }[] = [];
     for (let i = 6; i >= 0; i--) {
-      const d = new Date();
+      const d = new Date(state.todayKey + "T12:00:00");
       d.setDate(d.getDate() - i);
-      const key = d.toISOString().slice(0, 10);
+      const key = dayKey(d);
       const label = i === 0 ? "Today" : d.toLocaleDateString("en", { weekday: "short" });
       const counts = i === 0 ? state.todayCounts : (state.history[key] ?? {});
       const count = Object.values(counts).reduce((s, c) => s + c, 0);
       days.push({ label, count });
     }
     return days;
-  }, [state.todayCounts, state.history]);
+  }, [state.todayCounts, state.history, state.todayKey]);
 
   const maxDay = Math.max(...last7.map((d) => d.count), goal, 1);
 
