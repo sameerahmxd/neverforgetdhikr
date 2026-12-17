@@ -1,6 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, GripVertical, Plus, Trash2, RotateCcw, ChevronUp, ChevronDown } from "lucide-react";
-import { useMemo, useState } from "react";
+import {
+  ArrowLeft,
+  GripVertical,
+  Plus,
+  Trash2,
+  RotateCcw,
+  ChevronUp,
+  ChevronDown,
+} from "lucide-react";
+import { useMemo, useState, useEffect } from "react";
 import { Dhikr, DEFAULT_DHIKRS, useDhikrStore, type RotationMode } from "@/lib/dhikr-store";
 import { CATEGORY_DEFINITIONS, DHIKR_DATABASE, getDhikrsByCategory } from "@/lib/dhikr-library";
 import { startupPackId } from "@/lib/active-pack";
@@ -10,7 +18,10 @@ export const Route = createFileRoute("/settings")({
   head: () => ({
     meta: [
       { property: "og:title", content: "Customize — Dhikr" },
-      { property: "og:description", content: "Create, edit, reorder and set targets for your dhikr." },
+      {
+        property: "og:description",
+        content: "Create, edit, reorder and set targets for your dhikr.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { title: "Customize — Dhikr" },
@@ -21,6 +32,17 @@ export const Route = createFileRoute("/settings")({
 
 function SettingsPage() {
   const { state, setState } = useDhikrStore();
+  const [theme, setTheme] = useState("emerald");
+  useEffect(() => setTheme(document.documentElement.dataset.theme || "emerald"), []);
+  function applyTheme(value: string) {
+    document.documentElement.dataset.theme = value;
+    setTheme(value);
+    try {
+      localStorage.setItem("dhikr-theme", value);
+    } catch {
+      /* Session only */
+    }
+  }
   const [dragId, setDragId] = useState<string | null>(null);
 
   const update = (id: string, patch: Partial<Dhikr>) => {
@@ -127,7 +149,7 @@ function SettingsPage() {
   const moveCategory = (id: string, dir: -1 | 1) =>
     setState((s) => {
       const order = s.settings.categoryOrder.filter((cid) =>
-        CATEGORY_DEFINITIONS.some((c) => c.id === cid)
+        CATEGORY_DEFINITIONS.some((c) => c.id === cid),
       );
       // Ensure all known categories appear in the order list.
       for (const cat of CATEGORY_DEFINITIONS) {
@@ -156,7 +178,7 @@ function SettingsPage() {
   }, [state.settings.startupCategory]);
 
   return (
-    <main className="min-h-dvh px-5 py-6 max-w-md mx-auto pb-32">
+    <main className="page settings">
       <header className="flex items-center justify-between mb-8">
         <div className="flex items-center gap-2">
           <Link
@@ -166,10 +188,17 @@ function SettingsPage() {
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <h1 className="text-lg font-medium tracking-tight">Customize</h1>
+          <h1 className="text-lg font-medium tracking-tight">Settings</h1>
         </div>
         <button
-          onClick={reset}
+          onClick={() => {
+            if (
+              window.confirm(
+                "Replace your personal dhikrs with the defaults and reset the current count?",
+              )
+            )
+              reset();
+          }}
           className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
         >
           <RotateCcw className="h-3.5 w-3.5" />
@@ -177,23 +206,39 @@ function SettingsPage() {
         </button>
       </header>
 
-      <p className="text-xs text-muted-foreground px-1 mb-4">
-        Drag to reorder. Edit Arabic, transliteration and target count.
-      </p>
-
-      <section className="rounded-2xl bg-card border border-border p-5 mb-4">
+      <section>
+        <h2>Appearance</h2>
+        <div className="grid grid-cols-3 gap-2 mb-6">
+          {["emerald", "black", "ivory"].map((value) => (
+            <button
+              key={value}
+              className="palette"
+              aria-pressed={theme === value}
+              onClick={() => applyTheme(value)}
+            >
+              <span data-swatch={value} />
+              {value === "black" ? "OLED black" : value}
+            </button>
+          ))}
+        </div>
+      </section>
+      <section>
+        <h2>Daily practice</h2>
         <div className="flex items-center justify-between mb-3">
           <div>
             <p className="text-sm font-medium">Daily Goal</p>
             <p className="text-xs text-muted-foreground mt-0.5">Target number of dhikr per day</p>
           </div>
-          <span className="text-lg font-light tabular-nums text-primary">{state.settings.dailyGoal ?? 100}</span>
+          <span className="text-lg font-light tabular-nums text-primary">
+            {state.settings.dailyGoal ?? 100}
+          </span>
         </div>
         <input
           type="range"
+          aria-label="Daily goal"
           min={33}
           max={1000}
-          step={33}
+          step={1}
           value={state.settings.dailyGoal ?? 100}
           onChange={(e) =>
             setState((s) => ({
@@ -203,24 +248,25 @@ function SettingsPage() {
           }
           className="w-full accent-primary"
         />
-        <div className="flex justify-between text-[10px] text-muted-foreground/60 mt-1">
+        <div className="flex justify-between text-xs text-muted-foreground mt-1">
           <span>33</span>
           <span>500</span>
           <span>1000</span>
         </div>
       </section>
 
-      <section className="mb-8 space-y-5 rounded-2xl bg-card border border-border p-4">
+      <section className="my-6 space-y-6">
         <div>
           <p className="text-sm font-medium">Rotation mode</p>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Balanced is recommended. Random is fully uniform. Focused keeps the
-            current pack in order.
+            Balanced is recommended. Random is fully uniform. Focused keeps the current pack in
+            order.
           </p>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {(["balanced", "random", "focused"] as const).map((mode) => (
               <button
                 key={mode}
+                aria-pressed={state.settings.rotationMode === mode}
                 onClick={() => setRotationMode(mode)}
                 className={`rounded-full border px-3 py-1.5 text-xs transition-colors capitalize ${
                   state.settings.rotationMode === mode
@@ -242,6 +288,9 @@ function SettingsPage() {
             </p>
           </div>
           <button
+            aria-label="Favorites only"
+            role="switch"
+            aria-checked={state.settings.favoritesOnly}
             onClick={toggleFavoritesOnly}
             className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
               state.settings.favoritesOnly
@@ -259,6 +308,9 @@ function SettingsPage() {
             <p className="text-xs text-muted-foreground mt-0.5">Optional only, never automatic</p>
           </div>
           <button
+            role="switch"
+            aria-label="Dhul Hijjah mode"
+            aria-checked={state.settings.dhulHijjahMode}
             onClick={() =>
               setState((s) => ({
                 ...s,
@@ -278,7 +330,9 @@ function SettingsPage() {
         </div>
 
         <label className="block">
-          <span className="text-xs uppercase tracking-widest text-muted-foreground">Startup category</span>
+          <span className="text-xs uppercase tracking-widest text-muted-foreground">
+            Startup category
+          </span>
           <select
             value={state.settings.startupCategory}
             onChange={(e) => {
@@ -303,7 +357,9 @@ function SettingsPage() {
         </label>
 
         <label className="block">
-          <span className="text-xs uppercase tracking-widest text-muted-foreground">Startup dhikr</span>
+          <span className="text-xs uppercase tracking-widest text-muted-foreground">
+            Startup dhikr
+          </span>
           <select
             value={state.settings.startupDhikrId ?? ""}
             onChange={(e) => {
@@ -319,90 +375,104 @@ function SettingsPage() {
           >
             <option value="">Auto (engine picks)</option>
             {startupCategoryDhikrs.map((d) => (
-              <option key={d.id} value={d.id}>
+              <option key={d.id + "-" + d.transliteration} value={d.id}>
                 {d.transliteration}
               </option>
             ))}
           </select>
         </label>
 
-        <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Enabled categories</p>
-          <div className="flex flex-wrap gap-2">
-            {orderedCategories.map((category) => {
-              const active = state.settings.enabledCategories.includes(category.id);
-              return (
-                <button
-                  key={category.id}
-                  onClick={() => toggleCategory(category.id)}
-                  className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
-                    active
-                      ? "border-primary/50 bg-primary/10 text-foreground"
-                      : "border-border text-muted-foreground/60"
-                  }`}
-                >
-                  {category.name}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Favorite categories</p>
-          <div className="flex flex-wrap gap-2">
-            {orderedCategories.map((category) => {
-              const active = state.settings.favoriteCategories.includes(category.id);
-              return (
-                <button
-                  key={category.id}
-                  onClick={() => toggleFavorite(category.id)}
-                  className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
-                    active
-                      ? "border-gold/60 bg-gold/10 text-gold"
-                      : "border-border text-muted-foreground/60"
-                  }`}
-                >
-                  {category.name}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Reorder categories</p>
-          <div className="space-y-1.5">
-            {orderedCategories.map((category, idx) => (
-              <div
-                key={category.id}
-                className="flex items-center justify-between rounded-xl border border-border bg-background/40 px-3 py-2 text-xs"
-              >
-                <span className="truncate">{category.name}</span>
-                <div className="flex items-center gap-1">
+        <details>
+          <summary>Categories and order</summary>
+          <div>
+            <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
+              Enabled categories
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {orderedCategories.map((category) => {
+                const active = state.settings.enabledCategories.includes(category.id);
+                return (
                   <button
-                    onClick={() => moveCategory(category.id, -1)}
-                    disabled={idx === 0}
-                    className="p-1 rounded-md hover:bg-accent disabled:opacity-30"
-                    aria-label="Move up"
+                    key={category.id}
+                    aria-pressed={active}
+                    onClick={() => toggleCategory(category.id)}
+                    className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                      active
+                        ? "border-primary/50 bg-primary/10 text-foreground"
+                        : "border-border text-muted-foreground"
+                    }`}
                   >
-                    <ChevronUp className="h-3.5 w-3.5" />
+                    {category.name}
                   </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
+              Favorite categories
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {orderedCategories.map((category) => {
+                const active = state.settings.favoriteCategories.includes(category.id);
+                return (
                   <button
-                    onClick={() => moveCategory(category.id, 1)}
-                    disabled={idx === orderedCategories.length - 1}
-                    className="p-1 rounded-md hover:bg-accent disabled:opacity-30"
-                    aria-label="Move down"
+                    key={category.id}
+                    aria-pressed={active}
+                    onClick={() => toggleFavorite(category.id)}
+                    className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                      active
+                        ? "border-gold/60 bg-gold/10 text-gold"
+                        : "border-border text-muted-foreground"
+                    }`}
                   >
-                    <ChevronDown className="h-3.5 w-3.5" />
+                    {category.name}
                   </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
+              Reorder categories
+            </p>
+            <div className="space-y-1.5">
+              {orderedCategories.map((category, idx) => (
+                <div
+                  key={category.id}
+                  className="flex items-center justify-between rounded-xl border border-border bg-background/40 px-3 py-2 text-xs"
+                >
+                  <span className="truncate">{category.name}</span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => moveCategory(category.id, -1)}
+                      disabled={idx === 0}
+                      className="p-1 rounded-md hover:bg-accent disabled:opacity-30"
+                      aria-label="Move up"
+                    >
+                      <ChevronUp className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      onClick={() => moveCategory(category.id, 1)}
+                      disabled={idx === orderedCategories.length - 1}
+                      className="p-1 rounded-md hover:bg-accent disabled:opacity-30"
+                      aria-label="Move down"
+                    >
+                      <ChevronDown className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        </details>
       </section>
-
+      <h2>My dhikrs</h2>
+      <p className="text-sm text-muted-foreground mb-5">
+        Drag to reorder. Edit Arabic, transliteration and target count.
+      </p>
       <div className="space-y-3">
         {state.dhikrs.map((d) => (
           <div
@@ -420,21 +490,25 @@ function SettingsPage() {
           >
             <div className="flex items-start gap-3">
               <GripVertical className="h-5 w-5 text-muted-foreground mt-2 cursor-grab" />
-              <div className="flex-1 space-y-2">
+              <div className="flex-1 min-w-0 space-y-2">
                 <input
                   dir="rtl"
+                  lang="ar"
+                  aria-label="Arabic"
                   value={d.arabic}
                   onChange={(e) => update(d.id, { arabic: e.target.value })}
                   placeholder="العربية"
                   className="w-full bg-transparent font-arabic text-2xl text-right outline-none border-b border-border/50 pb-1 focus:border-primary"
                 />
                 <input
+                  aria-label="Transliteration"
                   value={d.transliteration}
                   onChange={(e) => update(d.id, { transliteration: e.target.value })}
                   placeholder="Transliteration"
                   className="w-full bg-transparent text-sm outline-none border-b border-border/50 pb-1 focus:border-primary"
                 />
                 <input
+                  aria-label="Meaning"
                   value={d.meaning}
                   onChange={(e) => update(d.id, { meaning: e.target.value })}
                   placeholder="Meaning (optional)"
@@ -446,6 +520,7 @@ function SettingsPage() {
                   </label>
                   <input
                     type="number"
+                    aria-label="Target"
                     min={1}
                     max={9999}
                     value={d.target}

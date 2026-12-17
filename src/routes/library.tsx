@@ -16,7 +16,11 @@ export const Route = createFileRoute("/library")({
   head: () => ({
     meta: [
       { property: "og:title", content: "Library — Dhikr" },
-      { property: "og:description", content: "Browse authentic adhkar by category, search any dhikr, mark favorites, and manage custom packs." },
+      {
+        property: "og:description",
+        content:
+          "Browse authentic adhkar by category, search any dhikr, mark favorites, and manage custom packs.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { title: "Library — Dhikr" },
@@ -48,7 +52,7 @@ function LibraryPage() {
       (d) =>
         d.transliteration.toLowerCase().includes(q) ||
         d.meaning.toLowerCase().includes(q) ||
-        d.arabic.includes(query.trim())
+        d.arabic.includes(query.trim()),
     ).slice(0, 40);
   }, [query]);
 
@@ -114,7 +118,7 @@ function LibraryPage() {
     : undefined;
 
   return (
-    <main className="min-h-dvh px-5 py-6 max-w-md mx-auto pb-32">
+    <main className="page library">
       <header className="flex items-center gap-2 mb-6">
         {openCategoryId ? (
           <button
@@ -134,20 +138,15 @@ function LibraryPage() {
           </Link>
         )}
         <h1 className="text-lg font-medium tracking-tight">
-          {openCategoryMeta ? (
-            <><span className="text-3xl mr-2">{openCategoryMeta.emoji}</span>{openCategoryMeta.name}</>
-          ) : "Library"}
+          {openCategoryMeta ? openCategoryMeta.name : "Dhikr library"}
         </h1>
       </header>
 
       {/* Category detail view */}
       {openCategoryId ? (
         <div className="space-y-3">
-          <h1 className="sr-only">{openCategoryMeta?.name}</h1>
-          <p className="text-xs text-muted-foreground px-1 mb-1">
-            {openCategoryMeta?.description}
-          </p>
-          <p className="text-xs text-muted-foreground/60 px-1 mb-4">
+          <p className="text-xs text-muted-foreground px-1 mb-1">{openCategoryMeta?.description}</p>
+          <p className="text-xs text-muted-foreground px-1 mb-4">
             {openCategoryDhikrs.length} adhkar in this category
           </p>
           <button
@@ -161,12 +160,13 @@ function LibraryPage() {
             const fav = state.settings.favoriteDhikrIds.includes(d.id);
             return (
               <div
-                key={d.id}
+                key={d.id + "-" + d.transliteration}
                 className="rounded-2xl border border-border bg-card p-4 space-y-2"
               >
                 <div className="flex items-start justify-between gap-3">
                   <p
                     dir="rtl"
+                    lang="ar"
                     className="font-arabic text-2xl leading-snug flex-1 break-words"
                   >
                     {d.arabic}
@@ -177,16 +177,14 @@ function LibraryPage() {
                     className="p-1 -mt-1"
                   >
                     <Star
-                      className={`h-4 w-4 ${
-                        fav ? "fill-gold text-gold" : "text-muted-foreground"
-                      }`}
+                      className={`h-4 w-4 ${fav ? "fill-gold text-gold" : "text-muted-foreground"}`}
                     />
                   </button>
                 </div>
                 <p className="text-sm text-foreground/90">{d.transliteration}</p>
                 <p className="text-xs text-muted-foreground">{d.meaning}</p>
                 <div className="flex items-center justify-between pt-1">
-                  <span className="text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                  <span className="text-xs uppercase tracking-widest text-muted-foreground">
                     Target {d.target}
                   </span>
                   <button
@@ -208,6 +206,7 @@ function LibraryPage() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              aria-label="Search library"
               placeholder="Search adhkar, meaning, Arabic…"
               className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             />
@@ -221,41 +220,40 @@ function LibraryPage() {
               {searchResults.map((d) => {
                 const fav = state.settings.favoriteDhikrIds.includes(d.id);
                 return (
-                  <button
-                    key={d.id}
-                    onClick={() => startDhikr(d.id, d.category)}
-                    className="w-full text-left rounded-2xl border border-border bg-card p-3 hover:border-primary/40 transition-colors"
+                  <div
+                    key={d.id + "-" + d.transliteration}
+                    className="flex gap-2 items-center border-b py-4"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex-1 min-w-0">
-                        <p dir="rtl" className="font-arabic text-lg truncate">
-                          {d.arabic}
-                        </p>
-                        <p className="text-xs text-foreground/80 mt-0.5 truncate">
-                          {d.transliteration}
-                        </p>
-                        <p className="text-[10px] text-muted-foreground mt-0.5 truncate">
-                          {d.meaning}
-                        </p>
-                        <span className="text-[9px] uppercase tracking-widest text-muted-foreground/50 mt-1 block">
-                          {CATEGORY_DEFINITIONS.find((c) => c.id === d.category)?.name}
-                        </span>
-                      </div>
+                    <button
+                      className="flex-1 min-w-0 text-left"
+                      onClick={() => startDhikr(d.id, d.category)}
+                    >
+                      <p dir="rtl" lang="ar" className="font-arabic text-lg truncate">
+                        {d.arabic}
+                      </p>
+                      <p className="text-xs text-foreground/80 mt-0.5 truncate">
+                        {d.transliteration}
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-0.5 truncate">{d.meaning}</p>
+                      <span className="text-xs uppercase tracking-widest text-muted-foreground mt-1 block">
+                        {CATEGORY_DEFINITIONS.find((c) => c.id === d.category)?.name}
+                      </span>
+                    </button>
+                    <button
+                      aria-label={fav ? "Remove favorite" : "Add favorite"}
+                      aria-pressed={fav}
+                      onClick={() => toggleFavoriteDhikr(d.id)}
+                    >
                       <Star
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleFavoriteDhikr(d.id);
-                        }}
-                        className={`h-4 w-4 mt-1 cursor-pointer ${
-                          fav ? "fill-gold text-gold" : "text-muted-foreground"
-                        }`}
+                        size={18}
+                        className={fav ? "fill-gold text-gold" : "text-muted-foreground"}
                       />
-                    </div>
-                  </button>
+                    </button>
+                  </div>
                 );
               })}
               {searchResults.length === 0 && (
-                <p className="text-xs text-muted-foreground/70 text-center py-6 italic">
+                <p className="text-xs text-muted-foreground text-center py-6 italic">
                   No matches. Try a different word.
                 </p>
               )}
@@ -263,8 +261,8 @@ function LibraryPage() {
           ) : (
             <>
               <p className="text-xs text-muted-foreground px-1 mb-5">
-                Authentic adhkar grouped by category. Tap a pack to begin, or open a
-                category to browse every dhikr inside.
+                Authentic adhkar grouped by category. Tap a pack to begin, or open a category to
+                browse every dhikr inside.
               </p>
 
               {/* Starred favorites */}
@@ -282,7 +280,7 @@ function LibraryPage() {
                       <div className="flex gap-2 w-max pb-2">
                         {favs.map((d) => (
                           <button
-                            key={d.id}
+                            key={d.id + "-" + d.transliteration}
                             onClick={() => startDhikr(d.id, d.category)}
                             className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs flex items-center gap-1.5 hover:border-primary/40 transition-colors"
                           >
@@ -311,7 +309,7 @@ function LibraryPage() {
                       <div className="flex gap-2 w-max pb-2">
                         {recents.map((d) => (
                           <button
-                            key={d.id}
+                            key={d.id + "-" + d.transliteration}
                             onClick={() => startDhikr(d.id, d.category)}
                             className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs flex items-center gap-1.5 hover:border-primary/40 transition-colors"
                           >
@@ -327,13 +325,10 @@ function LibraryPage() {
               <div className="-mx-5 px-5 mb-6 overflow-x-auto">
                 <div className="flex gap-2 w-max pb-2">
                   {["All", ...CATEGORIES].map((c) => {
-                    const emoji =
-                      c === "All"
-                        ? null
-                        : CATEGORY_DEFINITIONS.find((cd) => cd.name === c)?.emoji;
                     return (
                       <button
                         key={c}
+                        aria-pressed={activeCat === c}
                         onClick={() => setActiveCat(c)}
                         className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs transition-colors border flex items-center gap-1 ${
                           activeCat === c
@@ -341,7 +336,6 @@ function LibraryPage() {
                             : "border-border text-muted-foreground hover:text-foreground"
                         }`}
                       >
-                        {emoji && <span>{emoji}</span>}
                         {c}
                       </button>
                     );
@@ -349,39 +343,29 @@ function LibraryPage() {
                 </div>
               </div>
 
-              <div className="space-y-3">
-                {filteredPacks.map((p) => {
+              <h2 className="sr-only">Dhikr packs</h2>
+              <div>
+                {filteredPacks.map((p, i) => {
                   const active = state.activePackId === p.id;
                   const browsable = CATEGORY_DEFINITIONS.some((c) => c.id === p.id);
                   return (
-                    <div
-                      key={p.id}
-                      className={`rounded-2xl border transition-all ${
-                        active
-                          ? "bg-primary/10 border-primary/40 shadow-glow"
-                          : "bg-card border-border"
-                      }`}
-                    >
+                    <div key={p.id} className="pack-row">
                       <button
+                        aria-pressed={active}
                         onClick={() => selectPack(p.id)}
-                        className="w-full text-left p-4"
+                        className="w-full text-left p-3"
                       >
                         <div className="flex items-center gap-3">
-                          {p.emoji && <span className="text-2xl shrink-0">{p.emoji}</span>}
+                          <span className="folio">{String(i + 1).padStart(2, "0")}</span>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <h3 className="text-sm font-medium tracking-tight truncate">
-                                {p.name}
-                              </h3>
-                              <span className="text-[10px] bg-muted text-muted-foreground px-2 py-0.5 rounded-full">
+                              <h3 className="text-base font-medium tracking-tight">{p.name}</h3>
+                              <span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full">
                                 {p.dhikrs.length} adhkar
                               </span>
                             </div>
                             <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
                               {p.description}
-                            </p>
-                            <p className="text-[10px] text-muted-foreground/70 mt-2 uppercase tracking-widest">
-                              {p.category}
                             </p>
                           </div>
                           {active && (
@@ -393,8 +377,12 @@ function LibraryPage() {
                       </button>
                       {browsable && (
                         <button
-                          onClick={() => setOpenCategoryId(p.id)}
-                          className="w-full flex items-center justify-between px-4 py-2 border-t border-border/60 text-[11px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+                          aria-label={`Browse all ${p.name}`}
+                          onClick={() => {
+                            setOpenCategoryId(p.id);
+                            window.scrollTo(0, 0);
+                          }}
+                          className="flex items-center gap-2 ml-auto px-4 text-sm text-gold"
                         >
                           Browse all
                           <ChevronRight className="h-3.5 w-3.5" />
@@ -432,7 +420,7 @@ function LibraryPage() {
                     <div>
                       <h3 className="text-sm font-medium">My Dhikrs</h3>
                       <p className="text-xs text-muted-foreground mt-1">
-                        Your personal list · edit in Customize
+                        Your personal list · edit in Settings
                       </p>
                     </div>
                     {state.activePackId === MY_DHIKRS_PACK_ID && (
@@ -444,7 +432,7 @@ function LibraryPage() {
                 </button>
 
                 {state.customPacks.length === 0 && (
-                  <p className="text-xs text-muted-foreground/70 text-center py-4 italic">
+                  <p className="text-xs text-muted-foreground text-center py-4 italic">
                     Tap + New to build your own sequence of adhkar.
                   </p>
                 )}

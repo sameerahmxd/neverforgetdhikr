@@ -1,6 +1,8 @@
-import { Link, useLocation } from "@tanstack/react-router";
-import { Home, BarChart3, Settings, Flame, X, Library, Heart, BookOpen } from "lucide-react";
-import { useEffect } from "react";
+import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { Rosette } from "./Rosette";
+import { Link } from "@tanstack/react-router";
+import { Home, BarChart3, Settings, Library, Heart, BookOpen } from "lucide-react";
+import { useRef } from "react";
 
 interface Props {
   open: boolean;
@@ -12,93 +14,78 @@ interface Props {
 
 const items = [
   { to: "/", label: "Dhikr", icon: Home },
-  { to: "/library", label: "Library", icon: Library },
+  { to: "/library", label: "Dhikr library", icon: Library },
   { to: "/duas", label: "Duas", icon: Heart },
-  { to: "/names", label: "99 Names", icon: BookOpen },
+  { to: "/names", label: "Names of Allah", icon: BookOpen },
   { to: "/stats", label: "Statistics", icon: BarChart3 },
-  { to: "/settings", label: "Customize", icon: Settings },
+  { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
 export function SideDrawer({ open, onClose, streak, todayCount, dailyGoal }: Props) {
-  const location = useLocation();
-  const goalProgress = Math.min(todayCount / (dailyGoal || 100), 1);
-  const goalMet = todayCount >= (dailyGoal || 100);
-
-  useEffect(() => {
-    onClose();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.pathname]);
-
+  const start = useRef<{ x: number; y: number } | null>(null);
   return (
-    <>
-      <div
-        onClick={onClose}
-        className={`fixed inset-0 z-40 bg-black/60 backdrop-blur-sm transition-opacity duration-300 ${
-          open ? "opacity-100" : "pointer-events-none opacity-0"
-        }`}
-      />
-      <aside
-        className={`fixed inset-y-0 left-0 z-50 w-72 bg-card border-r border-border shadow-2xl transition-transform duration-300 ease-out ${
-          open ? "translate-x-0" : "-translate-x-full"
-        }`}
+    <Sheet
+      open={open}
+      onOpenChange={(value) => {
+        if (!value) onClose();
+      }}
+    >
+      <SheetContent
+        side="left"
+        className="drawer"
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+          document.querySelector<HTMLButtonElement>('button[aria-label="Open menu"]')?.focus();
+        }}
+        onTouchStart={(e) => {
+          start.current =
+            e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+        }}
+        onTouchEnd={(e) => {
+          if (!start.current) return;
+          const dx = start.current.x - e.changedTouches[0].clientX;
+          if (dx > 48 && dx > 1.6 * Math.abs(start.current.y - e.changedTouches[0].clientY))
+            onClose();
+          start.current = null;
+        }}
       >
-        <div className="flex h-full flex-col p-6">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h2 className="text-xl font-semibold tracking-tight">Dhikr</h2>
-              <p className="text-xs text-muted-foreground mt-0.5">Remembrance of Allah</p>
-            </div>
-            <button
+        <SheetTitle className="wordmark">
+          <Rosette />
+          Dhikr
+        </SheetTitle>
+        <SheetDescription className="sr-only">Remembrance of Allah</SheetDescription>
+        <nav className="flex flex-col gap-1">
+          {items.map(({ to, label, icon: Icon }) => (
+            <Link
+              key={to}
               onClick={onClose}
-              className="p-2 -mr-2 rounded-full hover:bg-accent transition-colors"
-              aria-label="Close menu"
+              to={to}
+              className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm hover:bg-accent transition-colors"
+              activeProps={{ className: "bg-accent text-gold" }}
+              activeOptions={{ exact: to === "/" }}
             >
-              <X className="h-5 w-5" />
-            </button>
-          </div>
+              <Icon className="h-4 w-4" />
+              {label}
+            </Link>
+          ))}
+        </nav>
 
-          <div className="mb-8 rounded-2xl bg-gradient-primary/10 border border-primary/20 p-4">
-            <div className="flex items-center gap-2 text-gold">
-              <Flame className="h-4 w-4 fill-current text-gold" />
-              <span className="text-xs uppercase tracking-wider">Streak</span>
-            </div>
-            <p className="mt-1 text-3xl font-light">
-              {streak} <span className="text-sm text-muted-foreground">days</span>
-            </p>
-            <div className="mt-2 w-full h-1 rounded-full bg-border overflow-hidden">
-              <div
-                className="h-full rounded-full transition-all duration-700"
-                style={{
-                  width: `${goalProgress * 100}%`,
-                  background: goalMet ? "var(--gold)" : "var(--primary)",
-                }}
-              />
-            </div>
-            <p className="text-[10px] text-muted-foreground/60 mt-1">
-              {goalMet ? "Goal reached 🎉" : `${todayCount} / ${dailyGoal || 100} today`}
-            </p>
-          </div>
-
-          <nav className="flex flex-col gap-1">
-            {items.map(({ to, label, icon: Icon }) => (
-              <Link
-                key={to}
-                to={to}
-                className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm hover:bg-accent transition-colors"
-                activeProps={{ className: "bg-accent text-foreground" }}
-                activeOptions={{ exact: to === "/" }}
-              >
-                <Icon className="h-4 w-4" />
-                {label}
-              </Link>
-            ))}
-          </nav>
-
-          <p className="mt-auto text-[10px] text-muted-foreground/60 text-center">
-            "And remember Allah often" — Qur'an 33:41
+        <div className="mt-auto border-t pt-6 text-sm text-muted-foreground">
+          <p className="flex justify-between">
+            Today{" "}
+            <span>
+              {todayCount} / {dailyGoal || 100}
+            </span>
           </p>
+          <div className="meter my-3">
+            <div style={{ width: Math.min(100, (todayCount / (dailyGoal || 100)) * 100) + "%" }} />
+          </div>
+          <p>{streak} day streak</p>
         </div>
-      </aside>
-    </>
+        <p className="mt-6 text-xs text-muted-foreground text-center">
+          "And remember Allah often" — Qur'an 33:41
+        </p>
+      </SheetContent>
+    </Sheet>
   );
 }

@@ -9,16 +9,19 @@ export default defineConfig({
     plugins: [
       VitePWA({
         registerType: "autoUpdate",
+        // Nitro emits browser assets here for the Cloudflare build.
+        outDir: ".output/public",
         injectRegister: null,
         devOptions: { enabled: false },
         manifest: false,
         workbox: {
+          // Routes are server rendered. Let NetworkFirst cache each visited URL.
+          navigateFallback: null,
           globPatterns: ["**/*.{js,css,html,svg,png,ico,woff,woff2}"],
-          navigateFallback: "/",
-          navigateFallbackDenylist: [/^\/api/, /^\/~oauth/],
           runtimeCaching: [
             {
-              urlPattern: ({ request }) => request.mode === "navigate",
+              urlPattern: ({ request, url }) =>
+                request.mode === "navigate" && !/^\/(api|~oauth)/.test(url.pathname),
               handler: "NetworkFirst",
               options: {
                 cacheName: "html",
@@ -33,8 +36,7 @@ export default defineConfig({
               options: { cacheName: "assets" },
             },
             {
-              urlPattern: ({ request }) =>
-                ["image", "font"].includes(request.destination),
+              urlPattern: ({ request }) => ["image", "font"].includes(request.destination),
               handler: "CacheFirst",
               options: {
                 cacheName: "media",

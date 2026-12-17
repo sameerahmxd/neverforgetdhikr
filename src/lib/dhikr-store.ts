@@ -98,17 +98,65 @@ function defaultSettings(): SessionSettings {
 }
 
 export const DEFAULT_DHIKRS: Dhikr[] = [
-  { id: "subhanallah", arabic: "سُبْحَانَ ٱللَّٰهِ", transliteration: "SubhanAllah", meaning: "Glory be to Allah", target: 33 },
-  { id: "alhamdulillah", arabic: "ٱلْحَمْدُ لِلَّٰهِ", transliteration: "Alhamdulillah", meaning: "All praise is due to Allah", target: 33 },
-  { id: "allahuakbar", arabic: "ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar", meaning: "Allah is the Greatest", target: 34 },
-  { id: "astaghfirullah", arabic: "أَسْتَغْفِرُ ٱللَّٰهَ", transliteration: "Astaghfirullah", meaning: "I seek forgiveness from Allah", target: 33 },
-  { id: "lailahaillallah", arabic: "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ", transliteration: "La ilaha illallah", meaning: "There is no god but Allah", target: 33 },
+  {
+    id: "subhanallah",
+    arabic: "سُبْحَانَ ٱللَّٰهِ",
+    transliteration: "SubhanAllah",
+    meaning: "Glory be to Allah",
+    target: 33,
+  },
+  {
+    id: "alhamdulillah",
+    arabic: "ٱلْحَمْدُ لِلَّٰهِ",
+    transliteration: "Alhamdulillah",
+    meaning: "All praise is due to Allah",
+    target: 33,
+  },
+  {
+    id: "allahuakbar",
+    arabic: "ٱللَّٰهُ أَكْبَرُ",
+    transliteration: "Allahu Akbar",
+    meaning: "Allah is the Greatest",
+    target: 34,
+  },
+  {
+    id: "astaghfirullah",
+    arabic: "أَسْتَغْفِرُ ٱللَّٰهَ",
+    transliteration: "Astaghfirullah",
+    meaning: "I seek forgiveness from Allah",
+    target: 33,
+  },
+  {
+    id: "lailahaillallah",
+    arabic: "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ",
+    transliteration: "La ilaha illallah",
+    meaning: "There is no god but Allah",
+    target: 33,
+  },
 ];
 
 export const DHUL_HIJJAH_DHIKRS: Dhikr[] = [
-  { id: "allahuakbar", arabic: "ٱللَّٰهُ أَكْبَرُ", transliteration: "Allahu Akbar", meaning: "Allah is the Greatest", target: 33 },
-  { id: "lailahaillallah", arabic: "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ", transliteration: "La ilaha illallah", meaning: "There is no god but Allah", target: 33 },
-  { id: "alhamdulillah", arabic: "ٱلْحَمْدُ لِلَّٰهِ", transliteration: "Alhamdulillah", meaning: "All praise is due to Allah", target: 33 },
+  {
+    id: "allahuakbar",
+    arabic: "ٱللَّٰهُ أَكْبَرُ",
+    transliteration: "Allahu Akbar",
+    meaning: "Allah is the Greatest",
+    target: 33,
+  },
+  {
+    id: "lailahaillallah",
+    arabic: "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ",
+    transliteration: "La ilaha illallah",
+    meaning: "There is no god but Allah",
+    target: 33,
+  },
+  {
+    id: "alhamdulillah",
+    arabic: "ٱلْحَمْدُ لِلَّٰهِ",
+    transliteration: "Alhamdulillah",
+    meaning: "All praise is due to Allah",
+    target: 33,
+  },
 ];
 
 function todayStr(): string {
@@ -187,17 +235,23 @@ function saveState(state: AppState) {
 }
 
 export function useDhikrStore() {
-  const [state, setState] = useState<AppState>(() => loadState());
+  // Hydrate the server snapshot before reading or writing device-local sessions.
+  const [state, setState] = useState<AppState>(defaultState);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    setState(loadState());
+    setReady(true);
+  }, []);
 
   useEffect(() => {
-    saveState(state);
-  }, [state]);
+    if (ready) saveState(state);
+  }, [state, ready]);
 
   const update = useCallback((updater: (s: AppState) => AppState) => {
     setState((s) => updater(s));
   }, []);
 
-  return { state, setState: update };
+  return { state, ready, setState: update };
 }
 
 export function isDhulHijjahFirst10(date = new Date()): boolean {
@@ -240,7 +294,7 @@ export function effectiveTarget(
   packId: string,
   dhikrId: string,
   defaultTarget: number,
-  settings: SessionSettings
+  settings: SessionSettings,
 ): number {
   return settings.targetOverrides[`${packId}__${dhikrId}`] ?? defaultTarget;
 }

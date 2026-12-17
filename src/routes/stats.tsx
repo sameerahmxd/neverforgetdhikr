@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Flame, Target, Star, TrendingUp } from "lucide-react";
+import { ArrowLeft, CalendarDays, Target, History, TrendingUp } from "lucide-react";
 import { useMemo } from "react";
 import { useDhikrStore, computeTotalLifetime } from "@/lib/dhikr-store";
 import { LIBRARY_PACKS } from "@/lib/dhikr-library";
@@ -9,7 +9,10 @@ export const Route = createFileRoute("/stats")({
   head: () => ({
     meta: [
       { property: "og:title", content: "Statistics — Dhikr" },
-      { property: "og:description", content: "See your dhikr count for today and your daily streak." },
+      {
+        property: "og:description",
+        content: "See your dhikr count for today and your daily streak.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { title: "Statistics — Dhikr" },
@@ -29,13 +32,15 @@ function StatsPage() {
   const dhikrInfo = useMemo(() => {
     const map: Record<string, { arabic: string; transliteration: string }> = {};
     for (const p of LIBRARY_PACKS) {
-      for (const d of p.dhikrs) map[d.id] = { arabic: d.arabic, transliteration: d.transliteration };
+      for (const d of p.dhikrs)
+        map[d.id] = { arabic: d.arabic, transliteration: d.transliteration };
     }
     for (const d of state.dhikrs) {
       map[d.id] = { arabic: d.arabic, transliteration: d.transliteration };
     }
     for (const p of state.customPacks) {
-      for (const d of p.dhikrs) map[d.id] = { arabic: d.arabic, transliteration: d.transliteration };
+      for (const d of p.dhikrs)
+        map[d.id] = { arabic: d.arabic, transliteration: d.transliteration };
     }
     return map;
   }, [state.dhikrs, state.customPacks]);
@@ -61,28 +66,35 @@ function StatsPage() {
   const maxDay = Math.max(...last7.map((d) => d.count), goal, 1);
 
   return (
-    <main className="min-h-dvh px-5 py-6 max-w-md mx-auto pb-24">
+    <main className="page stats">
       <header className="flex items-center gap-2 mb-8">
-        <Link to="/" className="p-2 -ml-2 rounded-full hover:bg-accent transition-colors" aria-label="Back">
+        <Link
+          to="/"
+          className="p-2 -ml-2 rounded-full hover:bg-accent transition-colors"
+          aria-label="Back"
+        >
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <h1 className="text-lg font-medium tracking-tight">Statistics</h1>
       </header>
 
-      <section className="rounded-3xl bg-card border border-border p-6 mb-4 animate-fade-slide-up">
+      <section className="py-5 border-b mb-4 animate-fade-slide-up">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Today</p>
-            <p className="mt-2 text-5xl font-extralight tabular-nums text-primary">{total}</p>
+            <p className="mt-2 text-6xl font-counter tabular-nums text-primary">{total}</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {goalMet ? "🎉 Daily goal reached!" : `${goal - total} more to reach goal`}
+              {goalMet ? "Daily goal reached" : `${goal - total} more to reach goal`}
             </p>
           </div>
           <div className="relative w-20 h-20">
             <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
               <circle cx="40" cy="40" r="34" fill="none" stroke="var(--border)" strokeWidth="5" />
               <circle
-                cx="40" cy="40" r="34" fill="none"
+                cx="40"
+                cy="40"
+                r="34"
+                fill="none"
                 stroke={goalMet ? "var(--gold)" : "var(--primary)"}
                 strokeWidth="5"
                 strokeLinecap="round"
@@ -93,30 +105,34 @@ function StatsPage() {
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <Target className={`h-4 w-4 ${goalMet ? "text-gold" : "text-muted-foreground"}`} />
-              <span className="text-[10px] text-muted-foreground mt-0.5">{goal}</span>
+              <span className="text-xs text-muted-foreground mt-0.5">{goal}</span>
             </div>
           </div>
         </div>
       </section>
 
       <div className="grid grid-cols-2 gap-3 mb-4">
-        <section className="rounded-2xl bg-card border border-border p-4 flex flex-col justify-between animate-fade-slide-up">
-          <Flame className="h-5 w-5 text-gold" />
+        <section className="py-5 border-b flex flex-col justify-between animate-fade-slide-up">
+          <CalendarDays className="h-5 w-5 text-gold" />
           <div className="mt-3">
             <p className="text-2xl font-light tabular-nums">{state.streak}</p>
-            <p className="text-[10px] uppercase tracking-widest text-muted-foreground mt-0.5">Day streak</p>
+            <p className="text-xs uppercase tracking-widest text-muted-foreground mt-0.5">
+              Day streak
+            </p>
           </div>
         </section>
-        <section className="rounded-2xl bg-card border border-border p-4 flex flex-col justify-between animate-fade-slide-up">
-          <Star className="h-5 w-5 text-primary" />
+        <section className="py-5 border-b flex flex-col justify-between animate-fade-slide-up">
+          <History className="h-5 w-5 text-primary" />
           <div className="mt-3">
             <p className="text-2xl font-light tabular-nums">{lifetime.toLocaleString()}</p>
-            <p className="text-[10px] uppercase tracking-widest text-muted-foreground mt-0.5">Lifetime</p>
+            <p className="text-xs uppercase tracking-widest text-muted-foreground mt-0.5">
+              Lifetime
+            </p>
           </div>
         </section>
       </div>
 
-      <section className="rounded-2xl bg-card border border-border p-5 mb-4 animate-fade-slide-up">
+      <section className="py-5 border-b mb-4 animate-fade-slide-up">
         <div className="flex items-center gap-2 mb-4">
           <TrendingUp className="h-4 w-4 text-muted-foreground" />
           <p className="text-xs uppercase tracking-widest text-muted-foreground">Last 7 days</p>
@@ -127,27 +143,25 @@ function StatsPage() {
             const isToday = day.label === "Today";
             const metGoal = day.count >= goal;
             return (
-              <div key={day.label} className="flex-1 flex flex-col items-center gap-1">
-                <span className="text-[9px] text-muted-foreground/60 tabular-nums">
-                  {day.count > 0 ? day.count : ""}
-                </span>
+              <div key={day.label} className="flex-1 h-full flex flex-col items-center gap-1">
+                <span className="text-xs text-muted-foreground tabular-nums">{day.count}</span>
                 <div className="w-full relative flex-1 flex items-end">
                   <div
-                    className="w-full rounded-t-sm transition-all duration-700"
+                    className="w-full max-w-8 mx-auto rounded-t-md transition-all duration-700"
                     style={{
                       height: `${barH}%`,
                       minHeight: day.count > 0 ? "4px" : "0px",
                       background: metGoal
                         ? "var(--gold)"
                         : isToday
-                        ? "var(--primary)"
-                        : "var(--border)",
+                          ? "var(--primary)"
+                          : "var(--muted-foreground)",
                       opacity: isToday ? 1 : 0.7,
                     }}
                   />
                 </div>
                 <span
-                  className={`text-[9px] uppercase tracking-wide ${isToday ? "text-foreground" : "text-muted-foreground/60"}`}
+                  className={`text-xs uppercase tracking-wide ${isToday ? "text-foreground" : "text-muted-foreground"}`}
                 >
                   {day.label}
                 </span>
@@ -157,18 +171,18 @@ function StatsPage() {
         </div>
         <div className="flex items-center gap-2 mt-3">
           <div className="w-2.5 h-2.5 rounded-sm" style={{ background: "var(--gold)" }} />
-          <span className="text-[10px] text-muted-foreground">Goal reached</span>
+          <span className="text-xs text-muted-foreground">Goal reached</span>
           <div className="w-2.5 h-2.5 rounded-sm ml-3" style={{ background: "var(--primary)" }} />
-          <span className="text-[10px] text-muted-foreground">Today</span>
+          <span className="text-xs text-muted-foreground">Today</span>
         </div>
       </section>
 
       <section className="space-y-2 animate-fade-slide-up">
-        <p className="text-xs uppercase tracking-widest text-muted-foreground px-1 mb-2">
+        <p className="text-xs uppercase tracking-widest text-muted-foreground mb-4">
           Today's breakdown
         </p>
         {breakdown.length === 0 && (
-          <p className="text-xs text-muted-foreground/70 text-center py-8 italic">
+          <p className="text-xs text-muted-foreground text-center py-8 italic">
             No dhikr counted yet today.
           </p>
         )}
@@ -176,15 +190,22 @@ function StatsPage() {
           const info = dhikrInfo[id];
           const pct = total > 0 ? (c / total) * 100 : 0;
           return (
-            <div key={id} className="rounded-2xl bg-card/60 border border-border px-5 py-4 overflow-hidden relative">
+            <div
+              key={id}
+              className="rounded-2xl bg-card/60 border border-border px-5 py-4 overflow-hidden relative"
+            >
               <div
                 className="absolute inset-y-0 left-0 bg-primary/5 transition-all duration-700"
                 style={{ width: `${pct}%` }}
               />
               <div className="relative flex items-center justify-between">
                 <div className="min-w-0">
-                  <p className="font-arabic text-xl truncate" dir="rtl">{info?.arabic ?? id}</p>
-                  <p className="text-xs text-muted-foreground truncate">{info?.transliteration ?? ""}</p>
+                  <p className="font-arabic text-xl truncate" dir="rtl" lang="ar">
+                    {info?.arabic ?? id}
+                  </p>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {info?.transliteration ?? ""}
+                  </p>
                 </div>
                 <p className="text-2xl font-light tabular-nums text-primary">{c}</p>
               </div>
