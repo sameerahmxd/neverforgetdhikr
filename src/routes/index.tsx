@@ -4,7 +4,14 @@ import { Menu, Maximize, Minimize, ChartNoAxesColumn, ChevronRight } from "lucid
 import { Rosette } from "@/components/Rosette";
 import { SideDrawer } from "@/components/SideDrawer";
 import { DhikrCounter } from "@/components/DhikrCounter";
-import { updateStreak, useDhikrStore, vibrate, type AppState } from "@/lib/dhikr-store";
+import {
+  recordCount,
+  undoCount,
+  type CountChange,
+  useDhikrStore,
+  vibrate,
+  type AppState,
+} from "@/lib/dhikr-store";
 import { chooseNextDhikr, resolveActivePack } from "@/lib/active-pack";
 
 export const Route = createFileRoute("/")({
@@ -55,12 +62,21 @@ function DhikrPage() {
   const [focus, setFocus] = useState(false);
   const today = Object.values(state.todayCounts).reduce((sum, n) => sum + n, 0);
   const goal = state.settings.dailyGoal || 100;
+  const last = useRef<CountChange | null>(null);
+  const [announcement, announce] = useState("");
+  function undo() {
+    const change = last.current;
+    if (!change) return;
+    const result = setState((s) => undoCount(s, change));
+    last.current = null;
+    if (result === change.before) announce("Last count undone");
+  }
   const gesture = useRef<{ x: number; y: number; time: number } | null>(null);
   const moved = useRef(false);
   const switchDhikr = (dx: number) => {
     if (dhikrs.length < 2) return;
     setSkipDirection(dx < 0 ? "left" : "right");
-    vibrate(10);
+    if (state.settings.vibration) vibrate(10);
     setState((s) => {
       if (s.settings.rotationMode !== "focused") {
         const next = chooseNextDhikr({ ...s, currentDhikrId: onScreenId(s) });
@@ -105,7 +121,29 @@ function DhikrPage() {
   useEffect(() => {
     if (drawerOpen) return;
     function keys(e: KeyboardEvent) {
+      if (
+        e.target instanceof HTMLElement &&
+        e.target.closest("input,textarea,select,[contenteditable=true]")
+      )
+        return;
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        !e.shiftKey &&
+        e.key.toLowerCase() === "z" &&
+        last.current?.after === state
+      ) {
+        e.preventDefault();
+        if (!e.repeat) undo();
+        return;
+      }
       if (e.altKey || e.metaKey || e.ctrlKey || e.repeat) return;
+      if (
+        e.code === "Space" &&
+        (e.target === document.body || e.target === document.documentElement)
+      ) {
+        e.preventDefault();
+        document.querySelector<HTMLButtonElement>(".counter")?.click();
+      }
       if (e.key === "Escape") setFocus(false);
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         e.preventDefault();
@@ -116,58 +154,17 @@ function DhikrPage() {
     return () => window.removeEventListener("keydown", keys);
   });
 
-  const handleTap = () => {
-    // A tap that finishes the current dhikr advances the session — animate it as a forward skip.
-    const activeNow = resolveActivePack(state).dhikrs;
-    const idxNow = activeNow.findIndex((d) => d.id === state.currentDhikrId);
-    const curNow = activeNow[idxNow >= 0 ? idxNow : state.currentIndex % activeNow.length];
-    if (curNow && state.currentCount + 1 >= curNow.target) setSkipDirection("left");
-
-    setState((s) => {
-      const active = resolveActivePack(s).dhikrs;
-      if (active.length === 0) return s;
-      const byId = s.currentDhikrId ? active.findIndex((d) => d.id === s.currentDhikrId) : -1;
-      const idx = byId >= 0 ? byId : s.currentIndex % active.length;
-      const cur = active[idx];
-      const newCount = s.currentCount + 1;
-      // Milestone vibration
-      if (newCount === 33 || newCount === 66) vibrate([30, 40, 60]);
-      if (newCount === 99) vibrate([40, 50, 80, 50, 80]);
-      const todayCounts = {
-        ...s.todayCounts,
-        [cur.id]: (s.todayCounts[cur.id] ?? 0) + 1,
-      };
-      const recent = [cur.id, ...(s.recentDhikrIds ?? []).filter((id) => id !== cur.id)].slice(
-        0,
-        8,
-      );
-      let next = { ...s, currentCount: newCount, todayCounts, recentDhikrIds: recent };
-      next = updateStreak(next);
-
-      if (newCount >= cur.target) {
-        if (s.settings.rotationMode !== "focused") {
-          const selected = chooseNextDhikr({ ...next, currentDhikrId: cur.id });
-          if (selected) {
-            return {
-              ...next,
-              currentCount: 0,
-              currentDhikrId: selected.dhikr.id,
-              currentIndex: active.findIndex((d) => d.id === selected.dhikr.id),
-              rotationHistory: selected.history,
-            };
-          }
-        }
-        const nextIndex = (idx + 1) % active.length;
-        return {
-          ...next,
-          currentCount: 0,
-          currentIndex: nextIndex,
-          currentDhikrId: active[nextIndex]?.id,
-        };
-      }
-      return next;
+  function handleTap() {
+    announce("");
+    const after = setState((s) => {
+      const change = recordCount(s);
+      last.current = change;
+      return change.after;
     });
-  };
+    const complete = after.currentCount === 0 && last.current?.before !== after;
+    if (complete) setSkipDirection("left");
+    return complete;
+  }
 
   // The slide class is applied once per transition, then cleared.
   useEffect(() => {
@@ -278,8 +275,16 @@ function DhikrPage() {
           goldMode={goldMode}
           skipDirection={skipDirection}
           onTap={handleTap}
+          onUndo={last.current?.after === state ? undo : undefined}
+          sound={state.settings.sound}
+          vibration={state.settings.vibration}
+          announcement={announcement}
           totalDhikrs={dhikrs.length}
-          onReset={() => setState((s) => ({ ...s, currentCount: 0 }))}
+          onReset={() => {
+            announce("");
+            last.current = null;
+            setState((s) => ({ ...s, currentCount: 0 }));
+          }}
         />
 
         {!focus && (

@@ -4,10 +4,21 @@ import {
   createBalancedPack,
   getPackById,
   type DhikrPack,
-} from "./dhikr-library";
+} from "./dhikr-library.ts";
 import type { AppState, Dhikr, RotationHistory } from "./dhikr-store";
 
 export const MY_DHIKRS_PACK_ID = "my-dhikrs";
+
+// Category arrays are replaced on edits, so each selection only needs one library scan.
+const balancedPacks = new WeakMap<string[], DhikrPack>();
+function balancedPack(categories: string[]) {
+  let pack = balancedPacks.get(categories);
+  if (!pack) {
+    pack = createBalancedPack(categories);
+    balancedPacks.set(categories, pack);
+  }
+  return pack;
+}
 
 export function resolveActivePack(state: AppState): DhikrPack {
   if (state.settings.dhulHijjahMode) {
@@ -36,11 +47,11 @@ export function resolveActivePack(state: AppState): DhikrPack {
       };
   }
   if (id === BALANCED_LIBRARY_PACK_ID) {
-    return createBalancedPack(state.settings.enabledCategories);
+    return balancedPack(state.settings.enabledCategories);
   }
   const lib = getPackById(id);
   if (lib) return lib;
-  return createBalancedPack(state.settings.enabledCategories);
+  return balancedPack(state.settings.enabledCategories);
 }
 
 export function packDhikrs(state: AppState): Dhikr[] {
@@ -62,7 +73,9 @@ function weightedPick<T>(items: T[], weight: (item: T) => number): T {
  * fair category coverage. Supports balanced (weighted), random (uniform),
  * and focused (sequential — handled by caller) modes.
  */
-export function chooseNextDhikr(state: AppState): { dhikr: Dhikr; history: RotationHistory } | null {
+export function chooseNextDhikr(
+  state: AppState,
+): { dhikr: Dhikr; history: RotationHistory } | null {
   const pack = resolveActivePack(state);
   let dhikrs = pack.dhikrs.filter((item) => Boolean(item.arabic && item.transliteration));
 
@@ -86,7 +99,8 @@ export function chooseNextDhikr(state: AppState): { dhikr: Dhikr; history: Rotat
 
   const recentDhikrIds = state.rotationHistory.dhikrIds.slice(-12);
   const recentCategoryIds = state.rotationHistory.categoryIds.slice(-6);
-  const balanced = state.settings.rotationMode === "balanced" && pack.id === BALANCED_LIBRARY_PACK_ID;
+  const balanced =
+    state.settings.rotationMode === "balanced" && pack.id === BALANCED_LIBRARY_PACK_ID;
   const random = state.settings.rotationMode === "random";
 
   // Hard avoidance window: avoid the last N distinct dhikrs whenever possible.

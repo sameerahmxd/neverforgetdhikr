@@ -226,6 +226,29 @@ function SettingsPage() {
         </div>
       </section>
       <section>
+        <h2>Feedback</h2>
+        {(["sound", "vibration"] as const).map((key) => {
+          const label = key === "sound" ? "Completion sound" : "Vibration";
+          return (
+            <div key={key} className="flex items-center justify-between mb-3 text-sm">
+              {label}
+              <button
+                className="rounded-full border px-3"
+                role="switch"
+                aria-label={label}
+                aria-checked={state.settings[key]}
+                onClick={() =>
+                  setState((s) => ({ ...s, settings: { ...s.settings, [key]: !s.settings[key] } }))
+                }
+              >
+                {state.settings[key] ? "On" : "Off"}
+              </button>
+            </div>
+          );
+        })}
+        <p className="text-sm text-muted-foreground mb-6">
+          Focus mode silences completion sounds. Vibration depends on device support.
+        </p>
         <h2>Daily practice</h2>
         <div className="flex items-center justify-between mb-3">
           <div>

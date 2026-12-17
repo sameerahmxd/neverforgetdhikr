@@ -4,7 +4,7 @@
   "sideEffects": false,
   "type": "module",
   "scripts": {
-    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test": "node --experimental-strip-types --test --experimental-test-isolation=none tests/*.test.mjs",
     "typecheck": "tsc --noEmit",
     "dev": "vite dev",
     "build": "vite build",

@@ -1,3 +1,4 @@
+import { resolveActivePack, chooseNextDhikr } from "./active-pack.ts";
 import { useSyncExternalStore } from "react";
 import { readSession, saveSession, STORAGE_KEY } from "./persistence.ts";
 
@@ -383,4 +384,59 @@ export function computeTotalLifetime(state: AppState): number {
   }, 0);
   const todayTotal = Object.values(state.todayCounts).reduce((s, c) => s + c, 0);
   return historyTotal + todayTotal;
+}
+
+export interface CountChange {
+  before: AppState;
+  after: AppState;
+}
+export function recordCount(state: AppState, now = new Date()): CountChange {
+  const before = rollDay(state, now);
+  return { before, after: advance(before, now) };
+}
+// Identity guards against undoing across resets, day changes, restores or tab updates.
+export function undoCount(current: AppState, change: CountChange) {
+  return current === change.after ? change.before : current;
+}
+function advance(s: AppState, now: Date): AppState {
+  const active = resolveActivePack(s).dhikrs;
+  if (active.length === 0) return s;
+  const byId = s.currentDhikrId ? active.findIndex((d) => d.id === s.currentDhikrId) : -1;
+  const idx = byId >= 0 ? byId : s.currentIndex % active.length;
+  const cur = active[idx];
+  const newCount = s.currentCount + 1;
+  const todayCounts = {
+    ...s.todayCounts,
+    [cur.id]: (s.todayCounts[cur.id] ?? 0) + 1,
+  };
+  const recent = [cur.id, ...(s.recentDhikrIds ?? []).filter((id) => id !== cur.id)].slice(0, 8);
+  const next = {
+    ...updateStreak(s, now),
+    currentCount: newCount,
+    todayCounts,
+    recentDhikrIds: recent,
+  };
+
+  if (newCount >= cur.target) {
+    if (s.settings.rotationMode !== "focused") {
+      const selected = chooseNextDhikr({ ...next, currentDhikrId: cur.id });
+      if (selected) {
+        return {
+          ...next,
+          currentCount: 0,
+          currentDhikrId: selected.dhikr.id,
+          currentIndex: active.findIndex((d) => d.id === selected.dhikr.id),
+          rotationHistory: selected.history,
+        };
+      }
+    }
+    const nextIndex = (idx + 1) % active.length;
+    return {
+      ...next,
+      currentCount: 0,
+      currentIndex: nextIndex,
+      currentDhikrId: active[nextIndex]?.id,
+    };
+  }
+  return next;
 }

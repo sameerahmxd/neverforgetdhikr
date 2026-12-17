@@ -1,6 +1,7 @@
+import { isTap, holdDelay } from "@/lib/gestures";
 import { useRef, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, ChevronLeft, ChevronRight, RotateCcw, BookOpen } from "lucide-react";
+import { Undo2, ChevronDown, ChevronLeft, ChevronRight, RotateCcw, BookOpen } from "lucide-react";
 import { type Dhikr, vibrate } from "@/lib/dhikr-store";
 interface Props {
   packName: string;
@@ -10,7 +11,11 @@ interface Props {
   count: number;
   goldMode: boolean;
   skipDirection?: "left" | "right" | null;
-  onTap: () => void;
+  onTap: () => boolean;
+  sound: boolean;
+  vibration: boolean;
+  onUndo?: () => void;
+  announcement: string;
   totalDhikrs?: number;
   onReset?: () => void;
 }
@@ -82,6 +87,10 @@ export function DhikrCounter({
   goldMode,
   skipDirection,
   onTap,
+  sound,
+  vibration,
+  onUndo,
+  announcement,
   onReset,
   totalDhikrs = 0,
   packName,
@@ -89,39 +98,73 @@ export function DhikrCounter({
   onSwitch,
 }: Props) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const origin = useRef({ x: 0, y: 0 });
+  const origin = useRef<{ x: number; y: number; time: number; id: number } | null>(null);
   const suppress = useRef(false);
-  const [reset, setReset] = useState(false);
-  const cancel = () => clearTimeout(timer.current);
-  useEffect(() => cancel, [dhikr.id]);
+  const [feedback, setFeedback] = useState("");
+  function cancel() {
+    clearTimeout(timer.current);
+    if (origin.current) suppress.current = true;
+    origin.current = null;
+  }
   useEffect(() => {
-    if (!reset) return;
-    const id = setTimeout(() => setReset(false), 1200);
+    window.addEventListener("blur", cancel);
+    document.addEventListener("visibilitychange", cancel);
+    return () => {
+      cancel();
+      window.removeEventListener("blur", cancel);
+      document.removeEventListener("visibilitychange", cancel);
+    };
+  }, [dhikr.id]);
+  useEffect(() => {
+    if (!feedback) return;
+    const id = setTimeout(() => setFeedback(""), 1400);
     return () => clearTimeout(id);
-  }, [reset]);
+  }, [feedback]);
   function resetRound() {
     cancel();
-    vibrate([40, 30, 40]);
-    setReset(true);
+    if (vibration) vibrate([40, 30, 40]);
+    setFeedback("Count reset");
     onReset?.();
   }
   function start(e: React.PointerEvent) {
     cancel();
-    suppress.current = !e.isPrimary || e.button !== 0;
-    if (suppress.current) return;
-    origin.current = { x: e.clientX, y: e.clientY };
-    timer.current = setTimeout(() => {
-      suppress.current = true;
-      resetRound();
-    }, 700);
+    suppress.current = true;
+    if (!e.isPrimary || e.button !== 0) return;
+    origin.current = { x: e.clientX, y: e.clientY, time: e.timeStamp, id: e.pointerId };
+    if (e.target instanceof Element && e.target.closest(".counter")) {
+      timer.current = setTimeout(resetRound, holdDelay);
+    }
+  }
+  function track(e: React.PointerEvent) {
+    const point = origin.current;
+    if (!point) return;
+    if (
+      point.id !== e.pointerId ||
+      !isTap(e.clientX - point.x, e.clientY - point.y, e.timeStamp - point.time)
+    ) {
+      cancel();
+    } else if (e.type === "pointerup") {
+      clearTimeout(timer.current);
+      origin.current = null;
+      suppress.current = false;
+    }
   }
   function tap() {
-    if (count + 1 >= dhikr.target) {
-      vibrate([40, 50, 80, 50, 40]);
-      if (!focus) chime();
-    } else vibrate(12);
-    setReset(false);
-    onTap();
+    const completed = onTap();
+    setFeedback(completed ? "Round complete" : "");
+    if (completed && sound && !focus) chime();
+    if (vibration) {
+      const n = count + 1;
+      vibrate(
+        completed
+          ? [40, 50, 80, 50, 40]
+          : n === 99
+            ? [40, 50, 80, 50, 80]
+            : n === 33 || n === 66
+              ? [30, 40, 60]
+              : 12,
+      );
+    }
   }
   const reading = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
@@ -145,6 +188,17 @@ export function DhikrCounter({
     <div
       className="practice"
       data-testid="dhikr-live-card"
+      onPointerDownCapture={start}
+      onPointerUpCapture={track}
+      onPointerMoveCapture={track}
+      onPointerCancel={cancel}
+      onPointerLeave={cancel}
+      onClickCapture={(e) => {
+        if (suppress.current && e.detail > 0) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) tap();
       }}
@@ -223,22 +277,11 @@ export function DhikrCounter({
       <button
         className="counter"
         onContextMenu={(e) => e.preventDefault()}
-        onPointerDown={start}
-        onPointerUp={cancel}
         onPointerLeave={cancel}
-        onPointerCancel={cancel}
-        onPointerMove={(e) => {
-          if (
-            e.buttons &&
-            Math.hypot(e.clientX - origin.current.x, e.clientY - origin.current.y) > 10
-          ) {
-            cancel();
-            suppress.current = true;
-          }
+        onKeyDown={(e) => {
+          if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault();
         }}
-        onClick={(e) => {
-          if (!e.detail || !suppress.current) tap();
-        }}
+        onClick={tap}
       >
         <span className="sr-only">Count {dhikr.transliteration}. Hold to reset.</span>
         <Dial progress={Math.min(count / dhikr.target, 1)} />
@@ -252,17 +295,31 @@ export function DhikrCounter({
           </span>
           <span className="target">of {dhikr.target}</span>
         </span>
-        {!focus && <span className="tap">Tap to count</span>}
+        {!focus && <span className="tap">{feedback || "Tap to count"}</span>}
       </button>
+      <span role="status" className="sr-only">
+        {announcement || feedback}
+      </span>
       {!focus && (
-        <button
-          className="reset"
-          onClick={resetRound}
-          aria-label={reset ? "Count reset" : "Reset current count"}
-        >
-          <RotateCcw size={14} />
-          {reset ? "Count reset" : "Reset"}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            className="reset disabled:opacity-50"
+            aria-keyshortcuts="Control+Z Meta+Z"
+            aria-label="Undo last count"
+            disabled={!onUndo}
+            onClick={() => {
+              setFeedback("");
+              onUndo?.();
+            }}
+          >
+            <Undo2 size={15} />
+            Undo
+          </button>
+          <button className="reset" onClick={resetRound} aria-label="Reset current count">
+            <RotateCcw size={14} />
+            Reset
+          </button>
+        </div>
       )}
     </div>
   );
