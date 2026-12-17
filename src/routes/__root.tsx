@@ -1,3 +1,4 @@
+import { useDhikrStore } from "@/lib/dhikr-store";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -143,6 +144,25 @@ function RootShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+function DeviceStatus() {
+  const { state, notice } = useDhikrStore();
+  const theme = state.settings.theme;
+  useEffect(() => {
+    if (!theme) return;
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem("dhikr-theme", theme);
+    } catch {
+      /* Theme stays in memory */
+    }
+  }, [theme]);
+  return notice ? (
+    <aside role="alert" className="bg-card text-gold px-5 py-3 text-sm">
+      {notice}
+    </aside>
+  ) : null;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
@@ -152,6 +172,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <DeviceStatus />
       <Outlet />
     </QueryClientProvider>
   );

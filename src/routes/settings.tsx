@@ -1,3 +1,4 @@
+import { Backup } from "@/components/Backup";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -32,9 +33,11 @@ export const Route = createFileRoute("/settings")({
 
 function SettingsPage() {
   const { state, setState } = useDhikrStore();
-  const [theme, setTheme] = useState("emerald");
+  const [legacyTheme, setTheme] = useState("emerald");
   useEffect(() => setTheme(document.documentElement.dataset.theme || "emerald"), []);
-  function applyTheme(value: string) {
+  const theme = state.settings.theme ?? legacyTheme;
+  function applyTheme(value: "emerald" | "black" | "ivory") {
+    setState((s) => ({ ...s, settings: { ...s.settings, theme: value } }));
     document.documentElement.dataset.theme = value;
     setTheme(value);
     try {
@@ -209,7 +212,7 @@ function SettingsPage() {
       <section>
         <h2>Appearance</h2>
         <div className="grid grid-cols-3 gap-2 mb-6">
-          {["emerald", "black", "ivory"].map((value) => (
+          {(["emerald", "black", "ivory"] as const).map((value) => (
             <button
               key={value}
               className="palette"
@@ -469,6 +472,7 @@ function SettingsPage() {
           </div>
         </details>
       </section>
+      <Backup />
       <h2>My dhikrs</h2>
       <p className="text-sm text-muted-foreground mb-5">
         Drag to reorder. Edit Arabic, transliteration and target count.
@@ -525,7 +529,12 @@ function SettingsPage() {
                     max={9999}
                     value={d.target}
                     onChange={(e) =>
-                      update(d.id, { target: Math.max(1, Number(e.target.value) || 1) })
+                      update(d.id, {
+                        target: Math.min(
+                          9999,
+                          Math.max(1, Math.trunc(Number(e.target.value)) || 1),
+                        ),
+                      })
                     }
                     className="w-20 bg-input rounded-lg px-3 py-1.5 text-right tabular-nums outline-none focus:ring-2 focus:ring-primary"
                   />

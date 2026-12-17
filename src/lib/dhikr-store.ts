@@ -1,4 +1,5 @@
-import { useEffect, useState, useCallback } from "react";
+import { useSyncExternalStore } from "react";
+import { readSession, saveSession, STORAGE_KEY } from "./persistence.ts";
 
 export interface Dhikr {
   id: string;
@@ -35,6 +36,9 @@ export interface SessionSettings {
   dhulHijjahMode: boolean;
   targetOverrides: Record<string, number>;
   dailyGoal: number;
+  sound: boolean;
+  vibration: boolean;
+  theme?: "emerald" | "black" | "ivory";
 }
 
 export interface RotationHistory {
@@ -62,8 +66,6 @@ export interface AppState {
   recentDhikrIds: string[];
 }
 
-const STORAGE_KEY = "dhikr-app-state-v3";
-
 export const BALANCED_PACK_ID = "balanced-mixed";
 
 const DEFAULT_ENABLED_CATEGORIES = [
@@ -90,10 +92,11 @@ function defaultSettings(): SessionSettings {
     favoritesOnly: false,
     categoryOrder: DEFAULT_ENABLED_CATEGORIES,
     startupCategory: "balanced",
-    startupDhikrId: undefined,
     dhulHijjahMode: false,
     targetOverrides: {},
     dailyGoal: 100,
+    sound: true,
+    vibration: true,
   };
 }
 
@@ -223,86 +226,120 @@ export function defaultState(now = new Date()): AppState {
   };
 }
 
-function loadState(): AppState {
-  if (typeof window === "undefined") return defaultState();
+// One client snapshot across route changes, even when device storage is unavailable.
+const initial = { state: defaultState(), ready: false, notice: "" };
+let snapshot = initial;
+let persisted: string | null = null;
+let dirty = false;
+let checkpoint = false;
+let blocked = false;
+const listeners = new Set<() => void>();
+const unsaved = "Changes are in memory only. Export a backup in Settings before leaving.";
+function publish(state: AppState, notice = "") {
+  snapshot = { state, ready: true, notice };
+  listeners.forEach((fn) => fn());
+}
+function hydrate() {
   try {
-    const raw =
-      localStorage.getItem(STORAGE_KEY) ??
-      localStorage.getItem("dhikr-app-state-v2") ??
-      localStorage.getItem("dhikr-app-state-v1");
-    if (!raw) return defaultState();
-    const parsed = JSON.parse(raw) as Partial<AppState>;
-    const settings: SessionSettings = { ...defaultSettings(), ...(parsed.settings ?? {}) };
-    if (!Array.isArray(settings.enabledCategories) || settings.enabledCategories.length === 0) {
-      settings.enabledCategories = DEFAULT_ENABLED_CATEGORIES;
-    }
-    if (!Array.isArray(settings.categoryOrder) || settings.categoryOrder.length === 0) {
-      settings.categoryOrder = DEFAULT_ENABLED_CATEGORIES;
-    }
-    if (!Array.isArray(settings.favoriteDhikrIds)) settings.favoriteDhikrIds = [];
-    if (typeof settings.favoritesOnly !== "boolean") settings.favoritesOnly = false;
-    const merged: AppState = {
-      ...defaultState(),
-      ...parsed,
-      settings,
-      rotationHistory: {
-        dhikrIds: parsed.rotationHistory?.dhikrIds ?? [],
-        categoryIds: parsed.rotationHistory?.categoryIds ?? [],
-      },
-      history: parsed.history ?? {},
-      recentDhikrIds: parsed.recentDhikrIds ?? [],
-    };
-    return rollDay(merged);
+    const loaded = readSession(window.localStorage, defaultState());
+    persisted = loaded.primary;
+    blocked = false;
+    checkpoint = !loaded.damaged;
+    const state = rollDay(loaded.state);
+    publish(
+      state,
+      loaded.damaged || loaded.recovered
+        ? "Recovered an earlier saved session. Check your progress in Settings."
+        : "",
+    );
+    if (state !== loaded.state || !persisted || loaded.damaged) write(state);
   } catch {
-    return defaultState();
+    blocked = true;
+    publish(snapshot.state, unsaved);
   }
 }
 
-function saveState(state: AppState) {
-  if (typeof window === "undefined") return;
+function write(state: AppState, restoring = false) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (blocked && !restoring) throw Error();
+    persisted = saveSession(
+      localStorage,
+      state,
+      restoring ? localStorage.getItem(STORAGE_KEY) : persisted,
+      checkpoint || restoring,
+    );
+    checkpoint = false;
+    dirty = false;
+    blocked = false;
+    return true;
   } catch {
-    /* ignore quota errors */
+    if (!restoring) {
+      dirty = true;
+      publish(state, unsaved);
+    }
+    return false;
   }
+}
+function update(updater: (s: AppState) => AppState) {
+  if (!snapshot.ready) hydrate();
+  const before = snapshot.state;
+  const state = updater(rollDay(before));
+  if (state !== before) {
+    if (before.todayKey !== state.todayKey) checkpoint = true;
+    if (write(state)) publish(state);
+  }
+  return state;
+}
+
+export function restoreSession(input: AppState) {
+  const state = rollDay(input);
+  if (!write(state, true)) return false;
+  publish(state);
+  return true;
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  if (!snapshot.ready) hydrate();
+  if (listeners.size === 1) watch();
+  return () => {
+    listeners.delete(listener);
+    if (!listeners.size) stop();
+  };
+}
+let stop = () => {};
+function watch() {
+  let timer: number;
+  function refresh() {
+    window.clearTimeout(timer);
+    const now = new Date();
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    update((s) => s);
+    timer = window.setTimeout(refresh, Math.min(midnight.getTime() - now.getTime(), 60000));
+  }
+  function sync(event: StorageEvent) {
+    if (event.key === STORAGE_KEY && !dirty && event.newValue !== persisted) hydrate();
+  }
+  refresh();
+  window.addEventListener("storage", sync);
+  window.addEventListener("focus", refresh);
+  document.addEventListener("visibilitychange", refresh);
+  stop = () => {
+    window.clearTimeout(timer);
+    window.removeEventListener("storage", sync);
+    window.removeEventListener("focus", refresh);
+    document.removeEventListener("visibilitychange", refresh);
+  };
 }
 
 export function useDhikrStore() {
-  // Hydrate the server snapshot before reading or writing device-local sessions.
-  const [state, setState] = useState<AppState>(defaultState);
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    setState(loadState());
-    setReady(true);
-    let timer: number;
-    function refresh() {
-      window.clearTimeout(timer);
-      const now = new Date();
-      setState((s) => rollDay(s, now));
-      const midnight = new Date(now);
-      midnight.setHours(24, 0, 0, 0);
-      timer = window.setTimeout(refresh, Math.min(midnight.getTime() - now.getTime(), 60000));
-    }
-    refresh();
-    window.addEventListener("focus", refresh);
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("focus", refresh);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (ready) saveState(state);
-  }, [state, ready]);
-
-  const update = useCallback((updater: (s: AppState) => AppState) => {
-    const now = new Date();
-    setState((s) => updater(rollDay(s, now)));
-  }, []);
-
-  return { state, ready, setState: update };
+  const current = useSyncExternalStore(
+    subscribe,
+    () => snapshot,
+    () => initial,
+  );
+  return { ...current, setState: update };
 }
 
 export function isDhulHijjahFirst10(date = new Date()): boolean {
