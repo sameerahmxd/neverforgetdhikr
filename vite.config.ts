@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { VitePWA } from "vite-plugin-pwa";
 
@@ -15,9 +16,21 @@ export default defineConfig({
         devOptions: { enabled: false },
         manifest: false,
         workbox: {
-          // Routes are server rendered. Let NetworkFirst cache each visited URL.
+          // Each SSR route has its own hydration data. Cache its shell with the
+          // matching asset revision, even if the user has only visited the counter.
+          clientsClaim: true,
+          manifestTransforms: [
+            async (entries) => {
+              const revision = createHash("sha256").update(JSON.stringify(entries)).digest("hex");
+              const routes = ["/", "/library", "/names", "/duas", "/settings", "/stats"];
+              return {
+                manifest: [...entries, ...routes.map((url) => ({ url, revision, size: 0 }))],
+                warnings: [],
+              };
+            },
+          ],
           navigateFallback: null,
-          globPatterns: ["**/*.{js,css,html,svg,png,ico,woff,woff2}"],
+          globPatterns: ["**/*.{js,css,html,svg,png,ico,woff,woff2,json}"],
           runtimeCaching: [
             {
               urlPattern: ({ request, url }) =>
@@ -41,16 +54,6 @@ export default defineConfig({
               options: {
                 cacheName: "media",
                 expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 60 },
-              },
-            },
-            {
-              urlPattern: ({ url }) =>
-                url.origin === "https://fonts.googleapis.com" ||
-                url.origin === "https://fonts.gstatic.com",
-              handler: "CacheFirst",
-              options: {
-                cacheName: "google-fonts",
-                expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
               },
             },
           ],

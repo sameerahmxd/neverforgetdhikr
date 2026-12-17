@@ -22,10 +22,6 @@ export function registerServiceWorker() {
     host.startsWith("preview--");
 
   if (isInIframe || isPreviewHost) {
-    // Clean up any previously-registered SW in preview/iframe contexts
-    navigator.serviceWorker.getRegistrations().then((regs) => {
-      regs.forEach((r) => r.unregister());
-    });
     return;
   }
 
@@ -36,10 +32,7 @@ export function registerServiceWorker() {
       wb.addEventListener("waiting", () => {
         wb.messageSkipWaiting();
       });
-      wb.addEventListener("controlling", () => {
-        // New SW activated; reload to pick up latest assets
-        window.location.reload();
-      });
+      // Do not interrupt a count or an edit when a new worker takes control.
       wb.register().catch((err) => {
         console.warn("SW registration failed", err);
       });

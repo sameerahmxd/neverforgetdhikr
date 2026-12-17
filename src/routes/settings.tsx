@@ -90,11 +90,11 @@ function SettingsPage() {
     }));
   };
 
-  const reorder = (overId: string) => {
-    if (!dragId || dragId === overId) return;
+  const reorder = (overId: string, source = dragId) => {
+    if (!source || source === overId) return;
     setState((s) => {
       const list = [...s.dhikrs];
-      const from = list.findIndex((d) => d.id === dragId);
+      const from = list.findIndex((d) => d.id === source);
       const to = list.findIndex((d) => d.id === overId);
       if (from < 0 || to < 0) return s;
       const [item] = list.splice(from, 1);
@@ -498,10 +498,10 @@ function SettingsPage() {
       <Backup />
       <h2>My dhikrs</h2>
       <p className="text-sm text-muted-foreground mb-5">
-        Drag to reorder. Edit Arabic, transliteration and target count.
+        Drag or use the arrows to reorder. Edit Arabic, transliteration and target count.
       </p>
       <div className="space-y-3">
-        {state.dhikrs.map((d) => (
+        {state.dhikrs.map((d, index) => (
           <div
             key={d.id}
             draggable
@@ -563,13 +563,31 @@ function SettingsPage() {
                   />
                 </div>
               </div>
-              <button
-                onClick={() => remove(d.id)}
-                className="p-2 text-muted-foreground hover:text-destructive transition-colors"
-                aria-label="Remove"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
+              <div className="flex flex-col items-center">
+                <button
+                  disabled={!index}
+                  className="disabled:opacity-40"
+                  aria-label={`Move ${d.transliteration} up`}
+                  onClick={() => reorder(state.dhikrs[index - 1].id, d.id)}
+                >
+                  <ChevronUp size={18} />
+                </button>
+                <button
+                  disabled={index === state.dhikrs.length - 1}
+                  className="disabled:opacity-40"
+                  aria-label={`Move ${d.transliteration} down`}
+                  onClick={() => reorder(state.dhikrs[index + 1].id, d.id)}
+                >
+                  <ChevronDown size={18} />
+                </button>
+                <button
+                  onClick={() => remove(d.id)}
+                  className="p-2 text-muted-foreground hover:text-destructive transition-colors"
+                  aria-label={`Remove ${d.transliteration}`}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
             </div>
           </div>
         ))}
