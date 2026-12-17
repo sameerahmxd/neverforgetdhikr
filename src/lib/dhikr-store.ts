@@ -232,7 +232,10 @@ const initial = { state: defaultState(), ready: false, notice: "" };
 let snapshot = initial;
 let persisted: string | null = null;
 let dirty = false;
-let checkpoint = false;
+// Keep the primary synchronous. Refresh the fallback periodically instead of
+// copying the entire archive twice for every tap.
+let nextCheckpoint = 0;
+let damaged = false;
 let blocked = false;
 const listeners = new Set<() => void>();
 const unsaved = "Changes are in memory only. Export a backup in Settings before leaving.";
@@ -245,7 +248,8 @@ function hydrate() {
     const loaded = readSession(window.localStorage, defaultState());
     persisted = loaded.primary;
     blocked = false;
-    checkpoint = !loaded.damaged;
+    damaged = loaded.damaged;
+    nextCheckpoint = 0;
     const state = rollDay(loaded.state);
     publish(
       state,
@@ -263,13 +267,17 @@ function hydrate() {
 function write(state: AppState, restoring = false) {
   try {
     if (blocked && !restoring) throw Error();
+    const previous = persisted;
     persisted = saveSession(
       localStorage,
       state,
       restoring ? localStorage.getItem(STORAGE_KEY) : persisted,
-      checkpoint || restoring,
+      Date.now() >= nextCheckpoint || restoring,
+      damaged || blocked,
     );
-    checkpoint = false;
+    if (previous && (Date.now() >= nextCheckpoint || restoring))
+      nextCheckpoint = Date.now() + 30000;
+    damaged = false;
     dirty = false;
     blocked = false;
     return true;
@@ -286,7 +294,7 @@ function update(updater: (s: AppState) => AppState) {
   const before = snapshot.state;
   const state = updater(rollDay(before));
   if (state !== before) {
-    if (before.todayKey !== state.todayKey) checkpoint = true;
+    if (before.todayKey !== state.todayKey) nextCheckpoint = 0;
     if (write(state)) publish(state);
   }
   return state;
@@ -316,6 +324,7 @@ function watch() {
     const now = new Date();
     const midnight = new Date(now);
     midnight.setHours(24, 0, 0, 0);
+    if (dirty && !blocked && write(snapshot.state)) publish(snapshot.state);
     update((s) => s);
     timer = window.setTimeout(refresh, Math.min(midnight.getTime() - now.getTime(), 60000));
   }

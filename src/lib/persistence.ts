@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { AppState } from "./dhikr-store";
 
 export const STORAGE_KEY = "dhikr-app-state-v3";
+export const DAMAGED_KEY = STORAGE_KEY + "-damaged";
 export const RECOVERY_KEY = STORAGE_KEY + "-recovery";
 const id = z
   .string()
@@ -95,7 +96,16 @@ export function importBackup(raw: string): AppState {
 function migrate(raw: string, defaults: AppState): AppState {
   const record = z
     .object({
-      settings: settings.strip().partial().optional(),
+      settings: settings
+        .strip()
+        .partial()
+        .extend({
+          enabledCategories: ids.optional().catch(undefined),
+          categoryOrder: ids.optional().catch(undefined),
+          favoriteDhikrIds: ids.optional().catch(undefined),
+          favoritesOnly: z.boolean().optional().catch(undefined),
+        })
+        .optional(),
       rotationHistory: z
         .object({ dhikrIds: ids.optional(), categoryIds: ids.optional() })
         .optional(),
@@ -109,9 +119,11 @@ function migrate(raw: string, defaults: AppState): AppState {
   )
     throw Error("Unknown state");
   const prefs = { ...defaults.settings, ...record.settings };
-  if (!prefs.enabledCategories.length)
+  prefs.favoriteDhikrIds ??= [];
+  prefs.favoritesOnly ??= false;
+  if (!prefs.enabledCategories?.length)
     prefs.enabledCategories = defaults.settings.enabledCategories;
-  if (!prefs.categoryOrder.length) prefs.categoryOrder = defaults.settings.categoryOrder;
+  if (!prefs.categoryOrder?.length) prefs.categoryOrder = defaults.settings.categoryOrder;
   return stateSchema.parse({
     ...defaults,
     ...record,
@@ -145,11 +157,13 @@ export function saveSession(
   state: AppState,
   expected: string | null,
   checkpoint: boolean,
+  damaged = false,
 ) {
   const raw = JSON.stringify(state);
   if (disk.getItem(STORAGE_KEY) !== expected) throw Error("Newer session");
   if (raw === expected) return raw;
-  if (checkpoint && expected) disk.setItem(RECOVERY_KEY, expected);
+  if (damaged && expected !== null) disk.setItem(DAMAGED_KEY, expected);
+  else if (checkpoint && expected) disk.setItem(RECOVERY_KEY, expected);
   disk.setItem(STORAGE_KEY, raw);
   return raw;
 }

@@ -42,6 +42,20 @@ function chime() {
   }
 }
 
+// Reuse tick elements. Only newly lit or dimmed marks change between taps.
+const ticks = Array.from({ length: 120 }, (_, i) => {
+  const props = {
+    transform: `rotate(${i * 3} 150 150)`,
+    d: i % 5 === 0 ? "M150 10v8" : "M150 12v4",
+    stroke: "currentColor",
+    strokeWidth: i % 5 === 0 ? 1.6 : 1,
+  };
+  return {
+    lit: <path key={i} {...props} />,
+    dim: <path key={i} {...props} opacity={i % 5 === 0 ? 0.75 : 0.32} />,
+  };
+});
+
 function Dial({ progress }: { progress: number }) {
   return (
     <svg viewBox="0 0 300 300" fill="none" aria-hidden="true" className="dial">
@@ -54,16 +68,7 @@ function Dial({ progress }: { progress: number }) {
         strokeOpacity=".38"
       />
       <circle cx="150" cy="150" r="146" stroke="currentColor" strokeOpacity=".24" />
-      {Array.from({ length: 120 }, (_, i) => (
-        <path
-          key={i}
-          transform={`rotate(${i * 3} 150 150)`}
-          d={i % 5 === 0 ? "M150 10v8" : "M150 12v4"}
-          stroke="currentColor"
-          strokeWidth={i % 5 === 0 ? 1.6 : 1}
-          opacity={i / 120 < progress ? 1 : i % 5 === 0 ? 0.75 : 0.32}
-        />
-      ))}
+      {ticks.map((tick, i) => (i / 120 < progress ? tick.lit : tick.dim))}
       <circle
         cx="150"
         cy="150"

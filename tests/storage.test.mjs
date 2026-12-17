@@ -89,3 +89,28 @@ test("do not replace unrecognizable local data with defaults", () => {
   assert.throws(() => readSession(d, defaultState()));
   assert.equal(d.getItem(STORAGE_KEY), "{}");
 });
+test("preserve damaged bytes separately when repairing from a fallback", () => {
+  const d = disk();
+  d.setItem(STORAGE_KEY, "invalid");
+  d.setItem(RECOVERY_KEY, JSON.stringify(sample));
+  const loaded = readSession(d, defaultState());
+  saveSession(d, loaded.state, loaded.primary, true, loaded.damaged);
+  assert.equal(d.getItem(STORAGE_KEY + "-damaged"), "invalid");
+  assert.equal(d.getItem(RECOVERY_KEY), JSON.stringify(sample));
+  assert.equal(readSession(d, defaultState()).damaged, false);
+});
+test("repair legacy preference types without resetting valid counts", () => {
+  const d = disk();
+  d.setItem(
+    STORAGE_KEY,
+    JSON.stringify({
+      ...sample,
+      settings: { favoriteDhikrIds: null, enabledCategories: [], favoritesOnly: "wrong" },
+    }),
+  );
+  const { state } = readSession(d, defaultState());
+  assert.equal(state.currentCount, 4);
+  assert.deepEqual(state.settings.favoriteDhikrIds, []);
+  assert.equal(state.settings.favoritesOnly, false);
+  assert.ok(state.settings.enabledCategories.length);
+});

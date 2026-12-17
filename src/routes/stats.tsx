@@ -22,7 +22,7 @@ export const Route = createFileRoute("/stats")({
 });
 
 function StatsPage() {
-  const { state } = useDhikrStore();
+  const { state, ready } = useDhikrStore();
   const total = Object.values(state.todayCounts).reduce((a, b) => a + b, 0);
   const goal = state.settings.dailyGoal ?? 100;
   const goalProgress = Math.min(total / goal, 1);
@@ -163,7 +163,7 @@ function StatsPage() {
                 <span
                   className={`text-xs uppercase tracking-wide ${isToday ? "text-foreground" : "text-muted-foreground"}`}
                 >
-                  {day.label}
+                  {ready ? day.label : "—"}
                 </span>
               </div>
             );
