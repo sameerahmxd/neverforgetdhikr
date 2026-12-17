@@ -16,24 +16,6 @@ import { chooseNextDhikr, resolveActivePack } from "@/lib/active-pack";
 
 export const Route = createFileRoute("/")({
   component: DhikrPage,
-  head: () => ({
-    meta: [
-      { property: "og:title", content: "Dhikr — Peaceful Remembrance of Allah" },
-      {
-        property: "og:description",
-        content:
-          "A minimal, distraction-free dhikr counter to support your daily remembrance of Allah. Installable as a PWA.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { title: "Dhikr — Peaceful Remembrance of Allah" },
-      {
-        name: "description",
-        content:
-          "A minimal, distraction-free dhikr counter to support your daily remembrance of Allah. Installable as a PWA.",
-      },
-    ],
-  }),
 });
 
 /**
@@ -240,7 +222,7 @@ function DhikrPage() {
         }}
       >
         <header className="session-bar">
-          {focus && <h1 className="sr-only">Dhikr focus mode</h1>}
+          {focus && <h1 className="sr-only">NeverForgetDhikr focus mode</h1>}
           {!focus && (
             <>
               <button
@@ -253,7 +235,7 @@ function DhikrPage() {
               </button>
               <h1 className="wordmark">
                 <Rosette />
-                Dhikr
+                NeverForgetDhikr
               </h1>
             </>
           )}

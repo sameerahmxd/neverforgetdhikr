@@ -10,7 +10,7 @@ export const Route = createFileRoute("/names")({
   component: NamesPage,
   head: () => ({
     meta: [
-      { property: "og:title", content: "99 Names of Allah — Dhikr" },
+      { property: "og:title", content: "99 Names of Allah — NeverForgetDhikr" },
       {
         property: "og:description",
         content:
@@ -18,7 +18,8 @@ export const Route = createFileRoute("/names")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { title: "99 Names of Allah — Dhikr" },
+      { title: "99 Names of Allah — NeverForgetDhikr" },
+      { name: "twitter:title", content: "99 Names of Allah — NeverForgetDhikr" },
       {
         name: "description",
         content:

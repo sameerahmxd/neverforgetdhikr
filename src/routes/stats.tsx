@@ -8,14 +8,15 @@ export const Route = createFileRoute("/stats")({
   component: StatsPage,
   head: () => ({
     meta: [
-      { property: "og:title", content: "Statistics — Dhikr" },
+      { property: "og:title", content: "Statistics — NeverForgetDhikr" },
       {
         property: "og:description",
         content: "See your dhikr count for today and your daily streak.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { title: "Statistics — Dhikr" },
+      { title: "Statistics — NeverForgetDhikr" },
+      { name: "twitter:title", content: "Statistics — NeverForgetDhikr" },
       { name: "description", content: "See your dhikr count for today and your daily streak." },
     ],
   }),

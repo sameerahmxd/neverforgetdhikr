@@ -8,7 +8,7 @@ export const Route = createFileRoute("/duas")({
   component: DuasPage,
   head: () => ({
     meta: [
-      { property: "og:title", content: "Daily Duas — Dhikr" },
+      { property: "og:title", content: "Daily Duas — NeverForgetDhikr" },
       {
         property: "og:description",
         content:
@@ -16,7 +16,8 @@ export const Route = createFileRoute("/duas")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { title: "Daily Duas — Dhikr" },
+      { title: "Daily Duas — NeverForgetDhikr" },
+      { name: "twitter:title", content: "Daily Duas — NeverForgetDhikr" },
       {
         name: "description",
         content:

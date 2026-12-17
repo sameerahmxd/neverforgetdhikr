@@ -35,7 +35,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
   const router = useRouter();
 
@@ -81,36 +81,17 @@ export const Route = createRootRoute({
       { name: "theme-color", content: "#062923" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "Dhikr" },
-      { title: "Dhikr Space" },
-      {
-        name: "description",
-        content:
-          "A peaceful, distraction-free dhikr counter to support your daily remembrance of Allah.",
-      },
-      { property: "og:title", content: "Dhikr — Peaceful Remembrance of Allah" },
-      {
-        property: "og:description",
-        content: "A peaceful, distraction-free dhikr counter.",
-      },
+      { name: "apple-mobile-web-app-title", content: "NeverForgetDhikr" },
+      { name: "application-name", content: "NeverForgetDhikr" },
+      { title: "NeverForgetDhikr" },
+      { name: "description", content: "Remember Allah. Wherever life takes you." },
+      { property: "og:site_name", content: "NeverForgetDhikr" },
+      { property: "og:title", content: "NeverForgetDhikr" },
+      { property: "og:description", content: "Remember Allah. Wherever life takes you." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:title", content: "Dhikr — Peaceful Remembrance of Allah" },
-      {
-        name: "description",
-        content:
-          "Dhikr Space is a modern, minimal Islamic Dhikr PWA for focused spiritual remembrance.",
-      },
-      {
-        property: "og:description",
-        content:
-          "Dhikr Space is a modern, minimal Islamic Dhikr PWA for focused spiritual remembrance.",
-      },
-      {
-        name: "twitter:description",
-        content:
-          "Dhikr Space is a modern, minimal Islamic Dhikr PWA for focused spiritual remembrance.",
-      },
+      { name: "twitter:title", content: "NeverForgetDhikr" },
+      { name: "twitter:description", content: "Remember Allah. Wherever life takes you." },
     ],
     links: [
       { rel: "preload", as: "font", type: "font/woff2", href: amiri, crossOrigin: "anonymous" },

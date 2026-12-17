@@ -1,7 +1,7 @@
 {
-  "name": "Dhikr Space",
-  "short_name": "Dhikr",
-  "description": "A peaceful, distraction-free dhikr counter for the remembrance of Allah.",
+  "name": "NeverForgetDhikr",
+  "short_name": "NeverForgetDhikr",
+  "description": "Remember Allah. Wherever life takes you.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

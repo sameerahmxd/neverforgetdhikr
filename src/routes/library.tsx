@@ -15,7 +15,7 @@ export const Route = createFileRoute("/library")({
   component: LibraryPage,
   head: () => ({
     meta: [
-      { property: "og:title", content: "Library — Dhikr" },
+      { property: "og:title", content: "Library — NeverForgetDhikr" },
       {
         property: "og:description",
         content:
@@ -23,7 +23,8 @@ export const Route = createFileRoute("/library")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { title: "Library — Dhikr" },
+      { title: "Library — NeverForgetDhikr" },
+      { name: "twitter:title", content: "Library — NeverForgetDhikr" },
       {
         name: "description",
         content:

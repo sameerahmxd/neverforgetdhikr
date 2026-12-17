@@ -51,9 +51,11 @@ export function SideDrawer({ open, onClose, streak, todayCount, dailyGoal }: Pro
       >
         <SheetTitle className="wordmark">
           <Rosette />
-          Dhikr
+          NeverForgetDhikr
         </SheetTitle>
-        <SheetDescription className="sr-only">Remembrance of Allah</SheetDescription>
+        <SheetDescription className="text-sm text-muted-foreground -mt-3">
+          Remember Allah. Wherever life takes you.
+        </SheetDescription>
         <nav className="flex flex-col gap-1">
           {items.map(({ to, label, icon: Icon }) => (
             <Link
