@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { NAMES_OF_ALLAH, type NameOfAllah } from "@/lib/names-of-allah";
 import { useDhikrStore, type Dhikr } from "@/lib/dhikr-store";
 import { MY_DHIKRS_PACK_ID } from "@/lib/active-pack";
@@ -34,6 +34,18 @@ function NamesPage() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<number | null>(null);
+
+  // Direct requests and history restoration need the full grid immediately.
+  const [fullGrid, setFullGrid] = useState(
+    () => typeof document === "undefined" || document.documentElement.dataset.navigation !== "PUSH",
+  );
+  useEffect(() => {
+    if (fullGrid) return;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setFullGrid(true));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [fullGrid]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -102,7 +114,7 @@ function NamesPage() {
       </div>
 
       <div className="grid gap-3 grid-cols-2 sm:grid-cols-3">
-        {filtered.map((n) => {
+        {(fullGrid || query ? filtered : filtered.slice(0, 12)).map((n) => {
           const open = openId === n.number;
           return (
             <div key={n.number} className={cn("name", open && "col-span-full")}>

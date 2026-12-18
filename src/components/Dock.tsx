@@ -15,10 +15,8 @@ export function Dock() {
   const router = useRouter();
   useEffect(
     () =>
-      router.subscribe("onBeforeNavigate", ({ fromLocation, toLocation }) => {
-        const position = (path?: string) => routes.findIndex(([to]) => to === path);
-        document.documentElement.dataset.direction =
-          position(toLocation.pathname) < position(fromLocation?.pathname) ? "back" : "forward";
+      router.history.subscribe(({ action }) => {
+        document.documentElement.dataset.navigation = action.type;
       }),
     [router],
   );

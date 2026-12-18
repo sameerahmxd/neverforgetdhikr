@@ -34,6 +34,7 @@ export const Route = createFileRoute("/settings")({
 
 function SettingsPage() {
   const { state, setState } = useDhikrStore();
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [legacyTheme, setTheme] = useState("pearl");
   useEffect(() => setTheme(document.documentElement.dataset.theme || "pearl"), []);
   const theme = state.settings.theme ?? legacyTheme;
@@ -426,91 +427,95 @@ function SettingsPage() {
           </select>
         </label>
 
-        <details>
+        <details onToggle={(e) => setCategoriesOpen(e.currentTarget.open)}>
           <summary>Categories and order</summary>
-          <div>
-            <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
-              Enabled categories
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {orderedCategories.map((category) => {
-                const active = state.settings.enabledCategories.includes(category.id);
-                return (
-                  <button
-                    key={category.id}
-                    aria-pressed={active}
-                    onClick={() => toggleCategory(category.id)}
-                    className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
-                      active
-                        ? "border-primary/50 bg-primary/10 text-foreground"
-                        : "border-border text-muted-foreground"
-                    }`}
-                  >
-                    {category.name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div>
-            <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
-              Favorite categories
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {orderedCategories.map((category) => {
-                const active = state.settings.favoriteCategories.includes(category.id);
-                return (
-                  <button
-                    key={category.id}
-                    aria-pressed={active}
-                    onClick={() => toggleFavorite(category.id)}
-                    className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
-                      active
-                        ? "border-gold/60 bg-gold/10 text-gold"
-                        : "border-border text-muted-foreground"
-                    }`}
-                  >
-                    {category.name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div>
-            <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
-              Reorder categories
-            </p>
-            <div className="space-y-1.5">
-              {orderedCategories.map((category, idx) => (
-                <div
-                  key={category.id}
-                  className="flex items-center justify-between rounded-xl border border-border bg-background/40 px-3 py-2 text-xs"
-                >
-                  <span className="truncate">{category.name}</span>
-                  <div className="flex items-center gap-1">
-                    <button
-                      onClick={() => moveCategory(category.id, -1)}
-                      disabled={idx === 0}
-                      className="p-1 rounded-md hover:bg-accent disabled:opacity-30"
-                      aria-label="Move up"
-                    >
-                      <ChevronUp className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      onClick={() => moveCategory(category.id, 1)}
-                      disabled={idx === orderedCategories.length - 1}
-                      className="p-1 rounded-md hover:bg-accent disabled:opacity-30"
-                      aria-label="Move down"
-                    >
-                      <ChevronDown className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
+          {categoriesOpen && (
+            <>
+              <div>
+                <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
+                  Enabled categories
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {orderedCategories.map((category) => {
+                    const active = state.settings.enabledCategories.includes(category.id);
+                    return (
+                      <button
+                        key={category.id}
+                        aria-pressed={active}
+                        onClick={() => toggleCategory(category.id)}
+                        className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                          active
+                            ? "border-primary/50 bg-primary/10 text-foreground"
+                            : "border-border text-muted-foreground"
+                        }`}
+                      >
+                        {category.name}
+                      </button>
+                    );
+                  })}
                 </div>
-              ))}
-            </div>
-          </div>
+              </div>
+
+              <div>
+                <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
+                  Favorite categories
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {orderedCategories.map((category) => {
+                    const active = state.settings.favoriteCategories.includes(category.id);
+                    return (
+                      <button
+                        key={category.id}
+                        aria-pressed={active}
+                        onClick={() => toggleFavorite(category.id)}
+                        className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                          active
+                            ? "border-gold/60 bg-gold/10 text-gold"
+                            : "border-border text-muted-foreground"
+                        }`}
+                      >
+                        {category.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
+                  Reorder categories
+                </p>
+                <div className="space-y-1.5">
+                  {orderedCategories.map((category, idx) => (
+                    <div
+                      key={category.id}
+                      className="flex items-center justify-between rounded-xl border border-border bg-background/40 px-3 py-2 text-xs"
+                    >
+                      <span className="truncate">{category.name}</span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => moveCategory(category.id, -1)}
+                          disabled={idx === 0}
+                          className="p-1 rounded-md hover:bg-accent disabled:opacity-30"
+                          aria-label="Move up"
+                        >
+                          <ChevronUp className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          onClick={() => moveCategory(category.id, 1)}
+                          disabled={idx === orderedCategories.length - 1}
+                          className="p-1 rounded-md hover:bg-accent disabled:opacity-30"
+                          aria-label="Move down"
+                        >
+                          <ChevronDown className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
         </details>
       </section>
       <Backup />
