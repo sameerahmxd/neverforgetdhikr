@@ -78,11 +78,12 @@ export type DhikrCategoryId = (typeof CATEGORY_DEFINITIONS)[number]["id"];
 
 export const CATEGORIES = CATEGORY_DEFINITIONS.map((category) => category.name);
 
-function dhikr(category: DhikrCategoryId, item: Omit<Dhikr, "category">): Dhikr {
+export type LibraryEntry = Dhikr & { muslim?: string };
+function dhikr(category: DhikrCategoryId, item: Omit<LibraryEntry, "category">): LibraryEntry {
   return { ...item, category };
 }
 
-export const DHIKR_DATABASE: Dhikr[] = [
+export const DHIKR_DATABASE: LibraryEntry[] = [
   dhikr("tasbeeh", {
     id: "tasbeeh-subhanallah",
     arabic: "سُبْحَانَ ٱللَّٰهِ",
@@ -1058,6 +1059,52 @@ export const DHIKR_DATABASE: Dhikr[] = [
     transliteration: "Ni'mal-Mawla wa ni'man-Naseer",
     meaning: "An excellent Protector, an excellent Helper",
     target: 11,
+  }),
+  dhikr("morning", {
+    id: "morning-muslim-2726a",
+    arabic:
+      "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ عَدَدَ خَلْقِهِ وَرِضَا نَفْسِهِ وَزِنَةَ عَرْشِهِ وَمِدَادَ كَلِمَاتِهِ",
+    transliteration:
+      "Subḥānallāhi wa biḥamdihi ʿadada khalqihi wa riḍā nafsihi wa zinata ʿarshihi wa midāda kalimātih.",
+    meaning:
+      "Glory and praise be to Allah, as many times as His creation, as much as pleases Him, as heavy as His Throne and as vast as the ink of His words.",
+    target: 3,
+    muslim: "2726a",
+  }),
+  dhikr("istighfar", {
+    id: "istighfar-muslim-2696",
+    arabic: "اللَّهُمَّ اغْفِرْ لِي وَارْحَمْنِي وَاهْدِنِي وَارْزُقْنِي",
+    transliteration: "Allāhumma ighfir lī warḥamnī wahdinī warzuqnī.",
+    meaning: "O Allah, forgive me, have mercy on me, guide me and provide for me.",
+    target: 1,
+    muslim: "2696",
+  }),
+  dhikr("tawakkul", {
+    id: "tawakkul-muslim-2721a",
+    arabic: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى",
+    transliteration: "Allāhumma innī asʾaluka al-hudā wat-tuqā wal-ʿafāfa wal-ghinā.",
+    meaning: "O Allah, I ask You for guidance, piety, chastity and freedom from need.",
+    target: 1,
+    muslim: "2721a",
+  }),
+  dhikr("study-focus", {
+    id: "study-muslim-2725a",
+    arabic: "اللَّهُمَّ اهْدِنِي وَسَدِّدْنِي",
+    transliteration: "Allāhumma ihdinī wa saddidnī.",
+    meaning: "O Allah, guide me and keep me on the right course.",
+    target: 1,
+    muslim: "2725a",
+  }),
+  dhikr("tawakkul", {
+    id: "tawakkul-muslim-2720",
+    arabic:
+      "اللَّهُمَّ أَصْلِحْ لِي دِينِيَ الَّذِي هُوَ عِصْمَةُ أَمْرِي وَأَصْلِحْ لِي دُنْيَايَ الَّتِي فِيهَا مَعَاشِي وَأَصْلِحْ لِي آخِرَتِي الَّتِي فِيهَا مَعَادِي وَاجْعَلِ الْحَيَاةَ زِيَادَةً لِي فِي كُلِّ خَيْرٍ وَاجْعَلِ الْمَوْتَ رَاحَةً لِي مِنْ كُلِّ شَرٍّ",
+    transliteration:
+      "Allāhumma aṣliḥ lī dīniya alladhī huwa ʿiṣmatu amrī, wa aṣliḥ lī dunyāya allatī fīhā maʿāshī, wa aṣliḥ lī ākhiratī allatī fīhā maʿādī, wajʿali al-ḥayāta ziyādatan lī fī kulli khayrin, wajʿali al-mawta rāḥatan lī min kulli sharr.",
+    meaning:
+      "O Allah, set right my religion, which safeguards my affairs. Set right my worldly life, in which I earn my living, and my Hereafter, to which I return. Make life an increase in every good for me and death a relief from every evil.",
+    target: 1,
+    muslim: "2720",
   }),
 ];
 
