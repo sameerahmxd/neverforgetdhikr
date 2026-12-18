@@ -54,6 +54,7 @@ assert.equal(callback.status, 200);
 assert.match(await callback.text(), /Finishing sign-in/);
 console.log("Verified uncached login callback");
 const nonces = new Set();
+let home;
 for (const path of ["/", "/library", "/duas", "/names", "/settings", "/stats"]) {
   assert.ok(worker.includes('url:"' + path + '"'), "Missing offline route " + path);
   assert.equal(headers(path).get("x-frame-options"), "DENY");
@@ -62,6 +63,13 @@ for (const path of ["/", "/library", "/duas", "/names", "/settings", "/stats"]) 
   );
   assert.equal(response.status, 200, path);
   const html = await response.text();
+  if (path === "/") home = html;
+  if (path === "/settings" && html.includes("Continue with Google")) {
+    for (const label of ["Continue with Google", "Continue with email", "Continue as guest"]) {
+      assert.ok(home.includes(label), "Missing welcome option " + label);
+    }
+    assert.ok(!home.includes('class="counter"'), "Counter should wait for a choice");
+  }
   assert.match(html, /<main\b/);
   assert.match(html, /<h1\b/);
   const policy = response.headers.get("content-security-policy");

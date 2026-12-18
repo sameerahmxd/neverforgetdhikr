@@ -1665,3 +1665,56 @@ body:has(.page) .mist {
   border: 1px solid var(--border);
   margin-top: 5px;
 }
+
+.welcome {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+}
+.welcome-content {
+  width: min(100%, 380px);
+  min-width: 0;
+  animation: rise 300ms ease-out;
+}
+.welcome header,
+.welcome-note {
+  text-align: center;
+}
+.welcome header svg {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 18px;
+  color: var(--primary);
+}
+.welcome h1 {
+  font: 500 clamp(2rem, 9vw, 2.6rem)/1.2 var(--font-counter);
+  letter-spacing: -0.035em;
+}
+.welcome header p {
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+  margin-top: 8px;
+}
+.welcome .account {
+  margin: clamp(24px, 5dvh, 44px) auto 18px;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 30px;
+  box-shadow: var(--lift);
+  padding: 20px;
+}
+.welcome .account button {
+  min-height: 48px;
+}
+.welcome .account .guest-entry {
+  border-color: transparent;
+  color: var(--primary);
+}
+.welcome-note {
+  max-width: 32ch;
+  margin: auto;
+  color: var(--muted-foreground);
+  font-size: 0.81rem;
+  line-height: 1.6;
+}

@@ -25,7 +25,7 @@ const messages = {
   removed: "Cloud copy removed. Sync is off.",
   checking: "Checking progress…",
 };
-export function Account() {
+export function Account({ onEnter }: { onEnter?: () => void }) {
   const [user, setUser] = useState<User | null>(null);
   const [mode, setMode] = useState<Mode>("options");
   const [email, setEmail] = useState("");
@@ -83,6 +83,10 @@ export function Account() {
       stop?.();
     };
   }, [started]);
+
+  useEffect(() => {
+    if (user) onEnter?.();
+  }, [user, onEnter]);
 
   function change(next: Mode) {
     setMessage("");
@@ -198,10 +202,10 @@ export function Account() {
   const locked = busy || sync?.busy;
   return (
     <section className="account" aria-labelledby="account-title">
-      <div className="flex items-center gap-2 mb-2">
+      <div className={onEnter ? "sr-only" : "flex items-center gap-2 mb-2"}>
         <UserRound size={19} aria-hidden="true" className="text-primary" />
         <h2 id="account-title" style={{ marginBottom: 0 }}>
-          {user ? "Profile" : "Account"}
+          {user ? "Profile" : onEnter ? "Sign in" : "Account"}
         </h2>
       </div>
       {!configured ? (
@@ -323,9 +327,11 @@ export function Account() {
         </div>
       ) : (
         <div className="grid gap-2">
-          <p className="text-sm text-muted-foreground mb-1">
-            Sign in to sync across devices, or keep counting locally.
-          </p>
+          {!onEnter && (
+            <p className="text-sm text-muted-foreground mb-1">
+              Sign in to sync across devices, or keep counting locally.
+            </p>
+          )}
           <button
             className="primary-account"
             disabled={busy}
@@ -337,9 +343,15 @@ export function Account() {
             <Mail size={17} />
             Continue with email
           </button>
-          <Link to="/" className="text-sm text-center py-3 text-muted-foreground">
-            Continue as guest
-          </Link>
+          {onEnter ? (
+            <button type="button" className="guest-entry" onClick={onEnter} disabled={busy}>
+              Continue as guest
+            </button>
+          ) : (
+            <Link to="/" className="text-sm text-center py-3 text-muted-foreground">
+              Continue as guest
+            </Link>
+          )}
         </div>
       )}
       <p role="status" className="text-sm mt-2 empty:hidden">

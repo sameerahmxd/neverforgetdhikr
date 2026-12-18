@@ -1,4 +1,5 @@
 import { authKey, configured } from "@/lib/cloud-config";
+import { Account } from "@/components/Account";
 import { Rosette } from "@/components/Rosette";
 import { Dock } from "@/components/Dock";
 import { useDhikrStore } from "@/lib/dhikr-store";
@@ -8,10 +9,11 @@ import {
   Link,
   createRootRoute,
   useRouter,
+  useLocation,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import appCss from "../styles.css?url";
 import { registerServiceWorker } from "@/lib/register-sw";
@@ -164,8 +166,15 @@ function DeviceStatus() {
 
 let processingCallback = false;
 function RootComponent() {
+  const path = useLocation({ select: (location) => location.pathname });
+  // Only prompt on a fresh home visit. In-app navigation and callback links
+  // must never send a guest back through the welcome screen.
+  const [welcome, setWelcome] = useState(() => configured && path === "/");
+  const showWelcome = welcome && path === "/";
+
   useEffect(() => {
     if (import.meta.env.PROD) registerServiceWorker();
+    if (!navigator.onLine) setWelcome(false);
     // Supabase may fall back to the site root when an email redirect is restricted.
     if (processingCallback) return;
     const params = new URLSearchParams(location.search);
@@ -210,8 +219,26 @@ function RootComponent() {
         <Rosette />
       </div>
       <DeviceStatus />
-      <Outlet />
-      <Dock />
+      {showWelcome ? (
+        <main className="welcome">
+          <div className="welcome-content">
+            <header>
+              <Rosette />
+              <h1>NeverForgetDhikr</h1>
+              <p>Remember Allah. Wherever life takes you.</p>
+            </header>
+            <Account onEnter={() => setWelcome(false)} />
+            <p className="welcome-note">
+              Guests keep their progress on this device. Sign in to sync across devices.
+            </p>
+          </div>
+        </main>
+      ) : (
+        <>
+          <Outlet />
+          <Dock />
+        </>
+      )}
     </>
   );
 }
