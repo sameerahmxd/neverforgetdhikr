@@ -1,0 +1,33 @@
+begin;
+do $test$
+declare a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); s uuid:=gen_random_uuid(); t uuid:=gen_random_uuid();
+begin
+assert not has_function_privilege('anon','public.delete_dhikr_account(text)','EXECUTE');
+assert not has_function_privilege('anon','public.submit_dhikr_request(text,text,text,text,text,text)','EXECUTE');
+assert not has_table_privilege('authenticated','dhikr_private.requests','SELECT');
+insert into auth.users(id,email_confirmed_at) values(a,now()),(b,now());
+insert into auth.sessions(id,user_id,created_at,updated_at) values(s,a,now(),now());
+set local role authenticated;
+perform set_config('request.jwt.claim.sub',a::text,true);
+perform set_config('request.jwt.claims',json_build_object('sub',a,'session_id',s)::text,true);
+insert into public.dhikr_progress(user_id,backup) values(a,'{"format":"dhikr","version":1,"state":{}}');
+perform public.submit_dhikr_request('test','source','Arabic','test report','','');
+begin perform public.submit_dhikr_request('test','source','Arabic','test report','',''); raise exception 'missing limit';exception when others then if sqlerrm not like 'Please wait%' then raise; end if;end;
+perform public.delete_dhikr_account('BEGIN');
+begin perform public.delete_dhikr_account('DELETE'); raise exception 'missing session check';exception when others then if sqlerrm not like 'Fresh sign%' then raise; end if;end;
+perform set_config('request.jwt.claim.sub',b::text,true);
+assert not exists(select from public.dhikr_progress where user_id=a);
+begin perform public.delete_dhikr_account('DELETE'); raise exception 'wrong account';exception when others then if sqlerrm not like 'Sign in%' then raise; end if;end;
+reset role;
+insert into auth.sessions(id,user_id,created_at,updated_at) values(t,a,clock_timestamp()+interval '1 second',now());
+set local role authenticated;
+perform set_config('request.jwt.claim.sub',a::text,true);
+perform set_config('request.jwt.claims',json_build_object('sub',a,'session_id',t)::text,true);
+perform public.delete_dhikr_account('DELETE');
+reset role;
+assert not exists(select from auth.users where id=a);
+assert not exists(select from dhikr_private.requests where sender=a);
+assert not exists(select from public.dhikr_progress where user_id=a);
+assert exists(select from auth.users where id=b);
+end $test$;
+select 'pass' as result; rollback;
