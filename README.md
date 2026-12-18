@@ -2,6 +2,8 @@
 
 Remember Allah. Wherever life takes you.
 
+Maintained by [Mohammed Sameer](https://github.com/Mohammed-Sameer-Ahmed).
+
 [Open NeverForgetDhikr](https://neverforgetdhikr.vercel.app) · [Deployment guide](DEPLOYMENT.md)
 
 Count dhikr in focus mode, browse the dhikr library, read duas and the Names of Allah, or review your daily progress. Settings include independent sound and vibration controls.
