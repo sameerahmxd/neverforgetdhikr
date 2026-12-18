@@ -60,7 +60,22 @@ export default defineConfig({
           manifestTransforms: [
             async (entries) => {
               const revision = createHash("sha256").update(JSON.stringify(entries)).digest("hex");
-              const routes = ["/", "/library", "/names", "/duas", "/settings", "/stats"];
+              const routes = [
+                "/",
+                "/library",
+                "/names",
+                "/duas",
+                "/settings",
+                "/stats",
+                "/privacy",
+                "/terms",
+                "/disclaimer",
+                "/about",
+                "/contact",
+                "/delete-account",
+                "/sources",
+                "/credits",
+              ];
               return {
                 manifest: [...entries, ...routes.map((url) => ({ url, revision, size: 0 }))],
                 warnings: [],

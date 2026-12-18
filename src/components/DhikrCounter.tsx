@@ -1,3 +1,4 @@
+import { Reference } from "@/components/Reference";
 import { isTap, holdDelay } from "@/lib/gestures";
 import { memo, useLayoutEffect, useRef, useEffect, useState } from "react";
 
@@ -400,6 +401,7 @@ export function DhikrCounter({
             <Undo2 size={15} />
             Undo
           </button>
+          <Reference entry={dhikr} />
           <button className="reset" onClick={resetRound} aria-label="Reset current count">
             <RotateCcw size={14} />
             Reset

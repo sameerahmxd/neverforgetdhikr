@@ -55,7 +55,22 @@ assert.match(await callback.text(), /Finishing sign-in/);
 console.log("Verified uncached login callback");
 const nonces = new Set();
 let home;
-for (const path of ["/", "/library", "/duas", "/names", "/settings", "/stats"]) {
+for (const path of [
+  "/",
+  "/library",
+  "/duas",
+  "/names",
+  "/settings",
+  "/stats",
+  "/privacy",
+  "/terms",
+  "/about",
+  "/credits",
+  "/contact",
+  "/delete-account",
+  "/sources",
+  "/disclaimer",
+]) {
   assert.ok(worker.includes('url:"' + path + '"'), "Missing offline route " + path);
   assert.equal(headers(path).get("x-frame-options"), "DENY");
   const response = await handler.fetch(

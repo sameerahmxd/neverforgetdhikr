@@ -354,6 +354,10 @@ export function Account({ onEnter }: { onEnter?: () => void }) {
           )}
         </div>
       )}
+      <p className="text-xs flex gap-5 justify-center mt-3 underline">
+        <Link to="/privacy">Privacy Policy</Link>
+        <Link to="/terms">Terms of Service</Link>
+      </p>
       <p role="status" className="text-sm mt-2 empty:hidden">
         {busy ? "Connecting…" : message}
       </p>

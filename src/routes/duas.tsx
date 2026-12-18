@@ -1,8 +1,12 @@
+import { Reference } from "@/components/Reference";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useDhikrStore } from "@/lib/dhikr-store";
 import { Bookmark, ArrowLeft, ClipboardCopy, Check } from "lucide-react";
 import { useMemo, useState } from "react";
-import { DUAS, DUA_CATEGORIES } from "@/lib/duas";
+import { DUA_CATEGORIES } from "@/lib/duas";
+import { prayers as DUAS, index } from "@/lib/catalogue";
+import { searchKey } from "@/lib/search";
+import { evidence } from "@/lib/evidence";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/duas")({
@@ -13,7 +17,7 @@ export const Route = createFileRoute("/duas")({
       {
         property: "og:description",
         content:
-          "A collection of authentic prophetic supplications for morning, evening, protection, gratitude, and more.",
+          "A collection of supplications with source notes for morning, evening, protection, gratitude, and more.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -22,23 +26,31 @@ export const Route = createFileRoute("/duas")({
       {
         name: "description",
         content:
-          "A collection of authentic prophetic supplications for morning, evening, protection, gratitude, and more.",
+          "A collection of supplications with source notes for morning, evening, protection, gratitude, and more.",
       },
     ],
   }),
 });
 
 function DuasPage() {
+  const [search, setSearch] = useState("");
+  const [limit, setLimit] = useState(12);
   const [activeCat, setActiveCat] = useState<string>("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const { state, setState } = useDhikrStore();
   const saved = state.settings.duaBookmarks;
   const filtered = useMemo(() => {
-    if (activeCat === "all") return DUAS;
-    if (activeCat === "saved") return DUAS.filter((d) => saved?.includes(d.id));
-    return DUAS.filter((d) => d.category === activeCat);
-  }, [activeCat, saved]);
+    const q = searchKey(search);
+    const ids = new Set(
+      index.filter((row) => row.fields.some((f) => f.includes(q))).map((row) => row.entry.id),
+    );
+    const list = q ? DUAS.filter((d) => ids.has(d.id)) : DUAS;
+    if (activeCat === "all") return list;
+    if (activeCat === "more") return list.filter((d) => d.id.startsWith("reading-"));
+    if (activeCat === "saved") return list.filter((d) => saved?.includes(d.id));
+    return list.filter((d) => d.category === activeCat);
+  }, [activeCat, saved, search]);
 
   const categoryLabel = (id: string) => DUA_CATEGORIES.find((c) => c.id === id);
 
@@ -64,10 +76,23 @@ function DuasPage() {
         </Link>
         <div className="flex-1">
           <h1 className="text-lg font-semibold tracking-tight">Daily Duas</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">Prophetic supplications</p>
+          <p className="text-xs text-muted-foreground mt-0.5">Supplications and source notes</p>
         </div>
       </header>
 
+      <div className="search-glass">
+        <input
+          type="search"
+          aria-label="Search duas"
+          placeholder="Search duas or references…"
+          dir="auto"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setLimit(12);
+          }}
+        />
+      </div>
       <div className="mb-4 overflow-x-auto scrollbar-thin">
         <div className="flex gap-2 min-w-max pb-2">
           <button
@@ -89,6 +114,13 @@ function DuasPage() {
           >
             Saved
           </button>
+          <button
+            className="text-sm px-4 rounded-full border"
+            aria-pressed={activeCat === "more"}
+            onClick={() => setActiveCat("more")}
+          >
+            New readings
+          </button>
           {DUA_CATEGORIES.map((c) => (
             <button
               key={c.id}
@@ -108,10 +140,8 @@ function DuasPage() {
       </div>
 
       <div>
-        {!filtered.length && (
-          <p className="py-6 text-muted-foreground">Bookmark a dua to find it here.</p>
-        )}
-        {filtered.map((d) => {
+        {!filtered.length && <p className="py-6 text-muted-foreground">No matching duas here.</p>}
+        {filtered.slice(0, limit).map((d) => {
           const marked = saved?.includes(d.id) ?? false;
           const cat = categoryLabel(d.category);
           const isCopied = copiedId === d.id;
@@ -119,7 +149,8 @@ function DuasPage() {
           return (
             <article key={d.id} className="border-t py-6">
               <div className="flex items-center justify-between text-xs text-gold tracking-widest uppercase">
-                <span className="mr-auto">{cat?.name}</span>
+                <span className="mr-auto">{cat?.name ?? d.category}</span>
+                <Reference entry={d} />
                 <button
                   aria-pressed={marked}
                   aria-label={marked ? "Remove bookmark" : "Bookmark dua"}
@@ -163,7 +194,9 @@ function DuasPage() {
               </p>
               <p className="text-base leading-7 mt-3">{d.transliteration}</p>
               <p className="text-sm leading-6 text-muted-foreground mt-2">{d.meaning}</p>
-              <span className="text-xs mt-4 inline-block text-gold">{d.source}</span>
+              <span className="text-xs mt-4 inline-block text-gold">
+                {evidence[d.id].status} · {d.source}
+              </span>
 
               {isCopied && (
                 <div className="ml-3 text-xs uppercase tracking-widest text-gold animate-fade-slide-up">
@@ -174,6 +207,11 @@ function DuasPage() {
           );
         })}
       </div>
+      {filtered.length > limit && (
+        <button className="start-reading w-full" onClick={() => setLimit(limit + 12)}>
+          Show more duas
+        </button>
+      )}
     </main>
   );
 }

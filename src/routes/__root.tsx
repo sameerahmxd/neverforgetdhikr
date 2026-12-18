@@ -192,7 +192,16 @@ function RootComponent() {
       }
       void import("@/lib/cloud")
         .then((c) => c.finishLogin(code))
-        .then(() => location.replace("/settings#signed-in"))
+        .then(() => {
+          const key = authKey + "-delete-return";
+          const expires = Number(sessionStorage.getItem(key));
+          sessionStorage.removeItem(key);
+          location.replace(
+            expires > Date.now() && sessionStorage.getItem(authKey + "-deletion")
+              ? "/delete-account#confirm"
+              : "/settings#signed-in",
+          );
+        })
         .catch(() => location.replace("/settings#auth-error"));
       return;
     }

@@ -69,3 +69,11 @@ Choose Start syncing to upload a first copy. On a second device choose Use cloud
 - Enable Google and email authentication in Supabase. Google’s authorized redirect URI is `https://lhiuscnwzjbbfrbrnwwp.supabase.co/auth/v1/callback`. Store the Google secret only in the provider settings.
 - Set the Supabase Site URL to `https://neverforgetdhikr.vercel.app`. Add `https://neverforgetdhikr.vercel.app/auth/callback` to the redirect allowlist. Add exact trusted preview or local callback URLs when needed. The root also handles a Supabase fallback redirect carrying a code. Avoid wildcards.
 - Before a release, run the checks above. Test email confirmation, reset and Google redirects, then opt into sync in two browsers and verify that changes propagate. Do not use production accounts for automated tests.
+
+## Sources, requests and deletion
+
+Use the existing Supabase project and browser variables. Apply migrations in order. The private requests migration requires an administrator with access to Auth tables. Never ship privileged credentials. Run supabase/tests/private_requests.sql with a privileged SQL session on a test project. It creates temporary test identities and rolls back. Confirm anon cannot execute the RPCs or read the queue. Keep dhikr_private outside exposed schemas.
+
+Review dhikr_private.requests with a restricted administrator account in Supabase. Treat all fields and URLs as untrusted. Triage privacy and support separately. Check the submitted ID, Arabic, grade and direct citation before making any correction in Git. Never publish contact data. There are no email notifications or automated publication. Remove resolved personal data consistent with your retention policy. Confirm legal wording, contact routes, provider retention and Indian privacy obligations with counsel.
+
+Account deletion requires two distinct sessions for one user, a ten-minute window and explicit confirmation. Auth, the cloud copy and the user's reports are removed together. Local progress and exported files remain. Existing signed access tokens may remain valid until expiry. Keep foreign keys, live-session checks and RLS intact. Test OAuth on the configured domain with disposable accounts before changing providers. Public information routes are precached. Submissions and account actions require a connection.

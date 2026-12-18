@@ -137,7 +137,7 @@ function DhikrPage() {
     else switchDhikr(dx);
   }
   const keys = useEffectEvent((e: KeyboardEvent) => {
-    if (drawerOpen) return;
+    if (drawerOpen || document.querySelector('[role="dialog"]')) return;
     if (
       e.target instanceof HTMLElement &&
       e.target.closest("input,textarea,select,[contenteditable=true]")

@@ -1,7 +1,8 @@
-import { Star, ArrowUpRight } from "lucide-react";
-import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
-import { getCategoryById, type LibraryEntry } from "@/lib/dhikr-library";
-
+import { Reference } from "@/components/Reference";
+import { Star } from "lucide-react";
+import { categoryName } from "@/lib/catalogue";
+import type { LibraryEntry } from "@/lib/dhikr-library";
+import { evidence } from "@/lib/evidence";
 interface Props {
   entries: LibraryEntry[];
   favorites: string[];
@@ -24,12 +25,12 @@ export function Readings({ entries, favorites, toggle, start }: Props) {
             <Star size={19} className={favorite ? "fill-gold" : ""} />
           </button>
         );
-        const category = getCategoryById(d.category ?? "")?.name;
+        const category = categoryName(d.category);
         return (
           <div key={d.id} className="result" style={{ animationDelay: Math.min(i, 4) * 25 + "ms" }}>
-            <Dialog>
+            <>
               <div className="flex items-center justify-between text-sm text-primary">
-                {category}
+                {category} · {evidence[d.id]?.status ?? "User Created"}
                 {star}
               </div>
               <button className="block w-full text-left" onClick={() => start(d.id, d.category)}>
@@ -40,47 +41,22 @@ export function Readings({ entries, favorites, toggle, start }: Props) {
                 <span className="text-sm text-muted-foreground mt-1 line-clamp-2">{d.meaning}</span>
               </button>
               <div className="flex justify-between items-center mt-2 text-sm">
-                <DialogTrigger className="text-primary inline-flex gap-1 items-center min-h-11">
-                  Details <ArrowUpRight size={14} />
-                </DialogTrigger>
+                <Reference label entry={d}>
+                  <div className="flex items-center gap-2">
+                    {star}
+                    <button
+                      className="start-reading flex-1"
+                      onClick={() => start(d.id, d.category)}
+                    >
+                      Start · {d.target}
+                    </button>
+                  </div>
+                </Reference>
                 <button className="start-reading" onClick={() => start(d.id, d.category)}>
                   Start · {d.target}
                 </button>
               </div>
-              <DialogContent className="detail max-sm:translate-y-0">
-                <DialogTitle>{category}</DialogTitle>
-                <p lang="ar" dir="rtl" className="font-arabic text-center text-3xl leading-loose">
-                  {d.arabic}
-                </p>
-                <p className="text-base leading-relaxed">{d.transliteration}</p>
-                <DialogDescription className="text-base leading-relaxed">
-                  {d.meaning}
-                </DialogDescription>
-                {d.muslim && (
-                  <div className="text-sm leading-loose">
-                    <a
-                      href={"https://sunnah.com/muslim:" + d.muslim}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="underline text-primary underline-offset-4"
-                    >
-                      Sahih Muslim {d.muslim}
-                    </a>
-                    <p>
-                      {d.muslim === "2726a"
-                        ? "Recited three times in the morning."
-                        : "This narration gives no fixed repetition count."}
-                    </p>
-                  </div>
-                )}
-                <div className="flex items-center justify-between gap-2">
-                  {star}
-                  <button className="start-reading flex-1" onClick={() => start(d.id, d.category)}>
-                    Start · {d.target}
-                  </button>
-                </div>
-              </DialogContent>
-            </Dialog>
+            </>
           </div>
         );
       })}

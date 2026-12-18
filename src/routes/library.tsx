@@ -1,3 +1,5 @@
+import { index, catalogue, prayers, sameText } from "@/lib/catalogue";
+import { Reference } from "@/components/Reference";
 import { lazy, Suspense } from "react";
 import { searchKey } from "@/lib/search";
 
@@ -32,7 +34,7 @@ export const Route = createFileRoute("/library")({
       {
         property: "og:description",
         content:
-          "Browse authentic adhkar by category, search any dhikr, mark favorites, and manage custom packs.",
+          "Browse adhkar by category, search any dhikr, mark favorites, and manage custom packs.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -41,7 +43,7 @@ export const Route = createFileRoute("/library")({
       {
         name: "description",
         content:
-          "Browse authentic adhkar by category, search any dhikr, mark favorites, and manage custom packs.",
+          "Browse adhkar by category, search any dhikr, mark favorites, and manage custom packs.",
       },
     ],
   }),
@@ -50,11 +52,14 @@ export const Route = createFileRoute("/library")({
 const loadReadings = () => import("@/components/Readings");
 const Readings = lazy(async () => ({ default: (await loadReadings()).Readings }));
 
-const index = DHIKR_DATABASE.map((entry) => ({
-  entry,
-  fields: [entry.arabic, entry.meaning, entry.transliteration, entry.muslim ?? ""].map(searchKey),
-}));
-
+const choices = {
+  Source: [...new Set(index.flatMap((r) => r.source))].sort(),
+  Category: [...new Set(index.flatMap((r) => r.categories))].sort(),
+  Authenticity: [...new Set(index.map((r) => r.status))].sort(),
+  Occasion: [...new Set(index.map((r) => r.occasion).filter(Boolean))].sort(),
+  Saved: ["Favourites", "Recently used"],
+};
+const initial = { Source: "", Category: "", Authenticity: "", Occasion: "", Saved: "" };
 function LibraryPage() {
   const { state, setState } = useDhikrStore();
   const navigate = useNavigate();
@@ -68,20 +73,53 @@ function LibraryPage() {
     return LIBRARY_PACKS.filter((p) => p.category === activeCat);
   }, [activeCat]);
 
+  const [filters, setFilters] = useState(initial);
+  const active = !!query.trim() || Object.values(filters).some(Boolean);
   const searchResults = useMemo(() => {
+    if (!active) return [];
     const q = searchKey(query);
-    if (!q) return [];
+    const { Source, Category, Authenticity, Occasion, Saved } = filters;
     return index
-      .filter(({ fields }) => fields.some((field) => field.includes(q)))
-      .map(({ entry }) => entry);
-  }, [query]);
-
+      .filter(
+        (r) =>
+          (!Source || r.source.includes(Source)) &&
+          (!Category || r.categories.includes(Category)) &&
+          (!Authenticity || r.status === Authenticity) &&
+          (!Occasion || r.occasion === Occasion) &&
+          (!Saved ||
+            (Saved === "Favourites"
+              ? state.settings.favoriteDhikrIds.includes(r.entry.id) ||
+                state.settings.duaBookmarks?.includes(r.entry.id)
+              : state.recentDhikrIds?.includes(r.entry.id))) &&
+          (!q || r.fields.some((f) => f.includes(q))),
+      )
+      .map((r) => r.entry);
+  }, [active, query, filters, state.settings, state.recentDhikrIds]);
   const selectPack = (id: string) => {
     setState((s) => ({ ...s, activePackId: id, currentCount: 0, currentDhikrId: undefined }));
     navigate({ to: "/" });
   };
 
   const startDhikr = (id: string, category?: string) => {
+    if (prayers.some((p) => p.id === id)) {
+      const d = catalogue.find((d) => d.id === id)!;
+      setState((s) => {
+        const original = s.dhikrs.find((x) => x.id === id);
+        const existing = s.dhikrs.find(
+          (x) => sameText(x, d) && (x.id === id || x.id.startsWith("copy-")),
+        );
+        const copy = existing ?? (original ? { ...d, id: "copy-" + Date.now() } : d);
+        return {
+          ...s,
+          dhikrs: existing ? s.dhikrs : [...s.dhikrs, copy],
+          activePackId: MY_DHIKRS_PACK_ID,
+          currentDhikrId: copy.id,
+          currentCount: 0,
+        };
+      });
+      navigate({ to: "/" });
+      return;
+    }
     setState((s) => ({
       ...s,
       activePackId: category ?? BALANCED_LIBRARY_PACK_ID,
@@ -218,10 +256,48 @@ function LibraryPage() {
             )}
           </div>
 
-          {query.trim() ? (
+          <details className="filters my-3 text-sm">
+            <summary className="cursor-pointer py-3">Filters · Source, category and more</summary>
+            <div className="grid grid-cols-2 gap-2">
+              {(Object.keys(choices) as (keyof typeof choices)[]).map((k) => (
+                <label key={k} className="min-w-0">
+                  {k}
+                  <select
+                    value={filters[k]}
+                    onChange={(e) => {
+                      setLimit(16);
+                      setFilters({ ...filters, [k]: e.target.value });
+                    }}
+                  >
+                    <option value="">All</option>
+                    {choices[k].map((v) => (
+                      <option key={v}>{v}</option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+          </details>
+          <button
+            className="text-sm text-primary mb-3 min-h-11"
+            onClick={() => {
+              setQuery("");
+              setFilters(active ? initial : { ...initial, Source: "Quran" });
+              setLimit(16);
+            }}
+          >
+            {active ? "Clear all filters" : "Explore Quranic readings"}
+          </button>
+          <p className="text-xs text-muted-foreground mb-3">
+            Themes are browsing aids. Numbers are personal goals. Open the book for evidence.
+            Starting a dua adds it to My dhikrs.
+          </p>
+          {active ? (
             <div className="space-y-2">
               <p className="text-[11px] uppercase tracking-widest text-muted-foreground px-1">
-                <span role="status">{searchResults.length} results</span>
+                <span role="status">
+                  {searchResults.length} {searchResults.length === 1 ? "result" : "results"}
+                </span>
               </p>
               {readings}
               {searchResults.length > limit && (
@@ -238,14 +314,14 @@ function LibraryPage() {
           ) : (
             <>
               <p className="text-xs text-muted-foreground px-1 mb-5">
-                Authentic adhkar grouped by category. Tap a pack to begin, or open a category to
-                browse every dhikr inside.
+                Readings grouped by category. Tap a pack to begin, or open a category to browse
+                every dhikr inside.
               </p>
 
               {/* Starred favorites */}
               {(() => {
                 const favs = state.settings.favoriteDhikrIds
-                  .map((id) => DHIKR_DATABASE.find((d) => d.id === id))
+                  .map((id) => catalogue.find((d) => d.id === id))
                   .filter((d): d is (typeof DHIKR_DATABASE)[number] => !!d);
                 if (favs.length === 0) return null;
                 return (
@@ -256,14 +332,16 @@ function LibraryPage() {
                     <div className="-mx-5 px-5 overflow-x-auto">
                       <div className="flex gap-2 w-max pb-2">
                         {favs.map((d) => (
-                          <button
-                            key={d.id + "-" + d.transliteration}
-                            onClick={() => startDhikr(d.id, d.category)}
-                            className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs flex items-center gap-1.5 hover:border-primary/40 transition-colors"
-                          >
-                            <Star className="h-3 w-3 fill-gold text-gold" />
-                            {d.transliteration}
-                          </button>
+                          <div key={d.id} className="flex items-center">
+                            <Reference entry={d} />
+                            <button
+                              onClick={() => startDhikr(d.id, d.category)}
+                              className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs flex items-center gap-1.5 hover:border-primary/40 transition-colors"
+                            >
+                              <Star className="h-3 w-3 fill-gold text-gold" />
+                              {d.transliteration.slice(0, 48)}
+                            </button>
+                          </div>
                         ))}
                       </div>
                     </div>
@@ -274,7 +352,7 @@ function LibraryPage() {
               {/* Recently used */}
               {(() => {
                 const recents = (state.recentDhikrIds ?? [])
-                  .map((id) => DHIKR_DATABASE.find((d) => d.id === id))
+                  .map((id) => catalogue.find((d) => d.id === id))
                   .filter((d): d is (typeof DHIKR_DATABASE)[number] => !!d);
                 if (recents.length === 0) return null;
                 return (
@@ -285,13 +363,15 @@ function LibraryPage() {
                     <div className="-mx-5 px-5 overflow-x-auto">
                       <div className="flex gap-2 w-max pb-2">
                         {recents.map((d) => (
-                          <button
-                            key={d.id + "-" + d.transliteration}
-                            onClick={() => startDhikr(d.id, d.category)}
-                            className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs flex items-center gap-1.5 hover:border-primary/40 transition-colors"
-                          >
-                            {d.transliteration}
-                          </button>
+                          <div key={d.id} className="flex items-center">
+                            <Reference entry={d} />
+                            <button
+                              onClick={() => startDhikr(d.id, d.category)}
+                              className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs flex items-center gap-1.5 hover:border-primary/40 transition-colors"
+                            >
+                              {d.transliteration.slice(0, 48)}
+                            </button>
+                          </div>
                         ))}
                       </div>
                     </div>

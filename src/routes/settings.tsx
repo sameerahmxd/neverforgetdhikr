@@ -1,3 +1,5 @@
+import { Reference } from "@/components/Reference";
+import { pages } from "@/lib/pages";
 import { Account } from "@/components/Account";
 import { Backup } from "@/components/Backup";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -213,6 +215,14 @@ function SettingsPage() {
       </header>
 
       <Account />
+      <h2>Legal & Information</h2>
+      <nav className="grid gap-1">
+        {(Object.keys(pages) as (keyof typeof pages)[]).map((k) => (
+          <Link className="py-3 border-b" key={k} to={`/${k}`}>
+            {pages[k]}
+          </Link>
+        ))}
+      </nav>
       <section>
         <h2>Appearance</h2>
         <div className="grid grid-cols-3 gap-2 mb-6">
@@ -541,6 +551,7 @@ function SettingsPage() {
             }`}
           >
             <div className="flex items-start gap-3">
+              <Reference entry={d} />
               <GripVertical className="h-5 w-5 text-muted-foreground mt-2 cursor-grab" />
               <div className="flex-1 min-w-0 space-y-2">
                 <input

@@ -1,3 +1,4 @@
+import { Reference } from "@/components/Reference";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -153,6 +154,7 @@ function NamesPage() {
               </button>
               {open && (
                 <div className="my-4 flex justify-center">
+                  <Reference entry={{ ...n, id: "name-" + n.number, target: 100 }} />
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
