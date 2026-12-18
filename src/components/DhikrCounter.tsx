@@ -44,13 +44,20 @@ function chime() {
 function Dial({ progress }: { progress: number }) {
   return (
     <svg viewBox="0 0 300 300" fill="none" aria-hidden="true" className="dial">
-      <circle cx="150" cy="150" r="136" stroke="currentColor" strokeOpacity=".19" strokeWidth="4" />
       <circle
         cx="150"
         cy="150"
         r="136"
         stroke="currentColor"
-        strokeWidth="5"
+        strokeOpacity=".2"
+        strokeWidth="1.5"
+      />
+      <circle
+        cx="150"
+        cy="150"
+        r="136"
+        stroke="currentColor"
+        strokeWidth="2.5"
         strokeLinecap="round"
         pathLength="100"
         strokeDasharray="100"
