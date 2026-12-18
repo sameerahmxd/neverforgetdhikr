@@ -1,5 +1,5 @@
 import { isTap, holdDelay } from "@/lib/gestures";
-import { useRef, useEffect, useState } from "react";
+import { memo, useLayoutEffect, useRef, useEffect, useState } from "react";
 
 import { Undo2, ChevronDown, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import { type Dhikr, vibrate } from "@/lib/dhikr-store";
@@ -41,32 +41,92 @@ function chime() {
   }
 }
 
-function Dial({ progress }: { progress: number }) {
+const beadCount = 48;
+// Stable elements let React skip every bead except those crossing the progress boundary.
+const beads = Array.from({ length: beadCount }, (_, i) => {
+  const angle = ((-78 + (336 * i) / (beadCount - 1)) * Math.PI) / 180;
+  const cx = (120 + 104 * Math.cos(angle)).toFixed(2);
+  const cy = (120 + 104 * Math.sin(angle)).toFixed(2);
+  return ["counter-bead", "counter-bead lit"].map((className) => (
+    <circle key={i} cx={cx} cy={cy} r="2.1" className={className} />
+  ));
+});
+
+const Dial = memo(function Dial({ lit }: { lit: number }) {
   return (
-    <svg viewBox="0 0 300 300" fill="none" aria-hidden="true" className="dial">
-      <circle
-        cx="150"
-        cy="150"
-        r="136"
-        stroke="currentColor"
-        strokeOpacity=".2"
-        strokeWidth="1.5"
-      />
-      <circle
-        cx="150"
-        cy="150"
-        r="136"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        pathLength="100"
-        strokeDasharray="100"
-        strokeDashoffset={100 - progress * 100}
-        transform="rotate(-90 150 150)"
-        className="arc"
-        style={{ transition: progress === 0 ? "none" : undefined }}
-      />
+    <svg viewBox="0 0 240 240" aria-hidden="true" className="dial">
+      {beads.map((pair, i) => pair[i < lit ? 1 : 0])}
+      <circle cx="120" cy="16" r="3.8" />
     </svg>
+  );
+});
+
+type Frame = Pick<Props, "dhikr" | "count">;
+
+function Face({ dhikr, count }: Frame) {
+  const digits = String(count).length;
+  return (
+    <>
+      <Dial lit={Math.floor(Math.min(count / dhikr.target, 1) * beadCount)} />
+      <span className="round" aria-live="polite" aria-atomic="true">
+        <span
+          className="digit"
+          aria-hidden="true"
+          style={{
+            fontSize:
+              dhikr.arabic.length > 150 || digits > 4
+                ? Math.min(16.67, 115 / digits) + "cqi"
+                : undefined,
+          }}
+        >
+          {count}
+        </span>
+        <span className="dial-label" aria-hidden="true">
+          {dhikr.transliteration.trim().split(/\s+/, 1)[0] || "Dhikr"}
+        </span>
+        <span className="target">
+          {count} of {dhikr.target}
+        </span>
+      </span>
+    </>
+  );
+}
+
+const Words = memo(function Words({ dhikr, goldMode }: Pick<Props, "dhikr" | "goldMode">) {
+  const length = dhikr.arabic.replace(/\p{M}/gu, "").length;
+  return (
+    <>
+      <p
+        lang="ar"
+        dir="rtl"
+        className="font-arabic"
+        data-size={length > 42 ? "long" : length > 15 ? "medium" : "short"}
+        style={{ color: goldMode ? "var(--gold)" : undefined }}
+      >
+        {dhikr.arabic}
+      </p>
+      <p className={dhikr.transliteration.length > 48 ? "translit extended" : "translit"}>
+        {dhikr.transliteration}
+      </p>
+      <p className="meaning">{dhikr.meaning}</p>
+    </>
+  );
+});
+
+function motionAllowed() {
+  return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function pop(element: Element | null | undefined, scale: number, duration: number) {
+  if (!element?.animate) return;
+  element.getAnimations().forEach((animation) => animation.cancel());
+  element.animate(
+    [
+      { transform: "scale(1)" },
+      { transform: "scale(" + scale + ")", offset: 0.4 },
+      { transform: "scale(1)" },
+    ],
+    { duration, easing: "ease-out" },
   );
 }
 
@@ -109,7 +169,20 @@ export function DhikrCounter({
     const id = setTimeout(() => setFeedback(""), 1400);
     return () => clearTimeout(id);
   }, [feedback]);
+  // Reset and undo must show the new value immediately, even mid-swipe.
+  function finishTransition() {
+    setLeaving(null);
+    reading.current?.getAnimations?.().forEach((a) => a.cancel());
+    for (const node of [
+      face.current,
+      face.current?.querySelector(".round"),
+      face.current?.querySelector(".digit"),
+    ]) {
+      node?.getAnimations?.().forEach((a) => a.cancel());
+    }
+  }
   function resetRound() {
+    finishTransition();
     cancel();
     if (vibration) vibrate([40, 30, 40]);
     setFeedback("Count reset");
@@ -141,6 +214,10 @@ export function DhikrCounter({
   function tap() {
     const completed = onTap();
     setFeedback(completed ? "Round complete" : "");
+    if (motionAllowed()) {
+      pop(face.current?.querySelector(".round"), completed ? 1.06 : 0.94, completed ? 900 : 250);
+      pop(face.current?.querySelector(".digit"), 1.18, 220);
+    }
     if (completed && sound && !focus) chime();
     if (vibration) {
       const n = count + 1;
@@ -172,10 +249,41 @@ export function DhikrCounter({
       region.removeEventListener("scroll", check);
     };
   }, [dhikr.id]);
-  const length = dhikr.arabic.replace(/\p{M}/gu, "").length;
+  const face = useRef<HTMLSpanElement>(null);
+  const previous = useRef({ dhikr, count });
+  const [leaving, setLeaving] = useState<Frame | null>(null);
+  useLayoutEffect(() => {
+    const old = previous.current;
+    previous.current = { dhikr, count };
+    if (old.dhikr.id === dhikr.id) return;
+    if (reading.current) reading.current.scrollTop = 0;
+    if (!skipDirection || !motionAllowed()) {
+      setLeaving(null);
+      return;
+    }
+    setLeaving(old);
+    const offset = skipDirection === "left" ? 32 : -32;
+    for (const el of [reading.current, face.current]) {
+      if (!el?.animate) continue;
+      el.getAnimations().forEach((a) => a.cancel());
+      el.animate(
+        [
+          { opacity: 0, transform: "translateX(" + offset + "px) scale(.96)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 340, delay: 80, fill: "backwards", easing: "cubic-bezier(.22,1,.36,1)" },
+      );
+    }
+  }, [dhikr, count, skipDirection]);
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = setTimeout(() => setLeaving(null), 260);
+    return () => clearTimeout(timer);
+  }, [leaving]);
   return (
     <div
       className="practice"
+      data-swipe={skipDirection}
       data-testid="dhikr-live-card"
       onPointerDownCapture={start}
       onPointerUpCapture={track}
@@ -193,6 +301,11 @@ export function DhikrCounter({
       }}
     >
       <div className="reading">
+        {leaving && (
+          <div key={leaving.dhikr.id} aria-hidden="true" className="verse leaving">
+            <Words dhikr={leaving.dhikr} goldMode={goldMode} />
+          </div>
+        )}
         {!focus && totalDhikrs > 1 && (
           <button
             className="circle-action"
@@ -203,29 +316,15 @@ export function DhikrCounter({
           </button>
         )}
         <div
-          key={dhikr.id}
           className="verse"
           ref={reading}
           data-more={more}
-          data-direction={skipDirection}
           aria-live="polite"
           tabIndex={0}
           role="region"
           aria-label="Remembrance"
         >
-          <p
-            lang="ar"
-            dir="rtl"
-            className="font-arabic"
-            data-size={length > 42 ? "long" : length > 15 ? "medium" : "short"}
-            style={{ color: goldMode ? "var(--gold)" : undefined }}
-          >
-            {dhikr.arabic}
-          </p>
-          <p className={dhikr.transliteration.length > 48 ? "translit extended" : "translit"}>
-            {dhikr.transliteration}
-          </p>
-          <p className="meaning">{dhikr.meaning}</p>
+          <Words dhikr={dhikr} goldMode={goldMode} />
         </div>
         {!focus && totalDhikrs > 1 && (
           <button
@@ -268,23 +367,19 @@ export function DhikrCounter({
         onClick={tap}
       >
         <span className="sr-only">Count {dhikr.transliteration}. Hold to reset.</span>
-        <Dial progress={Math.min(count / dhikr.target, 1)} />
-        <span id="round" aria-live="polite" aria-atomic="true">
-          <span
-            className="digit"
-            aria-hidden="true"
-            style={{
-              fontSize:
-                count >= 1000 ? Math.min(23, 118 / String(count).length) + "cqi" : undefined,
-            }}
-          >
-            {count}
+        {leaving && (
+          <span key={leaving.dhikr.id} aria-hidden="true" className="face leaving">
+            <Face {...leaving} />
           </span>
-          <span className="target">
-            <span className="sr-only">{count} </span>of {dhikr.target}
-          </span>
+        )}
+        <span className="face" ref={face}>
+          <Face dhikr={dhikr} count={count} />
         </span>
-        {!focus && <span className="tap">{feedback || "Tap to count"}</span>}
+        {!focus && (
+          <span className="tap" aria-hidden="true">
+            {feedback}
+          </span>
+        )}
       </button>
       <span role="status" className="sr-only">
         {announcement || feedback}
@@ -298,6 +393,7 @@ export function DhikrCounter({
             disabled={!onUndo}
             onClick={() => {
               setFeedback("");
+              finishTransition();
               onUndo?.();
             }}
           >

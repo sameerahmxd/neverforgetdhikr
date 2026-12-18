@@ -340,17 +340,6 @@
 .counter {
   isolation: isolate;
 }
-.arc {
-  transition: stroke-dashoffset 200ms cubic-bezier(0.22, 0.68, 0.32, 1);
-}
-.target,
-.tap {
-  display: block;
-  font-size: max(0.75rem, 4.4cqi);
-}
-.tap {
-  position: absolute;
-}
 .reset {
   min-height: 44px;
   padding: 0 16px;
@@ -438,13 +427,6 @@
     transform: translateX(var(--offset, 0));
   }
 }
-.verse[data-direction="left"] {
-  --offset: 28px;
-}
-.verse[data-direction="right"] {
-  --offset: -28px;
-}
-.verse,
 .animate-fade-slide-up {
   animation: enter 0.26s ease-out;
 }
@@ -711,8 +693,8 @@ body {
 .ridge {
   top: auto;
   height: clamp(330px, 67vh, 64vw);
-  filter: blur(4px);
-  opacity: 0.54;
+
+  opacity: 0.31;
 }
 .ridge::before {
   content: "";
@@ -721,8 +703,8 @@ body {
   background: var(--ridge);
   mask: url("/ridge.png") center bottom / 100% 100% no-repeat luminance;
 }
-body:has(.page) .ridge {
-  opacity: 0.22;
+:root[data-theme="black"] :is(.mist, .ridge) {
+  display: none;
 }
 .splash {
   display: grid;
@@ -762,28 +744,15 @@ body:has(.page) .ridge {
 }
 .page > header,
 .session-bar {
-  animation: glide-in 160ms cubic-bezier(0.22, 0.79, 0.27, 1);
+  animation: glide-in 0.5s ease-out;
 }
 @keyframes glide-in {
   from {
-    opacity: 0.68;
-    transform: translateX(var(--page-shift, 0px));
+    opacity: 0;
+    transform: translateY(12px);
   }
-}
-[data-direction="forward"] {
-  --page-shift: 12px;
-}
-[data-direction="back"] {
-  --page-shift: -12px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .counter .dial {
-    transition: transform 180ms cubic-bezier(0.2, 0.7, 0.35, 1);
-  }
-  .counter:active .dial {
-    transform: scale(0.985);
-    transition-duration: 90ms;
-  }
   .dock a[aria-current] svg {
     animation: float-icon 330ms ease-out;
   }
@@ -958,73 +927,146 @@ body:has([data-focus="true"]) .dock {
   margin-top: 5px;
 }
 .counter {
-  width: min(72vw, 35dvh, 356px);
+  width: min(288px, 92vw, 38dvh);
   min-width: 195px;
-  overflow: hidden;
   border: 0;
   background: transparent;
+  --accent-ink: var(--gold);
 }
 .counter::before,
-.counter::after {
+.counter::after,
+.face::before {
   content: "";
   position: absolute;
-  inset: 5%;
+  inset: 0;
+  pointer-events: none;
   border-radius: 50%;
   z-index: -1;
-  pointer-events: none;
 }
 .counter::before {
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--background) 36%, transparent),
-    transparent
-  );
+  inset: -32px;
+  background: radial-gradient(circle, var(--accent-ink), var(--background) 48%, transparent 72%);
+  opacity: 0.15;
 }
-:root[data-theme="black"] .counter::before {
-  background: none;
+.face {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  pointer-events: none;
 }
-.counter::after {
-  opacity: 0;
+.face::before {
   background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--progress) 16%, transparent),
-    transparent
+    circle,
+    color-mix(in srgb, var(--primary) 22%, transparent),
+    transparent 70%
   );
-  transition: opacity 0.28s;
+  opacity: 0.3;
+}
+[data-ambient="on"] .face:not(.leaving)::before {
+  animation: breathe 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@keyframes breathe {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.95);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
 }
 .counter[data-completed="true"]::after {
-  opacity: 1;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--primary) 35%, transparent),
+    transparent 65%
+  );
+  animation: burst 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes burst {
+  from {
+    opacity: 0.9;
+  }
+  40% {
+    opacity: 0.5;
+    transform: scale(1.18);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
 }
 .dial {
-  color: var(--progress);
+  fill: var(--accent-ink);
+}
+.counter-bead {
+  opacity: 0.22;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 0.35s ease-out,
+    opacity 0.35s ease-out;
+}
+.counter-bead.lit {
+  opacity: 1;
+  transform: scale(1.33333);
+}
+.round {
+  position: absolute;
+  inset: 11.11%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 .digit {
-  display: flex;
-  justify-content: center;
-  overflow: hidden;
-  font: 350 31cqi/1.1 var(--font-display);
-  letter-spacing: -0.06em;
-  padding-right: 0.06em;
+  font: 400 33.333cqi/1 var(--font-counter);
   font-variant-numeric: tabular-nums;
 }
 .target,
+.dial-label {
+  font-size: 0.625rem;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+.dial-label {
+  max-width: 86%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 12px;
+  letter-spacing: 0.2em;
+  color: var(--accent-ink);
+}
 .tap {
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--muted-foreground);
+  position: absolute;
+  top: 94%;
+  font-size: 12px;
+  pointer-events: none;
 }
-.target {
-  margin-top: 1cqi;
-  font-size: max(14px, 6cqi);
+.leaving {
+  animation: depart 260ms cubic-bezier(0.4, 0, 1, 1) both;
+  pointer-events: none;
 }
-.tap {
-  bottom: 16%;
-  font-size: max(12px, 4.5cqi);
-  font-weight: 500;
-  color: var(--primary);
+.verse.leaving {
+  position: absolute;
+  inset-inline: 15%;
+  overflow: hidden;
 }
-.counter:has(.tap) #round {
-  padding-bottom: 11cqi;
+[data-swipe="right"] {
+  --exit-x: 32px;
+}
+@keyframes depart {
+  to {
+    transform: translateX(var(--exit-x, -32px)) scale(0.96);
+    opacity: 0;
+  }
 }
 .reset {
   margin-top: 0;
@@ -1298,6 +1340,7 @@ body:has([data-focus="true"]) .dock {
   z-index: -1;
 }
 .result {
+  animation: rise 0.2s ease-out backwards;
   padding-top: 8px;
 }
 .result .font-arabic {
@@ -1367,9 +1410,7 @@ body:has([data-focus="true"]) .dock {
   .verse .font-arabic[data-size="medium"] {
     font-size: 1.65rem;
   }
-  .counter {
-    width: min(70vw, 32dvh);
-  }
+
   .practice {
     gap: 1.2dvh;
   }
@@ -1518,8 +1559,9 @@ body:has(.page) .mist {
   animation: enter 0.15s ease-out;
 }
 @media (max-width: 760px) {
-  .dock {
-    backdrop-filter: blur(8px);
+  .dock,
+  .search-glass {
+    backdrop-filter: none;
     background: color-mix(in srgb, var(--panel) 94%, transparent);
   }
 }
@@ -1571,5 +1613,22 @@ body:has(.page) .mist {
   :root[data-theme] {
     --quiet: var(--foreground);
     --progress: var(--primary);
+  }
+}
+
+.verse .translit {
+  font: 400 1rem/1.5 var(--font-display);
+  letter-spacing: 0.025em;
+  color: var(--foreground);
+}
+.verse .meaning {
+  font-size: 0.75rem;
+  margin-top: 4px;
+}
+@media (min-height: 750px) {
+  .verse [data-size="short"] {
+    font-size: 3rem;
+    line-height: 2.3;
+    word-spacing: 0.05em;
   }
 }

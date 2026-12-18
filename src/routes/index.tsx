@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import numerals from "@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2?url";
 import { Menu, ChevronDown, Target } from "lucide-react";
 
 import { SideDrawer } from "@/components/SideDrawer";
@@ -16,6 +17,11 @@ import { chooseNextDhikr, resolveActivePack } from "@/lib/active-pack";
 
 export const Route = createFileRoute("/")({
   component: DhikrPage,
+  head: () => ({
+    links: [
+      { rel: "preload", as: "font", type: "font/woff2", href: numerals, crossOrigin: "anonymous" },
+    ],
+  }),
 });
 
 /**
@@ -58,13 +64,14 @@ function DhikrPage() {
   const last = useRef<CountChange | null>(null);
   const [announcement, announce] = useState("");
   function undo() {
+    setSkipDirection(null);
     const change = last.current;
     if (!change) return;
     const result = setState((s) => undoCount(s, change));
     last.current = null;
     if (result === change.before) announce("Last count undone");
   }
-  const gesture = useRef<{ x: number; y: number; time: number } | null>(null);
+  const gesture = useRef<{ x: number; y: number } | null>(null);
   const moved = useRef(false);
   const switchDhikr = (dx: number) => {
     if (dhikrs.length < 2) return;
@@ -104,7 +111,7 @@ function DhikrPage() {
     const dx = e.touches[0].clientX - start.x;
     const dy = e.touches[0].clientY - start.y;
     if (Math.hypot(dx, dy) > 10) moved.current = true;
-    if (!moved.current || Math.abs(dx) < 1.6 * Math.abs(dy) || (start.x < 28 && dx > 0 && !focus)) {
+    if (!moved.current || Math.abs(dx) < Math.abs(dy) || (start.x < 40 && dx > 0 && !focus)) {
       settleSwipe(e.currentTarget);
       return;
     }
@@ -114,7 +121,7 @@ function DhikrPage() {
   function startSwipe(e: React.TouchEvent<HTMLElement>) {
     settleSwipe(e.currentTarget);
     const { clientX: x, clientY: y } = e.touches[0];
-    gesture.current = e.touches.length === 1 ? { x, y, time: e.timeStamp } : null;
+    gesture.current = e.touches.length === 1 ? { x, y } : null;
     moved.current = e.touches.length !== 1;
   }
   function endSwipe(e: React.TouchEvent<HTMLElement>) {
@@ -125,46 +132,47 @@ function DhikrPage() {
     const dx = e.changedTouches[0].clientX - start.x;
     const dy = e.changedTouches[0].clientY - start.y;
     moved.current ||= Math.hypot(dx, dy) > 10;
-    const threshold = e.timeStamp - start.time < 250 ? 36 : 60;
-    if (Math.abs(dx) < threshold || Math.abs(dx) < 1.6 * Math.abs(dy)) return;
-    if (dx > 0 && start.x < 28 && !focus) setDrawerOpen(true);
+    if (Math.abs(dx) <= 60 || Math.abs(dx) <= Math.abs(dy)) return;
+    if (dx > 0 && start.x < 40 && !focus) setDrawerOpen(true);
     else switchDhikr(dx);
   }
-  useEffect(() => {
+  const keys = useEffectEvent((e: KeyboardEvent) => {
     if (drawerOpen) return;
-    function keys(e: KeyboardEvent) {
-      if (
-        e.target instanceof HTMLElement &&
-        e.target.closest("input,textarea,select,[contenteditable=true]")
-      )
-        return;
-      if (
-        (e.ctrlKey || e.metaKey) &&
-        !e.shiftKey &&
-        e.key.toLowerCase() === "z" &&
-        last.current?.after === state
-      ) {
-        e.preventDefault();
-        if (!e.repeat) undo();
-        return;
-      }
-      if (e.altKey || e.metaKey || e.ctrlKey || e.repeat) return;
-      if (
-        e.code === "Space" &&
-        (e.target === document.body || e.target === document.documentElement)
-      ) {
-        e.preventDefault();
-        document.querySelector<HTMLButtonElement>(".counter")?.click();
-      }
-      if (e.key === "Escape") setFocus(false);
-      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-        e.preventDefault();
-        switchDhikr(e.key === "ArrowLeft" ? 1 : -1);
-      }
+    if (
+      e.target instanceof HTMLElement &&
+      e.target.closest("input,textarea,select,[contenteditable=true]")
+    )
+      return;
+    if (
+      (e.ctrlKey || e.metaKey) &&
+      !e.shiftKey &&
+      e.key.toLowerCase() === "z" &&
+      last.current?.after === state
+    ) {
+      e.preventDefault();
+      if (!e.repeat) undo();
+      return;
     }
+    if (e.altKey || e.metaKey || e.ctrlKey || e.repeat) return;
+    if (
+      e.code === "Space" &&
+      (e.target === document.body || e.target === document.documentElement)
+    ) {
+      e.preventDefault();
+      document.querySelector<HTMLButtonElement>(".counter")?.click();
+    }
+    if (e.key === "Escape") setFocus(false);
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      switchDhikr(e.key === "ArrowLeft" ? 1 : -1);
+    }
+  });
+  useEffect(() => {
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
-  });
+    // Effect Events always read the latest session. Rebinding on each count is unnecessary.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function handleTap() {
     announce("");
