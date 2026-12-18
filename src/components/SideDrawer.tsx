@@ -1,10 +1,11 @@
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Rosette } from "./Rosette";
 import { Link } from "@tanstack/react-router";
-import { Home, BarChart3, Settings, Library, Heart, BookOpen } from "lucide-react";
+import { Home, BarChart3, Settings, Library, Heart, BookOpen, Moon } from "lucide-react";
 import { useRef } from "react";
 
 interface Props {
+  onFocusMode: () => void;
   open: boolean;
   onClose: () => void;
   streak: number;
@@ -21,7 +22,7 @@ const items = [
   { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
-export function SideDrawer({ open, onClose, streak, todayCount, dailyGoal }: Props) {
+export function SideDrawer({ onFocusMode, open, onClose, streak, todayCount, dailyGoal }: Props) {
   const start = useRef<{ x: number; y: number } | null>(null);
   return (
     <Sheet
@@ -57,6 +58,13 @@ export function SideDrawer({ open, onClose, streak, todayCount, dailyGoal }: Pro
           Remember Allah. Wherever life takes you.
         </SheetDescription>
         <nav className="flex flex-col gap-1">
+          <button
+            className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-accent"
+            onClick={onFocusMode}
+          >
+            <Moon />
+            Focus mode
+          </button>
           {items.map(({ to, label, icon: Icon }) => (
             <Link
               key={to}

@@ -1,10 +1,9 @@
 import { isTap, holdDelay } from "@/lib/gestures";
 import { useRef, useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
-import { Undo2, ChevronDown, ChevronLeft, ChevronRight, RotateCcw, BookOpen } from "lucide-react";
+
+import { Undo2, ChevronDown, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import { type Dhikr, vibrate } from "@/lib/dhikr-store";
 interface Props {
-  packName: string;
   focus: boolean;
   onSwitch: (direction: number) => void;
   dhikr: Dhikr;
@@ -76,7 +75,7 @@ export function DhikrCounter({
   announcement,
   onReset,
   totalDhikrs = 0,
-  packName,
+
   focus,
   onSwitch,
 }: Props) {
@@ -186,13 +185,6 @@ export function DhikrCounter({
         if (e.target === e.currentTarget) tap();
       }}
     >
-      {!focus && (
-        <Link className="pack" to="/library">
-          <BookOpen size={16} />
-          <span className="truncate">{packName}</span>
-          <ChevronDown size={15} />
-        </Link>
-      )}
       <div className="reading">
         {!focus && totalDhikrs > 1 && (
           <button

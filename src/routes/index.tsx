@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Menu, Maximize, Minimize, Target } from "lucide-react";
-import { Rosette } from "@/components/Rosette";
+import { Menu, ChevronDown, Target } from "lucide-react";
+
 import { SideDrawer } from "@/components/SideDrawer";
 import { DhikrCounter } from "@/components/DhikrCounter";
 import {
@@ -32,7 +32,19 @@ function onScreenId(s: AppState): string | undefined {
 
 function DhikrPage() {
   const { state, setState, ready } = useDhikrStore();
+  const [focus, setFocus] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  useEffect(() => {
+    if (!focus) return;
+    document.querySelector<HTMLButtonElement>(".exit-focus")?.focus({ preventScroll: true });
+    return () => {
+      requestAnimationFrame(() =>
+        document
+          .querySelector<HTMLButtonElement>('.session [aria-label="Open menu"]')
+          ?.focus({ preventScroll: true }),
+      );
+    };
+  }, [focus]);
   const [skipDirection, setSkipDirection] = useState<"left" | "right" | null>(null);
 
   const pack = resolveActivePack(state);
@@ -41,7 +53,6 @@ function DhikrPage() {
   const current = dhikrs.find((d) => d.id === state.currentDhikrId) ?? dhikrs[safeIndex];
   const goldMode = state.settings.dhulHijjahMode;
 
-  const [focus, setFocus] = useState(false);
   const today = Object.values(state.todayCounts).reduce((sum, n) => sum + n, 0);
   const goal = state.settings.dailyGoal || 100;
   const last = useRef<CountChange | null>(null);
@@ -83,18 +94,37 @@ function DhikrPage() {
     });
   };
 
-  function startSwipe(e: React.TouchEvent) {
+  function settleSwipe(el: HTMLElement) {
+    el.removeAttribute("data-dragging");
+    el.style.removeProperty("--drag");
+  }
+  function trackSwipe(e: React.TouchEvent<HTMLElement>) {
+    const start = gesture.current;
+    if (!start || e.touches.length !== 1 || dhikrs.length < 2) return;
+    const dx = e.touches[0].clientX - start.x;
+    const dy = e.touches[0].clientY - start.y;
+    if (Math.hypot(dx, dy) > 10) moved.current = true;
+    if (!moved.current || Math.abs(dx) < 1.6 * Math.abs(dy) || (start.x < 28 && dx > 0 && !focus)) {
+      settleSwipe(e.currentTarget);
+      return;
+    }
+    e.currentTarget.dataset.dragging = "true";
+    e.currentTarget.style.setProperty("--drag", 60 * Math.tanh(dx / 80) + "px");
+  }
+  function startSwipe(e: React.TouchEvent<HTMLElement>) {
+    settleSwipe(e.currentTarget);
     const { clientX: x, clientY: y } = e.touches[0];
     gesture.current = e.touches.length === 1 ? { x, y, time: e.timeStamp } : null;
     moved.current = e.touches.length !== 1;
   }
-  function endSwipe(e: React.TouchEvent) {
+  function endSwipe(e: React.TouchEvent<HTMLElement>) {
+    settleSwipe(e.currentTarget);
     const start = gesture.current;
     gesture.current = null;
     if (!start) return;
     const dx = e.changedTouches[0].clientX - start.x;
     const dy = e.changedTouches[0].clientY - start.y;
-    moved.current = Math.hypot(dx, dy) > 10;
+    moved.current ||= Math.hypot(dx, dy) > 10;
     const threshold = e.timeStamp - start.time < 250 ? 36 : 60;
     if (Math.abs(dx) < threshold || Math.abs(dx) < 1.6 * Math.abs(dy)) return;
     if (dx > 0 && start.x < 28 && !focus) setDrawerOpen(true);
@@ -206,8 +236,10 @@ function DhikrPage() {
         className="session"
         data-focus={focus}
         onTouchStart={startSwipe}
+        onTouchMove={trackSwipe}
         onTouchEnd={endSwipe}
-        onTouchCancel={() => {
+        onTouchCancel={(e) => {
+          settleSwipe(e.currentTarget);
           gesture.current = null;
           moved.current = true;
         }}
@@ -233,23 +265,21 @@ function DhikrPage() {
               >
                 <Menu />
               </button>
-              <h1 className="wordmark">
-                <Rosette />
-                NeverForgetDhikr
+              <h1 className="pack-heading">
+                <Link className="pack" to="/library">
+                  <span className="truncate">{goldMode ? "Dhul Hijjah" : pack.name}</span>
+                  <ChevronDown size={16} aria-hidden="true" />
+                </Link>
               </h1>
             </>
           )}
-          <button
-            className="circle-action focus-control"
-            onClick={() => setFocus(!focus)}
-            aria-label={focus ? "Exit focus mode" : "Enter focus mode"}
-            title={focus ? "Exit focus mode" : "Focus mode"}
-          >
-            {focus ? <Minimize /> : <Maximize />}
-          </button>
+          {focus && (
+            <button className="exit-focus" onClick={() => setFocus(false)}>
+              Exit focus mode
+            </button>
+          )}
         </header>
         <DhikrCounter
-          packName={goldMode ? "Dhul Hijjah" : pack.name}
           focus={focus}
           onSwitch={switchDhikr}
           dhikr={current}
@@ -283,6 +313,10 @@ function DhikrPage() {
         )}
       </main>
       <SideDrawer
+        onFocusMode={() => {
+          setDrawerOpen(false);
+          setFocus(true);
+        }}
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         streak={state.streak}
