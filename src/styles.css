@@ -754,21 +754,21 @@ body:has(.page) .ridge {
     transform: translateY(8px);
   }
 }
-.page,
-.session {
-  animation: glide-in 260ms cubic-bezier(0.22, 0.79, 0.27, 1);
+.page > header,
+.session-bar {
+  animation: glide-in 160ms cubic-bezier(0.22, 0.79, 0.27, 1);
 }
 @keyframes glide-in {
   from {
-    opacity: 0.28;
+    opacity: 0.68;
     transform: translateX(var(--page-shift, 0px));
   }
 }
 [data-direction="forward"] {
-  --page-shift: clamp(24px, 7vw, 54px);
+  --page-shift: 12px;
 }
 [data-direction="back"] {
-  --page-shift: clamp(-54px, -7vw, -24px);
+  --page-shift: -12px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .counter::before {
@@ -890,7 +890,7 @@ a {
   width: calc((100% - 12px) / 6);
   background: var(--accent);
   border-radius: 32px;
-  transition: transform 0.28s cubic-bezier(0.19, 1, 0.28, 1);
+  transition: transform 0.18s cubic-bezier(0.19, 1, 0.28, 1);
 }
 body:has([data-focus="true"]) .dock {
   display: none;
@@ -1485,5 +1485,31 @@ body:has([data-focus="true"]) .dock {
   .mist,
   .ridge::before {
     transition: background-color 300ms;
+  }
+}
+
+/* Skip off-screen layout and paint on long tabs. Keep the scroll height stable. */
+.duas article,
+.names .name,
+.library .pack-row {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 112px;
+}
+.duas article {
+  contain-intrinsic-block-size: auto 345px;
+}
+.names .name {
+  contain-intrinsic-block-size: auto 185px;
+}
+body:has(.page) .mist {
+  animation-play-state: paused;
+}
+.library .active-filter {
+  animation: enter 0.15s ease-out;
+}
+@media (max-width: 760px) {
+  .dock {
+    backdrop-filter: blur(8px);
+    background: color-mix(in srgb, var(--panel) 94%, transparent);
   }
 }

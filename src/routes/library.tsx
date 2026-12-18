@@ -1,6 +1,6 @@
-import { Readings } from "@/components/Readings";
+import { lazy, Suspense } from "react";
 import { searchKey } from "@/lib/search";
-import { motion, AnimatePresence, MotionConfig, useReducedMotion } from "framer-motion";
+
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -47,13 +47,15 @@ export const Route = createFileRoute("/library")({
   }),
 });
 
+const loadReadings = () => import("@/components/Readings");
+const Readings = lazy(async () => ({ default: (await loadReadings()).Readings }));
+
 const index = DHIKR_DATABASE.map((entry) => ({
   entry,
   fields: [entry.arabic, entry.meaning, entry.transliteration, entry.muslim ?? ""].map(searchKey),
 }));
 
 function LibraryPage() {
-  const reduce = useReducedMotion();
   const { state, setState } = useDhikrStore();
   const navigate = useNavigate();
   const [activeCat, setActiveCat] = useState<string>("All");
@@ -136,337 +138,317 @@ function LibraryPage() {
     : undefined;
 
   const readings = (
-    <Readings
-      entries={openCategoryId ? openCategoryDhikrs : searchResults.slice(0, limit)}
-      favorites={state.settings.favoriteDhikrIds}
-      toggle={toggleFavoriteDhikr}
-      start={startDhikr}
-    />
+    <Suspense
+      fallback={
+        <div role="status" className="py-4 text-muted-foreground">
+          Loading readings…
+        </div>
+      }
+    >
+      <Readings
+        entries={openCategoryId ? openCategoryDhikrs : searchResults.slice(0, limit)}
+        favorites={state.settings.favoriteDhikrIds}
+        toggle={toggleFavoriteDhikr}
+        start={startDhikr}
+      />
+    </Suspense>
   );
   return (
-    <MotionConfig
-      reducedMotion="user"
-      transition={{ type: "spring", stiffness: 380, damping: 34, mass: 0.85 }}
-    >
-      <main className="page library">
-        <header className="flex items-center gap-2 mb-6">
-          {openCategoryId ? (
-            <button
-              onClick={() => setOpenCategoryId(null)}
-              className="p-2 -ml-2 rounded-full hover:bg-accent transition-colors"
-              aria-label="Back to library"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </button>
-          ) : (
-            <Link
-              to="/"
-              className="p-2 -ml-2 rounded-full hover:bg-accent transition-colors"
-              aria-label="Back"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </Link>
-          )}
-          <h1 className="text-lg font-medium tracking-tight">
-            {openCategoryMeta ? openCategoryMeta.name : "Dhikr library"}
-          </h1>
-        </header>
-
-        {/* Category detail view */}
+    <main className="page library">
+      <header className="flex items-center gap-2 mb-6">
         {openCategoryId ? (
-          <div className="space-y-3">
-            <p className="text-xs text-muted-foreground px-1 mb-1">
-              {openCategoryMeta?.description}
-            </p>
-            <p className="text-xs text-muted-foreground px-1 mb-4">
-              {openCategoryDhikrs.length} adhkar in this category
-            </p>
-            <button
-              onClick={() => selectPack(openCategoryId)}
-              className="w-full rounded-2xl border border-primary/40 bg-primary/10 px-4 py-3 text-sm text-foreground hover:bg-primary/15 transition-colors flex items-center justify-between"
-            >
-              <span>{openCategoryMeta?.emoji} Start this category</span>
-              <ChevronRight className="h-4 w-4" />
-            </button>
-            {readings}
-          </div>
+          <button
+            onClick={() => setOpenCategoryId(null)}
+            className="p-2 -ml-2 rounded-full hover:bg-accent transition-colors"
+            aria-label="Back to library"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </button>
         ) : (
-          <>
-            {/* Search */}
-            <div className="search-glass">
-              <Search size={19} />
-              <input
-                value={query}
-                type="search"
-                dir="auto"
-                onChange={(e) => {
-                  setLimit(16);
-                  setQuery(e.target.value);
-                }}
-                aria-label="Search library"
-                placeholder="Search adhkar…"
-              />
-              {query && (
-                <button aria-label="Clear search" onClick={() => setQuery("")}>
-                  <X size={18} />
+          <Link
+            to="/"
+            className="p-2 -ml-2 rounded-full hover:bg-accent transition-colors"
+            aria-label="Back"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Link>
+        )}
+        <h1 className="text-lg font-medium tracking-tight">
+          {openCategoryMeta ? openCategoryMeta.name : "Dhikr library"}
+        </h1>
+      </header>
+
+      {/* Category detail view */}
+      {openCategoryId ? (
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground px-1 mb-1">{openCategoryMeta?.description}</p>
+          <p className="text-xs text-muted-foreground px-1 mb-4">
+            {openCategoryDhikrs.length} adhkar in this category
+          </p>
+          <button
+            onClick={() => selectPack(openCategoryId)}
+            className="w-full rounded-2xl border border-primary/40 bg-primary/10 px-4 py-3 text-sm text-foreground hover:bg-primary/15 transition-colors flex items-center justify-between"
+          >
+            <span>{openCategoryMeta?.emoji} Start this category</span>
+            <ChevronRight className="h-4 w-4" />
+          </button>
+          {readings}
+        </div>
+      ) : (
+        <>
+          {/* Search */}
+          <div className="search-glass">
+            <Search size={19} />
+            <input
+              value={query}
+              type="search"
+              onFocus={() => void loadReadings().catch(() => undefined)}
+              dir="auto"
+              onChange={(e) => {
+                setLimit(16);
+                setQuery(e.target.value);
+              }}
+              aria-label="Search library"
+              placeholder="Search adhkar…"
+            />
+            {query && (
+              <button aria-label="Clear search" onClick={() => setQuery("")}>
+                <X size={18} />
+              </button>
+            )}
+          </div>
+
+          {query.trim() ? (
+            <div className="space-y-2">
+              <p className="text-[11px] uppercase tracking-widest text-muted-foreground px-1">
+                <span role="status">{searchResults.length} results</span>
+              </p>
+              {readings}
+              {searchResults.length > limit && (
+                <button className="start-reading w-full" onClick={() => setLimit((n) => n + 16)}>
+                  Show more results
                 </button>
               )}
+              {searchResults.length === 0 && (
+                <p className="text-xs text-muted-foreground text-center py-6 italic">
+                  No matches. Try a different word.
+                </p>
+              )}
             </div>
+          ) : (
+            <>
+              <p className="text-xs text-muted-foreground px-1 mb-5">
+                Authentic adhkar grouped by category. Tap a pack to begin, or open a category to
+                browse every dhikr inside.
+              </p>
 
-            {query.trim() ? (
-              <div className="space-y-2">
-                <p className="text-[11px] uppercase tracking-widest text-muted-foreground px-1">
-                  <span role="status">{searchResults.length} results</span>
-                </p>
-                {readings}
-                {searchResults.length > limit && (
-                  <button className="start-reading w-full" onClick={() => setLimit((n) => n + 16)}>
-                    Show more results
-                  </button>
-                )}
-                {searchResults.length === 0 && (
-                  <p className="text-xs text-muted-foreground text-center py-6 italic">
-                    No matches. Try a different word.
-                  </p>
-                )}
-              </div>
-            ) : (
-              <>
-                <p className="text-xs text-muted-foreground px-1 mb-5">
-                  Authentic adhkar grouped by category. Tap a pack to begin, or open a category to
-                  browse every dhikr inside.
-                </p>
-
-                {/* Starred favorites */}
-                {(() => {
-                  const favs = state.settings.favoriteDhikrIds
-                    .map((id) => DHIKR_DATABASE.find((d) => d.id === id))
-                    .filter((d): d is (typeof DHIKR_DATABASE)[number] => !!d);
-                  if (favs.length === 0) return null;
-                  return (
-                    <section className="mb-6">
-                      <h2 className="text-xs uppercase tracking-widest text-muted-foreground mb-2 px-1">
-                        Starred
-                      </h2>
-                      <div className="-mx-5 px-5 overflow-x-auto">
-                        <div className="flex gap-2 w-max pb-2">
-                          {favs.map((d) => (
-                            <button
-                              key={d.id + "-" + d.transliteration}
-                              onClick={() => startDhikr(d.id, d.category)}
-                              className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs flex items-center gap-1.5 hover:border-primary/40 transition-colors"
-                            >
-                              <Star className="h-3 w-3 fill-gold text-gold" />
-                              {d.transliteration}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </section>
-                  );
-                })()}
-
-                {/* Recently used */}
-                {(() => {
-                  const recents = (state.recentDhikrIds ?? [])
-                    .map((id) => DHIKR_DATABASE.find((d) => d.id === id))
-                    .filter((d): d is (typeof DHIKR_DATABASE)[number] => !!d);
-                  if (recents.length === 0) return null;
-                  return (
-                    <section className="mb-6">
-                      <h2 className="text-xs uppercase tracking-widest text-muted-foreground mb-2 px-1">
-                        Recently used
-                      </h2>
-                      <div className="-mx-5 px-5 overflow-x-auto">
-                        <div className="flex gap-2 w-max pb-2">
-                          {recents.map((d) => (
-                            <button
-                              key={d.id + "-" + d.transliteration}
-                              onClick={() => startDhikr(d.id, d.category)}
-                              className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs flex items-center gap-1.5 hover:border-primary/40 transition-colors"
-                            >
-                              {d.transliteration}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </section>
-                  );
-                })()}
-
-                <div className="-mx-5 px-5 mb-6 overflow-x-auto">
-                  <div className="flex gap-2 w-max pb-2">
-                    {["All", ...CATEGORIES].map((c) => {
-                      return (
-                        <button
-                          key={c}
-                          aria-pressed={activeCat === c}
-                          onClick={() => setActiveCat(c)}
-                          className={`category shrink-0 rounded-full px-3.5 py-1.5 text-xs transition-colors border flex items-center gap-1 ${
-                            activeCat === c
-                              ? "border-transparent text-primary"
-                              : "border-border text-muted-foreground hover:text-foreground"
-                          }`}
-                        >
-                          {activeCat === c && (
-                            <motion.span
-                              layoutId={reduce ? undefined : "category"}
-                              className="active-filter"
-                            />
-                          )}
-                          {c}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <h2 className="sr-only">Dhikr packs</h2>
-                <div className="relative">
-                  <AnimatePresence mode="popLayout">
-                    {filteredPacks.map((p, i) => {
-                      const active = state.activePackId === p.id;
-                      const browsable = CATEGORY_DEFINITIONS.some((c) => c.id === p.id);
-                      return (
-                        <motion.div
-                          layout={reduce ? false : "position"}
-                          key={p.id}
-                          className="pack-row"
-                          initial={reduce ? false : { y: 10, opacity: 0 }}
-                          animate={{
-                            y: 0,
-                            opacity: 1,
-                            transition: {
-                              duration: reduce ? 0 : 0.26,
-                              ease: "easeOut",
-                              delay: reduce ? 0 : Math.min(i, 4) * 0.028,
-                            },
-                          }}
-                          exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.13 } }}
-                        >
-                          <button
-                            aria-pressed={active}
-                            onClick={() => selectPack(p.id)}
-                            className="w-full text-left p-3"
-                          >
-                            <div className="flex items-center gap-3">
-                              <span className="folio">{String(i + 1).padStart(2, "0")}</span>
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <h3 className="text-base font-medium tracking-tight">{p.name}</h3>
-                                  <span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full">
-                                    {p.dhikrs.length} adhkar
-                                  </span>
-                                </div>
-                                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                                  {p.description}
-                                </p>
-                              </div>
-                              {active && (
-                                <div className="shrink-0 rounded-full bg-primary text-primary-foreground p-1">
-                                  <Check className="h-3 w-3" />
-                                </div>
-                              )}
-                            </div>
-                          </button>
-                          {browsable && (
-                            <button
-                              aria-label={`Browse all ${p.name}`}
-                              onClick={() => {
-                                setOpenCategoryId(p.id);
-                                window.scrollTo(0, 0);
-                              }}
-                              className="flex items-center gap-2 ml-auto px-4 text-sm text-gold"
-                            >
-                              Browse all
-                              <ChevronRight className="h-3.5 w-3.5" />
-                            </button>
-                          )}
-                        </motion.div>
-                      );
-                    })}
-                  </AnimatePresence>
-                </div>
-
-                <hr className="border-border/40 my-6" />
-                <section className="mt-10">
-                  <div className="flex items-center justify-between mb-3 px-1">
-                    <h2 className="text-xs uppercase tracking-widest text-muted-foreground">
-                      Your packs
+              {/* Starred favorites */}
+              {(() => {
+                const favs = state.settings.favoriteDhikrIds
+                  .map((id) => DHIKR_DATABASE.find((d) => d.id === id))
+                  .filter((d): d is (typeof DHIKR_DATABASE)[number] => !!d);
+                if (favs.length === 0) return null;
+                return (
+                  <section className="mb-6">
+                    <h2 className="text-xs uppercase tracking-widest text-muted-foreground mb-2 px-1">
+                      Starred
                     </h2>
-                    <button
-                      onClick={createCustomPack}
-                      className="flex items-center gap-1 text-xs text-primary hover:text-primary/80"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      New
-                    </button>
-                  </div>
-
-                  <button
-                    onClick={() => selectPack(MY_DHIKRS_PACK_ID)}
-                    className={`w-full text-left rounded-2xl border p-4 mb-3 transition-all ${
-                      state.activePackId === MY_DHIKRS_PACK_ID
-                        ? "bg-primary/10 border-primary/40"
-                        : "bg-card border-border"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h3 className="text-sm font-medium">My Dhikrs</h3>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          Your personal list · edit in Settings
-                        </p>
+                    <div className="-mx-5 px-5 overflow-x-auto">
+                      <div className="flex gap-2 w-max pb-2">
+                        {favs.map((d) => (
+                          <button
+                            key={d.id + "-" + d.transliteration}
+                            onClick={() => startDhikr(d.id, d.category)}
+                            className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs flex items-center gap-1.5 hover:border-primary/40 transition-colors"
+                          >
+                            <Star className="h-3 w-3 fill-gold text-gold" />
+                            {d.transliteration}
+                          </button>
+                        ))}
                       </div>
-                      {state.activePackId === MY_DHIKRS_PACK_ID && (
-                        <div className="rounded-full bg-primary text-primary-foreground p-1">
-                          <Check className="h-3 w-3" />
-                        </div>
-                      )}
                     </div>
-                  </button>
+                  </section>
+                );
+              })()}
 
-                  {state.customPacks.length === 0 && (
-                    <p className="text-xs text-muted-foreground text-center py-4 italic">
-                      Tap + New to build your own sequence of adhkar.
-                    </p>
-                  )}
+              {/* Recently used */}
+              {(() => {
+                const recents = (state.recentDhikrIds ?? [])
+                  .map((id) => DHIKR_DATABASE.find((d) => d.id === id))
+                  .filter((d): d is (typeof DHIKR_DATABASE)[number] => !!d);
+                if (recents.length === 0) return null;
+                return (
+                  <section className="mb-6">
+                    <h2 className="text-xs uppercase tracking-widest text-muted-foreground mb-2 px-1">
+                      Recently used
+                    </h2>
+                    <div className="-mx-5 px-5 overflow-x-auto">
+                      <div className="flex gap-2 w-max pb-2">
+                        {recents.map((d) => (
+                          <button
+                            key={d.id + "-" + d.transliteration}
+                            onClick={() => startDhikr(d.id, d.category)}
+                            className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs flex items-center gap-1.5 hover:border-primary/40 transition-colors"
+                          >
+                            {d.transliteration}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </section>
+                );
+              })()}
 
-                  {state.customPacks.map((p) => {
-                    const id = "custom:" + p.id;
-                    const active = state.activePackId === id;
+              <div className="-mx-5 px-5 mb-6 overflow-x-auto">
+                <div className="flex gap-2 w-max pb-2">
+                  {["All", ...CATEGORIES].map((c) => {
                     return (
-                      <div
-                        key={p.id}
-                        className={`rounded-2xl border p-4 mb-3 flex items-center justify-between gap-3 ${
-                          active ? "bg-primary/10 border-primary/40" : "bg-card border-border"
+                      <button
+                        key={c}
+                        aria-pressed={activeCat === c}
+                        onClick={() => setActiveCat(c)}
+                        className={`category shrink-0 rounded-full px-3.5 py-1.5 text-xs transition-colors border flex items-center gap-1 ${
+                          activeCat === c
+                            ? "border-transparent text-primary"
+                            : "border-border text-muted-foreground hover:text-foreground"
                         }`}
                       >
-                        <button onClick={() => selectPack(id)} className="flex-1 text-left">
-                          <h3 className="text-sm font-medium flex items-center gap-1.5">
-                            <Sparkles className="h-3 w-3 text-gold" />
-                            {p.name}
-                          </h3>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            {p.dhikrs.length} adhkar
-                          </p>
-                        </button>
-                        <button
-                          onClick={() => deleteCustomPack(p.id)}
-                          aria-label="Delete pack"
-                          className="p-2 text-muted-foreground hover:text-destructive transition-colors"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
+                        {activeCat === c && <span className="active-filter" />}
+                        {c}
+                      </button>
                     );
                   })}
-                </section>
-              </>
-            )}
-          </>
-        )}
-      </main>
-    </MotionConfig>
+                </div>
+              </div>
+
+              <h2 className="sr-only">Dhikr packs</h2>
+              <div className="relative">
+                {filteredPacks.map((p, i) => {
+                  const active = state.activePackId === p.id;
+                  const browsable = CATEGORY_DEFINITIONS.some((c) => c.id === p.id);
+                  return (
+                    <div key={p.id} className="pack-row">
+                      <button
+                        aria-pressed={active}
+                        onClick={() => selectPack(p.id)}
+                        className="w-full text-left p-3"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="folio">{String(i + 1).padStart(2, "0")}</span>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h3 className="text-base font-medium tracking-tight">{p.name}</h3>
+                              <span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full">
+                                {p.dhikrs.length} adhkar
+                              </span>
+                            </div>
+                            <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                              {p.description}
+                            </p>
+                          </div>
+                          {active && (
+                            <div className="shrink-0 rounded-full bg-primary text-primary-foreground p-1">
+                              <Check className="h-3 w-3" />
+                            </div>
+                          )}
+                        </div>
+                      </button>
+                      {browsable && (
+                        <button
+                          aria-label={`Browse all ${p.name}`}
+                          onClick={() => {
+                            setOpenCategoryId(p.id);
+                            window.scrollTo(0, 0);
+                          }}
+                          className="flex items-center gap-2 ml-auto px-4 text-sm text-gold"
+                        >
+                          Browse all
+                          <ChevronRight className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <hr className="border-border/40 my-6" />
+              <section className="mt-10">
+                <div className="flex items-center justify-between mb-3 px-1">
+                  <h2 className="text-xs uppercase tracking-widest text-muted-foreground">
+                    Your packs
+                  </h2>
+                  <button
+                    onClick={createCustomPack}
+                    className="flex items-center gap-1 text-xs text-primary hover:text-primary/80"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    New
+                  </button>
+                </div>
+
+                <button
+                  onClick={() => selectPack(MY_DHIKRS_PACK_ID)}
+                  className={`w-full text-left rounded-2xl border p-4 mb-3 transition-all ${
+                    state.activePackId === MY_DHIKRS_PACK_ID
+                      ? "bg-primary/10 border-primary/40"
+                      : "bg-card border-border"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-sm font-medium">My Dhikrs</h3>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Your personal list · edit in Settings
+                      </p>
+                    </div>
+                    {state.activePackId === MY_DHIKRS_PACK_ID && (
+                      <div className="rounded-full bg-primary text-primary-foreground p-1">
+                        <Check className="h-3 w-3" />
+                      </div>
+                    )}
+                  </div>
+                </button>
+
+                {state.customPacks.length === 0 && (
+                  <p className="text-xs text-muted-foreground text-center py-4 italic">
+                    Tap + New to build your own sequence of adhkar.
+                  </p>
+                )}
+
+                {state.customPacks.map((p) => {
+                  const id = "custom:" + p.id;
+                  const active = state.activePackId === id;
+                  return (
+                    <div
+                      key={p.id}
+                      className={`rounded-2xl border p-4 mb-3 flex items-center justify-between gap-3 ${
+                        active ? "bg-primary/10 border-primary/40" : "bg-card border-border"
+                      }`}
+                    >
+                      <button onClick={() => selectPack(id)} className="flex-1 text-left">
+                        <h3 className="text-sm font-medium flex items-center gap-1.5">
+                          <Sparkles className="h-3 w-3 text-gold" />
+                          {p.name}
+                        </h3>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {p.dhikrs.length} adhkar
+                        </p>
+                      </button>
+                      <button
+                        onClick={() => deleteCustomPack(p.id)}
+                        aria-label="Delete pack"
+                        className="p-2 text-muted-foreground hover:text-destructive transition-colors"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </section>
+            </>
+          )}
+        </>
+      )}
+    </main>
   );
 }
