@@ -38,7 +38,11 @@ export function Readings({ entries, favorites, toggle, start }: Props) {
               animate={{
                 opacity: 1,
                 y: 0,
-                transition: { duration: 0.18, delay: Math.min(i, 5) * 0.02 },
+                transition: {
+                  duration: reduce ? 0 : 0.24,
+                  ease: "easeOut",
+                  delay: reduce ? 0 : Math.min(i, 4) * 0.025,
+                },
               }}
               exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.14 } }}
             >
@@ -51,7 +55,7 @@ export function Readings({ entries, favorites, toggle, start }: Props) {
                   <button className="block w-full text-left">
                     <motion.span
                       layoutId={shared}
-                      transition={{ duration: 0.25 }}
+                      transition={{ type: "spring", stiffness: 330, damping: 32 }}
                       className="font-arabic text-right text-3xl line-clamp-2"
                       dir="rtl"
                       lang="ar"
@@ -77,7 +81,7 @@ export function Readings({ entries, favorites, toggle, start }: Props) {
                   <DialogTitle>{category}</DialogTitle>
                   <motion.p
                     layoutId={shared}
-                    transition={{ duration: 0.25 }}
+                    transition={{ type: "spring", stiffness: 330, damping: 32 }}
                     lang="ar"
                     dir="rtl"
                     className="font-arabic text-center text-3xl leading-loose"

@@ -198,9 +198,7 @@
       background-color 0.18s,
       transform 0.18s;
   }
-  button:active {
-    transform: scale(0.98);
-  }
+
   svg {
     flex-shrink: 0;
   }
@@ -336,11 +334,14 @@
 .counter {
   isolation: isolate;
 }
-.arc {
-  transition: stroke-dashoffset 0.25s ease-out;
+.arc,
+.progress-bead {
+  transition:
+    stroke-dashoffset 280ms cubic-bezier(0.2, 0.78, 0.25, 1),
+    transform 280ms cubic-bezier(0.2, 0.78, 0.25, 1);
 }
-.counter:active {
-  transform: scale(0.972);
+.progress-bead {
+  transform-origin: 150px 150px;
 }
 .target,
 .tap {
@@ -755,7 +756,66 @@ body:has(.page) .ridge {
 }
 .page,
 .session {
-  animation: rise 0.23s ease-out;
+  animation: glide-in 295ms cubic-bezier(0.22, 0.79, 0.27, 1);
+}
+@keyframes glide-in {
+  from {
+    opacity: 0.28;
+    transform: translateX(var(--page-shift, 0px));
+  }
+}
+[data-direction="forward"] {
+  --page-shift: clamp(24px, 7vw, 54px);
+}
+[data-direction="back"] {
+  --page-shift: clamp(-54px, -7vw, -24px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .counter::before,
+  #round,
+  .counter .tap {
+    transition: transform 315ms cubic-bezier(0.17, 1.46, 0.29, 1);
+  }
+  .counter:active::before,
+  .counter:active #round,
+  .counter:active .tap {
+    transform: scale(0.942);
+    transition: transform 85ms ease-out;
+  }
+  .dock a[aria-current] svg {
+    animation: float-icon 330ms ease-out;
+  }
+  .indicator::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 1px 2px var(--edge);
+  }
+  .counter[data-completed="true"]::after {
+    animation: bloom 740ms ease-out both;
+  }
+}
+@keyframes bloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.76);
+  }
+  38% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.42;
+    transform: scale(1);
+  }
+}
+@keyframes float-icon {
+  0% {
+    transform: translateY(3px) scale(0.85);
+  }
+  55% {
+    transform: translateY(-2px) scale(1.09);
+  }
 }
 .page {
   padding-bottom: var(--dock-space);
@@ -782,10 +842,10 @@ a {
   transition:
     color 0.18s,
     background-color 0.2s,
-    transform 0.26s cubic-bezier(0.16, 1.75, 0.33, 1);
+    transform 0.29s cubic-bezier(0.2, 1.2, 0.35, 1);
 }
 @media (prefers-reduced-motion: no-preference) {
-  button:active:not(:disabled),
+  button:active:not(:disabled):not(.counter),
   a:active {
     transform: scale(0.96);
     transition-duration: 90ms;
@@ -850,7 +910,7 @@ a {
   width: calc((100% - 12px) / 6);
   background: var(--accent);
   border-radius: 32px;
-  transition: transform 0.29s cubic-bezier(0.25, 1.18, 0.42, 1);
+  transition: transform 0.32s cubic-bezier(0.19, 1, 0.28, 1);
 }
 body:has([data-focus="true"]) .dock {
   display: none;
@@ -952,7 +1012,14 @@ body:has([data-focus="true"]) .dock {
   translate: -50% -50%;
   opacity: 0;
   border-radius: 50%;
-  background: radial-gradient(closest-side, transparent 15%, var(--primary) 60%, transparent);
+  background: radial-gradient(
+    closest-side,
+    var(--edge),
+    transparent 43%,
+    var(--edge) 58%,
+    var(--primary) 60%,
+    transparent 65%
+  );
   pointer-events: none;
 }
 .dial {
@@ -967,13 +1034,41 @@ body:has([data-focus="true"]) .dock {
   padding-right: 0.06em;
   font-variant-numeric: tabular-nums;
 }
-.digit span {
-  animation: roll 0.19s cubic-bezier(0.2, 0.8, 0.3, 1);
+.wheel {
+  position: relative;
+  display: block;
+  --travel: 92%;
 }
-@keyframes roll {
+.wheel[data-reverse="true"] {
+  --travel: -92%;
+}
+.incoming,
+.outgoing {
+  display: block;
+  animation: wheel-in 235ms cubic-bezier(0.19, 0.8, 0.27, 1) both;
+}
+.outgoing {
+  position: absolute;
+  inset: 0;
+  animation-name: wheel-out;
+  opacity: 0;
+}
+.outgoing::before {
+  content: attr(data-value);
+}
+@keyframes wheel-in {
   from {
-    transform: translateY(62%);
-    opacity: 0.25;
+    opacity: 0.1;
+    transform: translateY(var(--travel));
+  }
+}
+@keyframes wheel-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--travel)));
   }
 }
 .target,
@@ -1359,7 +1454,7 @@ body:has([data-focus="true"]) .dock {
 }
 @media (prefers-reduced-motion: no-preference) {
   .detail[data-state="open"] {
-    animation: rise 0.22s ease-out;
+    animation: unfold 300ms cubic-bezier(0.16, 0.85, 0.28, 1);
   }
 }
 @media (max-width: 360px) {
@@ -1368,5 +1463,25 @@ body:has([data-focus="true"]) .dock {
   }
   .page .text-xs:not(.uppercase) {
     font-size: 0.8rem;
+  }
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0.25;
+    transform: translateY(36px) scale(0.975);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .splash svg {
+    animation: unfurl 460ms cubic-bezier(0.17, 0.72, 0.25, 1) both;
+  }
+}
+@keyframes unfurl {
+  from {
+    transform: scale(0.65) rotate(-36deg);
+  }
+  to {
+    transform: scale(1.08);
   }
 }

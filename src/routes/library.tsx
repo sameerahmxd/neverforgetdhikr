@@ -144,7 +144,10 @@ function LibraryPage() {
     />
   );
   return (
-    <MotionConfig reducedMotion="user" transition={{ duration: reduce ? 0 : 0.22 }}>
+    <MotionConfig
+      reducedMotion="user"
+      transition={{ type: "spring", stiffness: 380, damping: 34, mass: 0.85 }}
+    >
       <main className="page library">
         <header className="flex items-center gap-2 mb-6">
           {openCategoryId ? (
@@ -333,7 +336,11 @@ function LibraryPage() {
                           animate={{
                             y: 0,
                             opacity: 1,
-                            transition: { duration: 0.2, delay: Math.min(i, 5) * 0.025 },
+                            transition: {
+                              duration: reduce ? 0 : 0.26,
+                              ease: "easeOut",
+                              delay: reduce ? 0 : Math.min(i, 4) * 0.028,
+                            },
                           }}
                           exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.13 } }}
                         >

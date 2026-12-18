@@ -1,4 +1,5 @@
-import { Link, useLocation } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { Link, useLocation, useRouter } from "@tanstack/react-router";
 import { CircleDot, Library, HandHeart, Flower, ChartNoAxesColumn, Settings2 } from "lucide-react";
 
 const routes = [
@@ -11,6 +12,16 @@ const routes = [
 ] as const;
 
 export function Dock() {
+  const router = useRouter();
+  useEffect(
+    () =>
+      router.subscribe("onBeforeNavigate", ({ fromLocation, toLocation }) => {
+        const position = (path?: string) => routes.findIndex(([to]) => to === path);
+        document.documentElement.dataset.direction =
+          position(toLocation.pathname) < position(fromLocation?.pathname) ? "back" : "forward";
+      }),
+    [router],
+  );
   const path = useLocation({ select: (location) => location.pathname });
   const index = routes.findIndex(([to]) => to === path);
   return (

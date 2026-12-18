@@ -61,6 +61,8 @@ function Dial({ progress }: { progress: number }) {
       />
       <circle
         cx="150"
+        className="progress-bead"
+        style={{ transform: "rotate(" + progress * 360 + "deg)" }}
         cy="14"
         r="5"
         fill="currentColor"
@@ -71,34 +73,52 @@ function Dial({ progress }: { progress: number }) {
   );
 }
 
-// Sample the damped displacement once, then let the compositor play it.
-const spring = Array.from({ length: 19 }, (_, i) => {
-  const t = i / 18;
-  return {
-    transform: "scale(" + (i === 18 ? 1 : 1 - 0.04 * Math.exp(-5 * t) * Math.cos(9 * t)) + ")",
-  };
-});
+// Only changed places roll. Retain one previous value, so rapid taps never queue.
+function RollingNumber({ count }: { count: number }) {
+  const [pair, setPair] = useState({ before: count, now: count });
+  if (pair.now !== count) setPair({ before: pair.now, now: count });
+  const prior = String(pair.before);
+  return (
+    <span
+      className="digit"
+      style={{
+        fontSize: count >= 1000 ? Math.min(23, 118 / String(count).length) + "cqi" : undefined,
+      }}
+      aria-hidden="true"
+    >
+      {String(count)
+        .split("")
+        .map((v, i, digits) => {
+          const place = digits.length - i;
+          const old = prior.at(-place);
+          return (
+            <span className="wheel" key={place + "-" + v} data-reverse={count < pair.before}>
+              {old !== v && old !== undefined && <span className="outgoing" data-value={old} />}
+              <span className={old !== v ? "incoming" : undefined}>{v}</span>
+            </span>
+          );
+        })}
+    </span>
+  );
+}
 
 function press(e: React.MouseEvent<HTMLButtonElement>) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const face = e.currentTarget;
-  const ripple = face.querySelector<HTMLElement>(".ripple");
-  if (!ripple || !face.animate) return;
+  if (!face.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const wave = face.querySelector<HTMLElement>(".ripple");
+  if (!wave) return;
   const box = face.getBoundingClientRect();
-  ripple.style.left = (e.detail ? e.clientX - box.left : box.width / 2) + "px";
-  ripple.style.top = (e.detail ? e.clientY - box.top : box.height / 2) + "px";
-  // Interrupt only decorative animations. Counting is synchronous and never waits on a spring.
-  for (const el of [face, ripple])
-    el.getAnimations()
-      .filter((a) => a.id === "press")
-      .forEach((a) => a.cancel());
-  face.animate(spring, { duration: 270, id: "press" });
-  ripple.animate(
+  wave.style.left = (e.detail ? e.clientX - box.left : box.width / 2) + "px";
+  wave.style.top = (e.detail ? e.clientY - box.top : box.height / 2) + "px";
+  // Reuse the wave surface, independent of the number and progress animations.
+  for (const animation of wave.getAnimations()) animation.cancel();
+  wave.animate(
     [
-      { transform: "scale(.04)", opacity: 0.22 },
+      { transform: "scale(.02)", opacity: 0 },
+      { opacity: 0.32, offset: 0.17 },
       { transform: "scale(1)", opacity: 0 },
     ],
-    { duration: 300, easing: "ease-out", id: "press" },
+    { duration: 440, easing: "cubic-bezier(.17,.63,.32,1)" },
   );
 }
 
@@ -313,17 +333,7 @@ export function DhikrCounter({
         <span className="ripple" aria-hidden="true" />
         <Dial progress={Math.min(count / dhikr.target, 1)} />
         <span id="round" aria-live="polite" aria-atomic="true">
-          <span
-            className="digit"
-            style={count >= 1000 ? { fontSize: "23cqi" } : undefined}
-            aria-hidden="true"
-          >
-            {String(count)
-              .split("")
-              .map((v, i, digits) => (
-                <span key={digits.length - i + "-" + v}>{v}</span>
-              ))}
-          </span>
+          <RollingNumber count={count} />
           <span className="target">
             <span className="sr-only">{count} </span>of {dhikr.target}
           </span>
