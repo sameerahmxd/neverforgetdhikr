@@ -227,10 +227,19 @@ function SettingsPage() {
         </div>
         <div className="flex items-center justify-between gap-3 text-sm">
           <span>Ambient animations</span>
-          <button role="switch" aria-label="Ambient animations" aria-checked={state.settings.ambient !== false}
+          <button
+            role="switch"
+            aria-label="Ambient animations"
+            aria-checked={state.settings.ambient !== false}
             className="rounded-full border px-3"
-            onClick={()=>setState(s=>({...s,settings:{...s.settings,ambient:s.settings.ambient===false}}))}>
-            {state.settings.ambient===false?"Off":"On"}
+            onClick={() =>
+              setState((s) => ({
+                ...s,
+                settings: { ...s.settings, ambient: s.settings.ambient === false },
+              }))
+            }
+          >
+            {state.settings.ambient === false ? "Off" : "On"}
           </button>
         </div>
       </section>

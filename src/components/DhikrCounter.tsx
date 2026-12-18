@@ -45,35 +45,61 @@ function chime() {
 function Dial({ progress }: { progress: number }) {
   return (
     <svg viewBox="0 0 300 300" fill="none" aria-hidden="true" className="dial">
-      <circle cx="150" cy="150" r="136" stroke="currentColor" strokeOpacity=".19" strokeWidth="4"/>
-      <circle cx="150" cy="150" r="136" stroke="currentColor" strokeWidth="5" strokeLinecap="round"
-        pathLength="100" strokeDasharray="100" strokeDashoffset={100 - progress * 100}
-        transform="rotate(-90 150 150)" className="arc"/>
-      <circle cx="150" cy="14" r="5" fill="currentColor" stroke="var(--background)" strokeWidth="1.5"/>
+      <circle cx="150" cy="150" r="136" stroke="currentColor" strokeOpacity=".19" strokeWidth="4" />
+      <circle
+        cx="150"
+        cy="150"
+        r="136"
+        stroke="currentColor"
+        strokeWidth="5"
+        strokeLinecap="round"
+        pathLength="100"
+        strokeDasharray="100"
+        strokeDashoffset={100 - progress * 100}
+        transform="rotate(-90 150 150)"
+        className="arc"
+      />
+      <circle
+        cx="150"
+        cy="14"
+        r="5"
+        fill="currentColor"
+        stroke="var(--background)"
+        strokeWidth="1.5"
+      />
     </svg>
   );
 }
 
 // Sample the damped displacement once, then let the compositor play it.
-const spring = Array.from({length:19},(_,i)=>{
-  const t=i/18;
-  return {transform:"scale("+(i===18?1:1-.04*Math.exp(-5*t)*Math.cos(9*t))+")"}
+const spring = Array.from({ length: 19 }, (_, i) => {
+  const t = i / 18;
+  return {
+    transform: "scale(" + (i === 18 ? 1 : 1 - 0.04 * Math.exp(-5 * t) * Math.cos(9 * t)) + ")",
+  };
 });
 
-function press(e: React.MouseEvent<HTMLButtonElement>){
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const face=e.currentTarget;
-  const ripple=face.querySelector<HTMLElement>(".ripple");
-  if(!ripple || !face.animate)return;
-  const box=face.getBoundingClientRect();
-  ripple.style.left=(e.detail ? e.clientX-box.left : box.width/2)+"px";
-  ripple.style.top=(e.detail ? e.clientY-box.top : box.height/2)+"px";
+function press(e: React.MouseEvent<HTMLButtonElement>) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const face = e.currentTarget;
+  const ripple = face.querySelector<HTMLElement>(".ripple");
+  if (!ripple || !face.animate) return;
+  const box = face.getBoundingClientRect();
+  ripple.style.left = (e.detail ? e.clientX - box.left : box.width / 2) + "px";
+  ripple.style.top = (e.detail ? e.clientY - box.top : box.height / 2) + "px";
   // Interrupt only decorative animations. Counting is synchronous and never waits on a spring.
-  for(const el of [face,ripple]) el.getAnimations().filter(a=>a.id==="press").forEach(a=>a.cancel());
-  face.animate(spring,
-    {duration:270,id:"press"});
-  ripple.animate([{transform:"scale(.04)",opacity:.22},{transform:"scale(1)",opacity:0}],
-    {duration:300,easing:"ease-out",id:"press"});
+  for (const el of [face, ripple])
+    el.getAnimations()
+      .filter((a) => a.id === "press")
+      .forEach((a) => a.cancel());
+  face.animate(spring, { duration: 270, id: "press" });
+  ripple.animate(
+    [
+      { transform: "scale(.04)", opacity: 0.22 },
+      { transform: "scale(1)", opacity: 0 },
+    ],
+    { duration: 300, easing: "ease-out", id: "press" },
+  );
 }
 
 export function DhikrCounter({
@@ -178,7 +204,7 @@ export function DhikrCounter({
       region.removeEventListener("scroll", check);
     };
   }, [dhikr.id]);
-  const length = dhikr.arabic.replace(/\p{M}/gu,"").length;
+  const length = dhikr.arabic.replace(/\p{M}/gu, "").length;
   return (
     <div
       className="practice"
@@ -219,6 +245,7 @@ export function DhikrCounter({
           key={dhikr.id}
           className="verse"
           ref={reading}
+          data-more={more}
           data-direction={skipDirection}
           aria-live="polite"
           tabIndex={0}
@@ -270,16 +297,20 @@ export function DhikrCounter({
         )}
       </div>
       <button
-        className="counter" data-completed={feedback==="Round complete"}
+        className="counter"
+        data-completed={feedback === "Round complete"}
         onContextMenu={(e) => e.preventDefault()}
         onPointerLeave={cancel}
         onKeyDown={(e) => {
           if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault();
         }}
-        onClick={(e)=>{tap();press(e)}}
+        onClick={(e) => {
+          tap();
+          press(e);
+        }}
       >
         <span className="sr-only">Count {dhikr.transliteration}. Hold to reset.</span>
-        <span className="ripple" aria-hidden="true"/>
+        <span className="ripple" aria-hidden="true" />
         <Dial progress={Math.min(count / dhikr.target, 1)} />
         <span id="round" aria-live="polite" aria-atomic="true">
           <span
@@ -287,9 +318,15 @@ export function DhikrCounter({
             style={count >= 1000 ? { fontSize: "23cqi" } : undefined}
             aria-hidden="true"
           >
-            {String(count).split("").map((v,i,digits)=><span key={digits.length-i+"-"+v}>{v}</span>)}
+            {String(count)
+              .split("")
+              .map((v, i, digits) => (
+                <span key={digits.length - i + "-" + v}>{v}</span>
+              ))}
           </span>
-          <span className="target"><span className="sr-only">{count} </span>of {dhikr.target}</span>
+          <span className="target">
+            <span className="sr-only">{count} </span>of {dhikr.target}
+          </span>
         </span>
         {!focus && <span className="tap">{feedback || "Tap to count"}</span>}
       </button>

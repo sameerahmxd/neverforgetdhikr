@@ -273,10 +273,12 @@ function DhikrPage() {
           <Link to="/stats" className="daily" title="View statistics">
             <Target size={18} />
             <span>Daily goal</span>
-              <div className="meter">
-                <div style={{ width: Math.min(100, (today / goal) * 100) + "%" }} />
-              </div>
-            <span className="tabular-nums"><strong>{today}</strong> / {goal}</span>
+            <div className="meter">
+              <div style={{ width: Math.min(100, (today / goal) * 100) + "%" }} />
+            </div>
+            <span className="tabular-nums">
+              <strong>{today}</strong> / {goal}
+            </span>
           </Link>
         )}
       </main>

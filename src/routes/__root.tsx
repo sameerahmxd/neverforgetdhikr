@@ -134,9 +134,9 @@ function RootShell({ children }: { children: React.ReactNode }) {
 function DeviceStatus() {
   const { state, notice } = useDhikrStore();
   const theme = state.settings.theme;
-  useEffect(()=>{
+  useEffect(() => {
     document.documentElement.dataset.ambient = state.settings.ambient === false ? "off" : "on";
-  },[state.settings.ambient]);
+  }, [state.settings.ambient]);
   useEffect(() => {
     if (!theme) return;
     document.documentElement.dataset.theme = theme;
@@ -145,6 +145,14 @@ function DeviceStatus() {
     } catch {
       /* Theme stays in memory */
     }
+  }, [theme]);
+  useEffect(() => {
+    const color = document.querySelector('meta[name="theme-color"]');
+    if (color)
+      color.setAttribute(
+        "content",
+        getComputedStyle(document.documentElement).getPropertyValue("--background").trim(),
+      );
   }, [theme]);
   return notice ? (
     <aside role="alert" className="bg-card text-gold px-5 py-3 text-sm">
@@ -160,8 +168,13 @@ function RootComponent() {
 
   return (
     <>
-      <div className="sky" aria-hidden="true"><div className="mist"/><div className="ridge"/></div>
-      <div className="splash" aria-hidden="true"><Rosette/></div>
+      <div className="sky" aria-hidden="true">
+        <div className="mist" />
+        <div className="ridge" />
+      </div>
+      <div className="splash" aria-hidden="true">
+        <Rosette />
+      </div>
       <DeviceStatus />
       <Outlet />
       <Dock />

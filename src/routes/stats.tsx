@@ -162,7 +162,7 @@ function StatsPage() {
                   />
                 </div>
                 <span
-                  className={`text-xs uppercase tracking-wide ${isToday ? "text-foreground" : "text-muted-foreground"}`}
+                  className={`day-label text-xs uppercase tracking-wide ${isToday ? "text-foreground" : "text-muted-foreground"}`}
                 >
                   {ready ? day.label : "—"}
                 </span>

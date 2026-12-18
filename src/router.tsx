@@ -28,7 +28,13 @@ export const getRouter = () => {
     routeTree,
     defaultPendingMs: 250,
     defaultPendingMinMs: 150,
-    defaultPendingComponent: () => <div className="page pending" role="status" aria-label="Loading page"><i/><i/><i/></div>,
+    defaultPendingComponent: () => (
+      <div className="page pending" role="status" aria-label="Loading page">
+        <i />
+        <i />
+        <i />
+      </div>
+    ),
     ssr: { nonce: documentNonce() },
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
