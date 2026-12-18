@@ -25,6 +25,11 @@ const vercel = {
           },
         },
         {
+          src: "/auth/callback",
+          continue: true,
+          headers: { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" },
+        },
+        {
           src: "/(sw[.]js|manifest[.]json)",
           continue: true,
           headers: { "Cache-Control": "public, max-age=0, must-revalidate" },
@@ -68,6 +73,7 @@ export default defineConfig({
             {
               urlPattern: ({ request, url }) =>
                 request.mode === "navigate" &&
+                url.pathname !== "/auth/callback" &&
                 !url.searchParams.has("code") &&
                 !url.searchParams.has("error") &&
                 !/^\/(api|~oauth)/.test(url.pathname),

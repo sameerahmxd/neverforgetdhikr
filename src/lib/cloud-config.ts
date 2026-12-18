@@ -1,4 +1,7 @@
-// Public browser configuration. Database access is controlled by Supabase RLS.
-export const projectUrl = "https://lhiuscnwzjbbfrbrnwwp.supabase.co";
-export const publishableKey = "sb_publishable_cS9BxA-2xYzBrMVGmLDXMg_a3U6Xqjt";
+// Only public browser credentials belong here. Vercel supplies these at build time.
+export const projectUrl = import.meta.env.VITE_SUPABASE_URL as string;
+export const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
+export const configured =
+  /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(projectUrl) &&
+  /^sb_publishable_[\w-]+$/.test(publishableKey);
 export const authKey = "neverforgetdhikr-auth-v1";

@@ -44,6 +44,15 @@ for (const size of [192, 512]) {
 }
 
 const worker = read("static/sw.js");
+assert.match(headers("/auth/callback").get("cache-control"), /no-store/);
+assert.equal(headers("/auth/callback").get("referrer-policy"), "no-referrer");
+assert.ok(!worker.includes('url:"/auth/callback"'));
+const callback = await handler.fetch(
+  new Request("https://example.test/auth/callback", { headers: { Accept: "text/html" } }),
+);
+assert.equal(callback.status, 200);
+assert.match(await callback.text(), /Finishing sign-in/);
+console.log("Verified uncached login callback");
 const nonces = new Set();
 for (const path of ["/", "/library", "/duas", "/names", "/settings", "/stats"]) {
   assert.ok(worker.includes('url:"' + path + '"'), "Missing offline route " + path);

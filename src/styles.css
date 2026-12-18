@@ -1652,3 +1652,16 @@ body:has(.page) .mist {
 .account button:disabled {
   opacity: 0.6;
 }
+.account label {
+  font-size: 0.875rem;
+}
+.account input {
+  display: block;
+  width: 100%;
+  font-size: 1rem;
+  padding: 12px 15px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  margin-top: 5px;
+}

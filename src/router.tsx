@@ -1,4 +1,4 @@
-import { projectUrl } from "@/lib/cloud-config";
+import { configured, projectUrl } from "@/lib/cloud-config";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { createRouter } from "@tanstack/react-router";
@@ -7,6 +7,7 @@ import { routeTree } from "./routeTree.gen";
 // TanStack carries this request's nonce into its streamed scripts and hydration.
 const documentNonce = createIsomorphicFn().server(() => {
   if (!import.meta.env.PROD || !import.meta.env.DHIKR_VERCEL) return;
+  setResponseHeader("Referrer-Policy", "no-referrer");
   const nonce = crypto.randomUUID().replaceAll("-", "");
   setResponseHeader(
     "Content-Security-Policy",
@@ -14,7 +15,7 @@ const documentNonce = createIsomorphicFn().server(() => {
       "default-src 'self'",
       `script-src 'self' 'nonce-${nonce}'`,
       "style-src 'self' 'unsafe-inline'",
-      `connect-src 'self' ${projectUrl}`,
+      `connect-src 'self' ${configured ? projectUrl : ""}`,
       "img-src 'self' data: blob:",
       "object-src 'none'",
       "base-uri 'none'",

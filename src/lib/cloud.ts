@@ -4,9 +4,16 @@ import { exportBackup, importBackup } from "./persistence";
 import type { AppState } from "./dhikr-store";
 
 export const client = createClient(projectUrl, publishableKey, {
-  auth: { flowType: "pkce", storageKey: authKey, detectSessionInUrl: false },
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    flowType: "pkce",
+    storageKey: authKey,
+    detectSessionInUrl: false,
+  },
 });
 
+export const callbackUrl = location.origin + "/auth/callback";
 export async function google() {
   const response = await fetch(projectUrl + "/auth/v1/settings", {
     headers: { apikey: publishableKey },
@@ -16,18 +23,15 @@ export async function google() {
   if (!(await response.json()).external.google) return false;
   const { error } = await client.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: location.origin + "/settings" },
+    options: { redirectTo: callbackUrl },
   });
   if (error) throw error;
   return true;
 }
 
-let callback: Promise<void> | undefined;
-export function finishLogin(code: string) {
-  // Strict mode and navigation can mount the settings panel twice.
-  return (callback ??= client.auth.exchangeCodeForSession(code).then(({ error }) => {
-    if (error) throw error;
-  }));
+export async function finishLogin(code: string) {
+  const { error } = await client.auth.exchangeCodeForSession(code);
+  if (error) throw error;
 }
 
 export type Copy = { revision: string; updated_at: string };

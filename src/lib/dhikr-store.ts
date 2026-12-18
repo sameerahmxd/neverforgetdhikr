@@ -312,7 +312,10 @@ export function restoreSession(input: AppState, expected?: AppState) {
   return true;
 }
 
-function subscribe(listener: () => void) {
+export function getProgress() {
+  return snapshot.ready && !dirty && !blocked && !snapshot.notice ? snapshot.state : null;
+}
+export function subscribe(listener: () => void) {
   listeners.add(listener);
   if (!snapshot.ready) hydrate();
   if (listeners.size === 1) watch();

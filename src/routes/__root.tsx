@@ -1,3 +1,4 @@
+import { authKey, configured } from "@/lib/cloud-config";
 import { Rosette } from "@/components/Rosette";
 import { Dock } from "@/components/Dock";
 import { useDhikrStore } from "@/lib/dhikr-store";
@@ -161,9 +162,42 @@ function DeviceStatus() {
   ) : null;
 }
 
+let processingCallback = false;
 function RootComponent() {
   useEffect(() => {
     if (import.meta.env.PROD) registerServiceWorker();
+    // Supabase may fall back to the site root when an email redirect is restricted.
+    if (processingCallback) return;
+    const params = new URLSearchParams(location.search);
+    const code = params.get("code");
+    const failed = params.has("error") || location.hash.startsWith("#error=");
+    if (
+      ["/auth/callback", "/", "/settings"].includes(location.pathname) &&
+      (location.pathname === "/auth/callback" || code || failed)
+    ) {
+      processingCallback = true;
+      history.replaceState(history.state, "", location.pathname);
+      if (!code || failed || !configured) {
+        location.replace("/settings#auth-error");
+        return;
+      }
+      void import("@/lib/cloud")
+        .then((c) => c.finishLogin(code))
+        .then(() => location.replace("/settings#signed-in"))
+        .catch(() => location.replace("/settings#auth-error"));
+      return;
+    }
+    try {
+      if (configured && localStorage.getItem(authKey)) {
+        void import("@/lib/progress-sync")
+          .then((m) => m.startSync())
+          .catch(() => {
+            /* Retry in Settings. */
+          });
+      }
+    } catch {
+      /* Guests can count even without browser storage. */
+    }
   }, []);
 
   return (
