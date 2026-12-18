@@ -34,10 +34,10 @@ export const Route = createFileRoute("/settings")({
 
 function SettingsPage() {
   const { state, setState } = useDhikrStore();
-  const [legacyTheme, setTheme] = useState("emerald");
-  useEffect(() => setTheme(document.documentElement.dataset.theme || "emerald"), []);
+  const [legacyTheme, setTheme] = useState("pearl");
+  useEffect(() => setTheme(document.documentElement.dataset.theme || "pearl"), []);
   const theme = state.settings.theme ?? legacyTheme;
-  function applyTheme(value: "emerald" | "black" | "ivory") {
+  function applyTheme(value: "pearl" | "charcoal" | "emerald" | "black" | "ivory") {
     setState((s) => ({ ...s, settings: { ...s.settings, theme: value } }));
     document.documentElement.dataset.theme = value;
     setTheme(value);
@@ -213,7 +213,7 @@ function SettingsPage() {
       <section>
         <h2>Appearance</h2>
         <div className="grid grid-cols-3 gap-2 mb-6">
-          {(["emerald", "black", "ivory"] as const).map((value) => (
+          {(["pearl", "charcoal", "ivory", "emerald", "black"] as const).map((value) => (
             <button
               key={value}
               className="palette"
@@ -224,6 +224,14 @@ function SettingsPage() {
               {value === "black" ? "OLED black" : value}
             </button>
           ))}
+        </div>
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <span>Ambient animations</span>
+          <button role="switch" aria-label="Ambient animations" aria-checked={state.settings.ambient !== false}
+            className="rounded-full border px-3"
+            onClick={()=>setState(s=>({...s,settings:{...s.settings,ambient:s.settings.ambient===false}}))}>
+            {state.settings.ambient===false?"Off":"On"}
+          </button>
         </div>
       </section>
       <section>

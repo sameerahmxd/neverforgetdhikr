@@ -42,48 +42,38 @@ function chime() {
   }
 }
 
-// Reuse tick elements. Only newly lit or dimmed marks change between taps.
-const ticks = Array.from({ length: 120 }, (_, i) => {
-  const props = {
-    transform: `rotate(${i * 3} 150 150)`,
-    d: i % 5 === 0 ? "M150 10v8" : "M150 12v4",
-    stroke: "currentColor",
-    strokeWidth: i % 5 === 0 ? 1.6 : 1,
-  };
-  return {
-    lit: <path key={i} {...props} />,
-    dim: <path key={i} {...props} opacity={i % 5 === 0 ? 0.75 : 0.32} />,
-  };
-});
-
 function Dial({ progress }: { progress: number }) {
   return (
     <svg viewBox="0 0 300 300" fill="none" aria-hidden="true" className="dial">
-      <circle
-        cx="150"
-        cy="150"
-        r="128"
-        fill="var(--counter-face)"
-        stroke="currentColor"
-        strokeOpacity=".38"
-      />
-      <circle cx="150" cy="150" r="146" stroke="currentColor" strokeOpacity=".24" />
-      {ticks.map((tick, i) => (i / 120 < progress ? tick.lit : tick.dim))}
-      <circle
-        cx="150"
-        cy="150"
-        r="128"
-        stroke="currentColor"
-        strokeWidth="3"
-        pathLength="100"
-        strokeDasharray="100"
-        strokeDashoffset={100 - progress * 100}
-        transform="rotate(-90 150 150)"
-        className="arc"
-      />
-      <path d="M150 0l6 10-6 10-6-10z" fill="currentColor" />
+      <circle cx="150" cy="150" r="136" stroke="currentColor" strokeOpacity=".19" strokeWidth="4"/>
+      <circle cx="150" cy="150" r="136" stroke="currentColor" strokeWidth="5" strokeLinecap="round"
+        pathLength="100" strokeDasharray="100" strokeDashoffset={100 - progress * 100}
+        transform="rotate(-90 150 150)" className="arc"/>
+      <circle cx="150" cy="14" r="5" fill="currentColor" stroke="var(--background)" strokeWidth="1.5"/>
     </svg>
   );
+}
+
+// Sample the damped displacement once, then let the compositor play it.
+const spring = Array.from({length:19},(_,i)=>{
+  const t=i/18;
+  return {transform:"scale("+(i===18?1:1-.04*Math.exp(-5*t)*Math.cos(9*t))+")"}
+});
+
+function press(e: React.MouseEvent<HTMLButtonElement>){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const face=e.currentTarget;
+  const ripple=face.querySelector<HTMLElement>(".ripple");
+  if(!ripple || !face.animate)return;
+  const box=face.getBoundingClientRect();
+  ripple.style.left=(e.detail ? e.clientX-box.left : box.width/2)+"px";
+  ripple.style.top=(e.detail ? e.clientY-box.top : box.height/2)+"px";
+  // Interrupt only decorative animations. Counting is synchronous and never waits on a spring.
+  for(const el of [face,ripple]) el.getAnimations().filter(a=>a.id==="press").forEach(a=>a.cancel());
+  face.animate(spring,
+    {duration:270,id:"press"});
+  ripple.animate([{transform:"scale(.04)",opacity:.22},{transform:"scale(1)",opacity:0}],
+    {duration:300,easing:"ease-out",id:"press"});
 }
 
 export function DhikrCounter({
@@ -188,7 +178,7 @@ export function DhikrCounter({
       region.removeEventListener("scroll", check);
     };
   }, [dhikr.id]);
-  const length = dhikr.arabic.length;
+  const length = dhikr.arabic.replace(/\p{M}/gu,"").length;
   return (
     <div
       className="practice"
@@ -239,7 +229,7 @@ export function DhikrCounter({
             lang="ar"
             dir="rtl"
             className="font-arabic"
-            data-size={length > 150 ? "long" : length > 32 ? "medium" : "short"}
+            data-size={length > 42 ? "long" : length > 15 ? "medium" : "short"}
             style={{ color: goldMode ? "var(--gold)" : undefined }}
           >
             {dhikr.arabic}
@@ -280,25 +270,26 @@ export function DhikrCounter({
         )}
       </div>
       <button
-        className="counter"
+        className="counter" data-completed={feedback==="Round complete"}
         onContextMenu={(e) => e.preventDefault()}
         onPointerLeave={cancel}
         onKeyDown={(e) => {
           if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault();
         }}
-        onClick={tap}
+        onClick={(e)=>{tap();press(e)}}
       >
         <span className="sr-only">Count {dhikr.transliteration}. Hold to reset.</span>
+        <span className="ripple" aria-hidden="true"/>
         <Dial progress={Math.min(count / dhikr.target, 1)} />
         <span id="round" aria-live="polite" aria-atomic="true">
           <span
             className="digit"
             style={count >= 1000 ? { fontSize: "23cqi" } : undefined}
-            key={count}
+            aria-hidden="true"
           >
-            {count}
+            {String(count).split("").map((v,i,digits)=><span key={digits.length-i+"-"+v}>{v}</span>)}
           </span>
-          <span className="target">of {dhikr.target}</span>
+          <span className="target"><span className="sr-only">{count} </span>of {dhikr.target}</span>
         </span>
         {!focus && <span className="tap">{feedback || "Tap to count"}</span>}
       </button>

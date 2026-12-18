@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ClipboardCopy, Check } from "lucide-react";
+import { useDhikrStore } from "@/lib/dhikr-store";
+import { Bookmark, ArrowLeft, ClipboardCopy, Check } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DUAS, DUA_CATEGORIES } from "@/lib/duas";
 import { cn } from "@/lib/utils";
@@ -31,10 +32,13 @@ function DuasPage() {
   const [activeCat, setActiveCat] = useState<string>("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
+  const {state,setState}=useDhikrStore();
+  const saved=state.settings.duaBookmarks;
   const filtered = useMemo(() => {
     if (activeCat === "all") return DUAS;
+    if(activeCat==="saved") return DUAS.filter(d=>saved?.includes(d.id));
     return DUAS.filter((d) => d.category === activeCat);
-  }, [activeCat]);
+  }, [activeCat,saved]);
 
   const categoryLabel = (id: string) => DUA_CATEGORIES.find((c) => c.id === id);
 
@@ -78,6 +82,7 @@ function DuasPage() {
           >
             All
           </button>
+          <button className="text-sm px-4 rounded-full border" aria-pressed={activeCat==="saved"} onClick={()=>setActiveCat("saved")}>Saved</button>
           {DUA_CATEGORIES.map((c) => (
             <button
               key={c.id}
@@ -97,14 +102,20 @@ function DuasPage() {
       </div>
 
       <div>
+        {!filtered.length && <p className="py-6 text-muted-foreground">Bookmark a dua to find it here.</p>}
         {filtered.map((d) => {
+          const marked=saved?.includes(d.id)??false;
           const cat = categoryLabel(d.category);
           const isCopied = copiedId === d.id;
           const clipText = `${d.arabic}\n\n${d.transliteration}\n\n${d.meaning}`;
           return (
             <article key={d.id} className="border-t py-6">
               <div className="flex items-center justify-between text-xs text-gold tracking-widest uppercase">
-                <span>{cat?.name}</span>
+                <span className="mr-auto">{cat?.name}</span>
+                <button aria-pressed={marked} aria-label={marked?"Remove bookmark":"Bookmark dua"} onClick={()=>setState(s=>{
+                  const ids=s.settings.duaBookmarks??[];
+                  return {...s,settings:{...s.settings,duaBookmarks:ids.includes(d.id)?ids.filter(id=>id!==d.id):[...ids,d.id]}}
+                })}><Bookmark size={18} fill={marked?"currentColor":"none"}/></button>
                 <button
                   onClick={() => copy(d.id, clipText)}
                   className="p-1.5 rounded-full hover:bg-accent/50 transition-colors text-muted-foreground hover:text-foreground"

@@ -1,3 +1,5 @@
+import { Rosette } from "@/components/Rosette";
+import { Dock } from "@/components/Dock";
 import { useDhikrStore } from "@/lib/dhikr-store";
 import amiri from "@fontsource/amiri/files/amiri-arabic-400-normal.woff2?url";
 import {
@@ -78,7 +80,7 @@ export const Route = createRootRoute({
         name: "viewport",
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
-      { name: "theme-color", content: "#062923" },
+      { name: "theme-color", content: "#f6f8f6" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "NeverForgetDhikr" },
@@ -117,7 +119,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
           nonce={nonce}
           suppressHydrationWarning
           dangerouslySetInnerHTML={{
-            __html: `try {document.documentElement.dataset.theme=localStorage.getItem("dhikr-theme")||"emerald"} catch {}`,
+            __html: `try {document.documentElement.dataset.theme=localStorage.getItem("dhikr-theme")||"pearl"} catch {}`,
           }}
         />
       </head>
@@ -132,6 +134,9 @@ function RootShell({ children }: { children: React.ReactNode }) {
 function DeviceStatus() {
   const { state, notice } = useDhikrStore();
   const theme = state.settings.theme;
+  useEffect(()=>{
+    document.documentElement.dataset.ambient = state.settings.ambient === false ? "off" : "on";
+  },[state.settings.ambient]);
   useEffect(() => {
     if (!theme) return;
     document.documentElement.dataset.theme = theme;
@@ -155,8 +160,11 @@ function RootComponent() {
 
   return (
     <>
+      <div className="sky" aria-hidden="true"><div className="mist"/><div className="ridge"/></div>
+      <div className="splash" aria-hidden="true"><Rosette/></div>
       <DeviceStatus />
       <Outlet />
+      <Dock />
     </>
   );
 }

@@ -39,7 +39,9 @@ export interface SessionSettings {
   dailyGoal: number;
   sound: boolean;
   vibration: boolean;
-  theme?: "emerald" | "black" | "ivory";
+  duaBookmarks?: string[];
+  ambient?: boolean;
+  theme?: "pearl" | "charcoal" | "emerald" | "black" | "ivory";
 }
 
 export interface RotationHistory {

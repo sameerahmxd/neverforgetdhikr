@@ -44,7 +44,9 @@ const settings = z
     dailyGoal: positive,
     sound: z.boolean(),
     vibration: z.boolean(),
-    theme: z.enum(["emerald", "black", "ivory"]).optional(),
+    duaBookmarks: ids.optional(),
+    ambient: z.boolean().optional(),
+    theme: z.enum(["pearl", "charcoal", "emerald", "black", "ivory"]).optional(),
   })
   .strict();
 const stateSchema = z

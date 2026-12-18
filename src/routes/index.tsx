@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Menu, Maximize, Minimize, ChartNoAxesColumn, ChevronRight } from "lucide-react";
+import { Menu, Maximize, Minimize, Target } from "lucide-react";
 import { Rosette } from "@/components/Rosette";
 import { SideDrawer } from "@/components/SideDrawer";
 import { DhikrCounter } from "@/components/DhikrCounter";
@@ -240,7 +240,7 @@ function DhikrPage() {
             </>
           )}
           <button
-            className="circle-action"
+            className="circle-action focus-control"
             onClick={() => setFocus(!focus)}
             aria-label={focus ? "Exit focus mode" : "Enter focus mode"}
             title={focus ? "Exit focus mode" : "Focus mode"}
@@ -271,19 +271,12 @@ function DhikrPage() {
 
         {!focus && (
           <Link to="/stats" className="daily" title="View statistics">
-            <ChartNoAxesColumn size={20} />
-            <div className="flex-1">
-              <div className="flex justify-between mb-2">
-                <span>Daily goal</span>
-                <span className="tabular-nums">
-                  <strong>{today}</strong> / {goal}
-                </span>
-              </div>
+            <Target size={18} />
+            <span>Daily goal</span>
               <div className="meter">
                 <div style={{ width: Math.min(100, (today / goal) * 100) + "%" }} />
               </div>
-            </div>
-            <ChevronRight size={16} />
+            <span className="tabular-nums"><strong>{today}</strong> / {goal}</span>
           </Link>
         )}
       </main>
