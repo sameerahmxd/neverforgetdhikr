@@ -2,7 +2,7 @@
 
 Remember Allah. Wherever life takes you.
 
-Maintained by [Mohammed Sameer](https://github.com/Mohammed-Sameer-Ahmed).
+By [Mohammed Sameer](https://github.com/Mohammed-Sameer-Ahmed).
 
 [Open NeverForgetDhikr](https://neverforgetdhikr.vercel.app) · [Deployment guide](DEPLOYMENT.md)
 
