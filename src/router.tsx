@@ -1,3 +1,4 @@
+import { projectUrl } from "@/lib/cloud-config";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { createRouter } from "@tanstack/react-router";
@@ -13,6 +14,7 @@ const documentNonce = createIsomorphicFn().server(() => {
       "default-src 'self'",
       `script-src 'self' 'nonce-${nonce}'`,
       "style-src 'self' 'unsafe-inline'",
+      `connect-src 'self' ${projectUrl}`,
       "img-src 'self' data: blob:",
       "object-src 'none'",
       "base-uri 'none'",

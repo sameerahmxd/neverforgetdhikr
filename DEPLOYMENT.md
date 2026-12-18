@@ -57,3 +57,16 @@ For rollback, restore the last known-good deployment or revert the release commi
 Local checks passed for both build targets, TypeScript, 14 regression tests, all six SSR pages, Chromium manifest and installability checks, offline navigation and counting, and hydration with sample v1–v3 storage. Lint reported six existing React Fast Refresh warnings and zero errors. Build tools also reported non-blocking dependency and browser-data warnings. Live Vercel headers, account limits and physical-device installation still need verification after approval.
 
 See [TanStack Start on Vercel](https://vercel.com/docs/frameworks/full-stack/tanstack-start), [Build Output API](https://vercel.com/docs/build-output-api), [Git configuration](https://vercel.com/docs/project-configuration/git-configuration), [Hobby plan](https://vercel.com/docs/plans/hobby).
+
+## Optional Google sign-in and cloud progress
+
+Guest counting stays on the device. To move progress, open Settings, choose Continue with Google and then Save to cloud. On the second device, sign in to the same Google account and choose Restore here. Export JSON on both devices first if both have independent counts. Sync is manual and replaces one copy at a time. It does not merge counts. Refresh before saving again after a conflict. Signing out preserves the local data, so avoid using a shared browser for private progress.
+
+The production project is `lhiuscnwzjbbfrbrnwwp`. The migration in `supabase/migrations` was already applied there. For a new project, apply it once and update the public project URL and publishable key in `src/lib/cloud-config.ts`. Never include a secret, service-role key or Google client secret in source code, client environment variables or chat.
+
+1. Create a Google OAuth **Web application** client. Use `https://neverforgetdhikr.vercel.app` as the JavaScript origin and `https://lhiuscnwzjbbfrbrnwwp.supabase.co/auth/v1/callback` as the authorized redirect URI. Use only the basic identity, profile and email scopes. If Google is in testing mode, add the intended test accounts.
+2. In Supabase Authentication, enable Google under Providers and enter the OAuth client ID and secret directly there.
+3. In Authentication → URL Configuration, set the site URL to `https://neverforgetdhikr.vercel.app` and allow `https://neverforgetdhikr.vercel.app/settings`. For local testing add the exact local origin plus `/settings`. Use a specific trusted preview URL when testing on Vercel.
+4. Verify the sign-in redirect in a normal browser. The app exchanges the one-time code using PKCE and removes it from the URL. Confirm that signed-in users can save, restore and delete their own copy and cannot access another account's copy. Check that signing out preserves the device's count.
+
+Only a validated, versioned dhikr backup is uploaded after confirmation. The service worker excludes OAuth codes and errors from navigation caching. Database row-level security and owner-scoped writes protect each account's copy. A revision check prevents stale updates and deletes.

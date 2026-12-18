@@ -67,7 +67,10 @@ export default defineConfig({
           runtimeCaching: [
             {
               urlPattern: ({ request, url }) =>
-                request.mode === "navigate" && !/^\/(api|~oauth)/.test(url.pathname),
+                request.mode === "navigate" &&
+                !url.searchParams.has("code") &&
+                !url.searchParams.has("error") &&
+                !/^\/(api|~oauth)/.test(url.pathname),
               handler: "NetworkFirst",
               options: {
                 cacheName: "html",

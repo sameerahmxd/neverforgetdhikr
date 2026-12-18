@@ -1632,3 +1632,23 @@ body:has(.page) .mist {
     word-spacing: 0.05em;
   }
 }
+
+.account button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 9px 15px;
+  min-height: 44px;
+  font-size: 0.875rem;
+}
+.account .primary-account {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 550;
+}
+.account button:disabled {
+  opacity: 0.6;
+}

@@ -1,3 +1,4 @@
+import { Account } from "@/components/Account";
 import { Backup } from "@/components/Backup";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -211,6 +212,7 @@ function SettingsPage() {
         </button>
       </header>
 
+      <Account />
       <section>
         <h2>Appearance</h2>
         <div className="grid grid-cols-3 gap-2 mb-6">

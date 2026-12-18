@@ -302,7 +302,10 @@ function update(updater: (s: AppState) => AppState) {
   return state;
 }
 
-export function restoreSession(input: AppState) {
+export function restoreSession(input: AppState, expected?: AppState) {
+  // Cloud reads may finish after a tap, a settings edit or a write in another tab.
+  if (expected && (snapshot.state !== expected || localStorage.getItem(STORAGE_KEY) !== persisted))
+    return false;
   const state = rollDay(input);
   if (!write(state, true)) return false;
   publish(state);
