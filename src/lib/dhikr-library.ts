@@ -48,7 +48,7 @@ export const CATEGORY_DEFINITIONS = [
   {
     id: "after-salah",
     name: "After Salah",
-    description: "Sunnah remembrance after prayer.",
+    description: "Readings grouped for after prayer.",
     emoji: "✦",
   },
   { id: "tawbah", name: "Tawbah", description: "Returning to Allah with sincerity.", emoji: "♡" },
@@ -138,7 +138,8 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     arabic:
       "سُبْحَانَ ٱللَّٰهِ وَٱلْحَمْدُ لِلَّٰهِ وَلَا إِلَٰهَ إِلَّا ٱللَّٰهُ وَٱللَّٰهُ أَكْبَرُ",
     transliteration: "SubhanAllahi walhamdulillahi wa la ilaha illAllahu wallahu akbar",
-    meaning: "Glory, praise, tahlil, and takbir",
+    meaning:
+      "Glory and praise belong to Allah. There is no god but Allah and Allah is the Greatest.",
     target: 33,
   }),
   dhikr("tasbeeh", {
@@ -155,7 +156,6 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     meaning: "Perfect and Holy, Lord of the angels and the Spirit",
     target: 3,
   }),
-
   dhikr("istighfar", {
     id: "istighfar-astaghfirullah",
     arabic: "أَسْتَغْفِرُ ٱللَّٰهَ",
@@ -190,14 +190,15 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
       "رَبَّنَا ظَلَمْنَا أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ ٱلْخَاسِرِينَ",
     transliteration:
       "Rabbana zalamna anfusana wa in lam taghfir lana wa tarhamna lanakuunanna minal-khasiriin.",
-    meaning: "Our Lord, we have wronged ourselves",
+    meaning:
+      "Our Lord, we have wronged ourselves. If You do not forgive us and have mercy on us, we will certainly be among the losers.",
     target: 7,
   }),
   dhikr("istighfar", {
     id: "istighfar-la-ilaha-illa-anta",
     arabic: "لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ ٱلظَّالِمِينَ",
     transliteration: "La ilaha illa Anta subhanaka inni kuntu minaz-zalimeen",
-    meaning: "The du'a of Yunus عليه السلام",
+    meaning: "There is no god but You. Glory be to You. I was indeed among the wrongdoers.",
     target: 40,
   }),
   dhikr("istighfar", {
@@ -213,10 +214,10 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
       "ٱللَّٰهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ خَلَقْتَنِي وَأَنَا عَبْدُكَ وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا ٱسْتَطَعْتُ أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ وَأَبُوءُ لَكَ بِذَنْبِي فَٱغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ ٱلذُّنُوبَ إِلَّا أَنْتَ",
     transliteration:
       "Allahumma Anta Rabbi la ilaha illa Anta, khalaqtani wa ana abduk, wa ana ala ahdika wa wa'dika mastata't, a'udhu bika min sharri ma sana't, abu'u laka bini'matika alayya wa abu'u bidhanbi, faghfir li fa innahu la yaghfirudh-dhunuba illa Ant.",
-    meaning: "The master supplication for forgiveness",
+    meaning:
+      "O Allah, You are my Lord. None is worthy of worship but You. You created me and I am Your servant. I keep my covenant and promise to You as best I can. I seek refuge in You from the evil I have done. I acknowledge Your favour to me and confess my sin. Forgive me, for only You forgive sins.",
     target: 1,
   }),
-
   dhikr("salawat", {
     id: "salawat-sallallahu-alayhi",
     arabic: "صَلَّى ٱللَّٰهُ عَلَيْهِ وَسَلَّمَ",
@@ -242,7 +243,7 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     id: "salawat-ala-muhammad-wa-alihi",
     arabic: "ٱللَّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ",
     transliteration: "Allahumma salli 'ala Muhammad wa 'ala aali Muhammad",
-    meaning: "Blessings upon Muhammad and the family of Muhammad ﷺ",
+    meaning: "O Allah, send prayers upon Muhammad and the family of Muhammad.",
     target: 100,
   }),
   dhikr("salawat", {
@@ -251,14 +252,15 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
       "ٱللَّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَىٰ إِبْرَاهِيمَ وَعَلَىٰ آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ ۝ ٱللَّٰهُمَّ بَارِكْ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَىٰ إِبْرَاهِيمَ وَعَلَىٰ آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
     transliteration:
       "Allahumma salli ala Muhammadin wa ala ali Muhammad, kama sallayta ala Ibrahima wa ala ali Ibrahim, innaka Hamidun Majeed. Allahumma barik ala Muhammadin wa ala ali Muhammad, kama barakta ala Ibrahima wa ala ali Ibrahim, innaka Hamidun Majeed.",
-    meaning: "The Ibrahimiyyah salawat recited in salah",
+    meaning:
+      "O Allah, send prayers upon Muhammad and his family as You sent prayers upon Ibrahim and his family. You are Praiseworthy and Glorious. O Allah, bless Muhammad and his family as You blessed Ibrahim and his family. You are Praiseworthy and Glorious.",
     target: 1,
   }),
   dhikr("salawat", {
     id: "salawat-baarik",
     arabic: "ٱللَّٰهُمَّ بَارِكْ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ",
     transliteration: "Allahumma barik 'ala Muhammad wa 'ala aali Muhammad",
-    meaning: "O Allah, place barakah upon Muhammad and his family ﷺ",
+    meaning: "O Allah, bless Muhammad and the family of Muhammad.",
     target: 33,
   }),
   dhikr("salawat", {
@@ -268,55 +270,58 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     meaning: "May Allah reward Muhammad ﷺ with good on our behalf",
     target: 33,
   }),
-
   dhikr("morning", {
     id: "morning-asbahna",
     arabic: "أَصْبَحْنَا وَأَصْبَحَ ٱلْمُلْكُ لِلَّٰهِ وَٱلْحَمْدُ لِلَّٰهِ",
     transliteration: "Asbahna wa asbahal-mulku lillah wal-hamdu lillah",
-    meaning: "We entered the morning and the kingdom belongs to Allah",
+    meaning: "We have entered morning and all dominion belongs to Allah. Praise belongs to Allah.",
     target: 1,
   }),
   dhikr("morning", {
     id: "morning-allahumma-bika-asbahna",
     arabic: "ٱللَّٰهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ",
     transliteration: "Allahumma bika asbahna wa bika amsayna wa bika nahya wa bika namut",
-    meaning: "O Allah, by You we enter morning and evening",
+    meaning: "O Allah, by You we reach morning and evening, by You we live and by You we die.",
     target: 1,
   }),
   dhikr("morning", {
     id: "morning-ayat-kursi",
     arabic:
-      "ٱللَّٰهُ لَا إِلَٰهَ إِلَّا هُوَ ٱلْحَيُّ ٱلْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَّهُ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلْأَرْضِ مَن ذَا ٱلَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ وَلَا يَئُودُهُ حِفْظُهُمَا وَهُوَ ٱلْعَلِيُّ ٱلْعَظِيمُ",
+      "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
     transliteration:
       "Allahu la ilaha illa Huwal-Hayyul-Qayyum. La ta'khudhahu sinatun wa la nawm. Lahu ma fis-samawati wa ma fil-ard. Man dhalladhi yashfa'u indahu illa bi-idhnih. Ya'lamu ma bayna aydihim wa ma khalfahum. Wa la yuhituna bishay'in min ilmihi illa bima sha'. Wasi'a kursiyyuhus-samawati wal-ard. Wa la ya'uduhu hifzuhuma. Wa Huwal-Aliyyul-Azeem.",
-    meaning: "Ayat al-Kursi",
+    meaning:
+      "Allah! There is no god but Him, the Ever-Living, the Sustainer. Neither drowsiness nor sleep overtakes Him. To Him belongs all that is in the heavens and earth. Who can intercede with Him except by His permission? He knows what lies before them and behind them. They grasp nothing of His knowledge except what He wills. His Kursi encompasses the heavens and earth. Guarding them does not tire Him. He is the Most High, the Magnificent.",
     target: 1,
   }),
   dhikr("morning", {
     id: "morning-ikhlas",
     arabic:
-      "قُلْ هُوَ ٱللَّٰهُ أَحَدٌ ۝ ٱللَّٰهُ ٱلصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",
+      "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",
     transliteration:
       "Qul Huwa Allahu Ahad. Allahus-Samad. Lam yalid wa lam yulad. Wa lam yakun lahu kufuwan ahad.",
-    meaning: "Surah Al-Ikhlas",
+    meaning:
+      "Say, He is Allah, One. Allah, the One on whom all depend. He neither begets nor was born. None is equal to Him.",
     target: 3,
   }),
   dhikr("morning", {
     id: "morning-falaq",
     arabic:
-      "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِي ٱلْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+      "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",
     transliteration:
       "Qul a'udhu bi Rabbil-Falaq. Min sharri ma khalaq. Wa min sharri ghasiqin idha waqab. Wa min sharrin-naffathati fil-uqad. Wa min sharri hasidin idha hasad.",
-    meaning: "Surah Al-Falaq",
+    meaning:
+      "Say, I seek refuge in the Lord of daybreak from the evil of what He created, from the evil of darkness as it settles, from the evil of those who blow on knots, and from the evil of an envier when he envies.",
     target: 3,
   }),
   dhikr("morning", {
     id: "morning-nas",
     arabic:
-      "قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ ۝ مَلِكِ ٱلنَّاسِ ۝ إِلَٰهِ ٱلنَّاسِ ۝ مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ ۝ ٱلَّذِي يُوَسْوِسُ فِي صُدُورِ ٱلنَّاسِ ۝ مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ",
+      "قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",
     transliteration:
       "Qul a'udhu bi Rabbin-Nas. Malikin-Nas. Ilahin-Nas. Min sharril-waswasil-khannas. Alladhi yuwaswisu fi sudurin-nas. Minal-jinnati wan-nas.",
-    meaning: "Surah An-Nas",
+    meaning:
+      "Say, I seek refuge in the Lord of humanity, the King of humanity, the God of humanity, from the evil of the retreating whisperer who whispers into human hearts, from among jinn and people.",
     target: 3,
   }),
   dhikr("morning", {
@@ -325,7 +330,8 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
       "بِسْمِ ٱللَّٰهِ ٱلَّذِي لَا يَضُرُّ مَعَ ٱسْمِهِ شَيْءٌ فِي ٱلْأَرْضِ وَلَا فِي ٱلسَّمَاءِ وَهُوَ ٱلسَّمِيعُ ٱلْعَلِيمُ",
     transliteration:
       "Bismillahilladhi la yadurru ma'asmihi shay'un fil-ardi wa la fis-sama', wa Huwas-Sami'ul-Aleem.",
-    meaning: "In Allah's name, nothing can harm with His name",
+    meaning:
+      "In the name of Allah, with whose name nothing on earth or in heaven can harm. He is the All-Hearing, the All-Knowing.",
     target: 3,
   }),
   dhikr("morning", {
@@ -339,58 +345,61 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     id: "morning-hasbi-allah",
     arabic: "حَسْبِيَ ٱللَّٰهُ لَا إِلَٰهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ",
     transliteration: "HasbiyAllahu la ilaha illa Huwa 'alayhi tawakkalt",
-    meaning: "Allah is sufficient for me; upon Him I rely",
+    meaning: "Allah is enough for me. There is no god but Him. In Him I trust.",
     target: 7,
   }),
-
   dhikr("evening", {
     id: "evening-amsayna",
     arabic: "أَمْسَيْنَا وَأَمْسَى ٱلْمُلْكُ لِلَّٰهِ وَٱلْحَمْدُ لِلَّٰهِ",
     transliteration: "Amsayna wa amsal-mulku lillah wal-hamdu lillah",
-    meaning: "We entered the evening and the kingdom belongs to Allah",
+    meaning: "We have entered evening and all dominion belongs to Allah. Praise belongs to Allah.",
     target: 1,
   }),
   dhikr("evening", {
     id: "evening-allahumma-bika-amsayna",
     arabic: "ٱللَّٰهُمَّ بِكَ أَمْسَيْنَا وَبِكَ أَصْبَحْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ",
     transliteration: "Allahumma bika amsayna wa bika asbahna wa bika nahya wa bika namut",
-    meaning: "O Allah, by You we enter evening and morning",
+    meaning: "O Allah, by You we reach evening and morning, by You we live and by You we die.",
     target: 1,
   }),
   dhikr("evening", {
     id: "evening-ayat-kursi",
     arabic:
-      "ٱللَّٰهُ لَا إِلَٰهَ إِلَّا هُوَ ٱلْحَيُّ ٱلْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَّهُ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلْأَرْضِ مَن ذَا ٱلَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ وَلَا يَئُودُهُ حِفْظُهُمَا وَهُوَ ٱلْعَلِيُّ ٱلْعَظِيمُ",
+      "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
     transliteration:
       "Allahu la ilaha illa Huwal-Hayyul-Qayyum. La ta'khudhahu sinatun wa la nawm. Lahu ma fis-samawati wa ma fil-ard. Man dhalladhi yashfa'u indahu illa bi-idhnih. Ya'lamu ma bayna aydihim wa ma khalfahum. Wa la yuhituna bishay'in min ilmihi illa bima sha'. Wasi'a kursiyyuhus-samawati wal-ard. Wa la ya'uduhu hifzuhuma. Wa Huwal-Aliyyul-Azeem.",
-    meaning: "Ayat al-Kursi",
+    meaning:
+      "Allah! There is no god but Him, the Ever-Living, the Sustainer. Neither drowsiness nor sleep overtakes Him. To Him belongs all that is in the heavens and earth. Who can intercede with Him except by His permission? He knows what lies before them and behind them. They grasp nothing of His knowledge except what He wills. His Kursi encompasses the heavens and earth. Guarding them does not tire Him. He is the Most High, the Magnificent.",
     target: 1,
   }),
   dhikr("evening", {
     id: "evening-ikhlas",
     arabic:
-      "قُلْ هُوَ ٱللَّٰهُ أَحَدٌ ۝ ٱللَّٰهُ ٱلصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",
+      "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",
     transliteration:
       "Qul Huwa Allahu Ahad. Allahus-Samad. Lam yalid wa lam yulad. Wa lam yakun lahu kufuwan ahad.",
-    meaning: "Surah Al-Ikhlas",
+    meaning:
+      "Say, He is Allah, One. Allah, the One on whom all depend. He neither begets nor was born. None is equal to Him.",
     target: 3,
   }),
   dhikr("evening", {
     id: "evening-falaq",
     arabic:
-      "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِي ٱلْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+      "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",
     transliteration:
       "Qul a'udhu bi Rabbil-Falaq. Min sharri ma khalaq. Wa min sharri ghasiqin idha waqab. Wa min sharrin-naffathati fil-uqad. Wa min sharri hasidin idha hasad.",
-    meaning: "Surah Al-Falaq",
+    meaning:
+      "Say, I seek refuge in the Lord of daybreak from the evil of what He created, from the evil of darkness as it settles, from the evil of those who blow on knots, and from the evil of an envier when he envies.",
     target: 3,
   }),
   dhikr("evening", {
     id: "evening-nas",
     arabic:
-      "قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ ۝ مَلِكِ ٱلنَّاسِ ۝ إِلَٰهِ ٱلنَّاسِ ۝ مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ ۝ ٱلَّذِي يُوَسْوِسُ فِي صُدُورِ ٱلنَّاسِ ۝ مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ",
+      "قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",
     transliteration:
       "Qul a'udhu bi Rabbin-Nas. Malikin-Nas. Ilahin-Nas. Min sharril-waswasil-khannas. Alladhi yuwaswisu fi sudurin-nas. Minal-jinnati wan-nas.",
-    meaning: "Surah An-Nas",
+    meaning:
+      "Say, I seek refuge in the Lord of humanity, the King of humanity, the God of humanity, from the evil of the retreating whisperer who whispers into human hearts, from among jinn and people.",
     target: 3,
   }),
   dhikr("evening", {
@@ -406,10 +415,10 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
       "ٱللَّٰهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ وَأُشْهِدُ حَمَلَةَ عَرْشِكَ وَمَلَائِكَتَكَ وَجَمِيعَ خَلْقِكَ أَنَّكَ أَنْتَ ٱللَّٰهُ لَا إِلَٰهَ إِلَّا أَنْتَ وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ",
     transliteration:
       "Allahumma inni amsaytu ushhiduka wa ushhidu hamalata arshik, wa mala'ikataka wa jami'a khalqik, annaka Antallahu la ilaha illa Ant, wa anna Muhammadan abduka wa rasuluk.",
-    meaning: "O Allah, I have entered evening calling You to witness",
+    meaning:
+      "O Allah, this evening I call You, the bearers of Your Throne, Your angels and all Your creation to witness that You are Allah, there is no god but You, and Muhammad is Your servant and messenger.",
     target: 4,
   }),
-
   dhikr("sleep", {
     id: "sleep-bismika-amutu",
     arabic: "بِٱسْمِكَ ٱللَّٰهُمَّ أَمُوتُ وَأَحْيَا",
@@ -428,7 +437,7 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     id: "sleep-allahumma-qini",
     arabic: "ٱللَّٰهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ",
     transliteration: "Allahumma qini 'adhabaka yawma tab'athu 'ibadak",
-    meaning: "O Allah, protect me from Your punishment",
+    meaning: "O Allah, protect me from Your punishment on the day You resurrect Your servants.",
     target: 3,
   }),
   dhikr("sleep", {
@@ -455,35 +464,38 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
   dhikr("sleep", {
     id: "sleep-ayat-kursi",
     arabic:
-      "ٱللَّٰهُ لَا إِلَٰهَ إِلَّا هُوَ ٱلْحَيُّ ٱلْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَّهُ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلْأَرْضِ مَن ذَا ٱلَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ وَلَا يَئُودُهُ حِفْظُهُمَا وَهُوَ ٱلْعَلِيُّ ٱلْعَظِيمُ",
+      "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
     transliteration:
       "Allahu la ilaha illa Huwal-Hayyul-Qayyum. La ta'khudhahu sinatun wa la nawm. Lahu ma fis-samawati wa ma fil-ard. Man dhalladhi yashfa'u indahu illa bi-idhnih. Ya'lamu ma bayna aydihim wa ma khalfahum. Wa la yuhituna bishay'in min ilmihi illa bima sha'. Wasi'a kursiyyuhus-samawati wal-ard. Wa la ya'uduhu hifzuhuma. Wa Huwal-Aliyyul-Azeem.",
-    meaning: "Ayat al-Kursi before sleep",
+    meaning:
+      "Allah! There is no god but Him, the Ever-Living, the Sustainer. Neither drowsiness nor sleep overtakes Him. To Him belongs all that is in the heavens and earth. Who can intercede with Him except by His permission? He knows what lies before them and behind them. They grasp nothing of His knowledge except what He wills. His Kursi encompasses the heavens and earth. Guarding them does not tire Him. He is the Most High, the Magnificent.",
     target: 1,
   }),
   dhikr("sleep", {
     id: "sleep-three-quls",
     arabic:
-      "قُلْ هُوَ ٱللَّٰهُ أَحَدٌ ۝ ٱللَّٰهُ ٱلصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ ۩ قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِي ٱلْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ ۩ قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ ۝ مَلِكِ ٱلنَّاسِ ۝ إِلَٰهِ ٱلنَّاسِ ۝ مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ ۝ ٱلَّذِي يُوَسْوِسُ فِي صُدُورِ ٱلنَّاسِ ۝ مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ",
+      "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",
     transliteration:
       "Al-Ikhlas: Qul Huwa Allahu Ahad. Allahus-Samad. Lam yalid wa lam yulad. Wa lam yakun lahu kufuwan ahad. | Al-Falaq: Qul a'udhu bi Rabbil-Falaq. Min sharri ma khalaq. Wa min sharri ghasiqin idha waqab. Wa min sharrin-naffathati fil-uqad. Wa min sharri hasidin idha hasad. | An-Nas: Qul a'udhu bi Rabbin-Nas. Malikin-Nas. Ilahin-Nas. Min sharril-waswasil-khannas. Alladhi yuwaswisu fi sudurin-nas. Minal-jinnati wan-nas.",
-    meaning: "The three Quls before sleep",
+    meaning:
+      "Say, He is Allah, One. Allah, the One on whom all depend. He neither begets nor was born. None is equal to Him. Say, I seek refuge in the Lord of daybreak from the evil of what He created, from the evil of darkness as it settles, from the evil of those who blow on knots, and from the evil of an envier when he envies. Say, I seek refuge in the Lord of humanity, the King of humanity, the God of humanity, from the evil of the retreating whisperer who whispers into human hearts, from among jinn and people.",
     target: 3,
   }),
-
   dhikr("after-salah", {
     id: "after-salah-astaghfirullah",
     arabic: "أَسْتَغْفِرُ ٱللَّٰهَ",
     transliteration: "Astaghfirullah",
-    meaning: "I seek Allah's forgiveness after salah",
+    meaning: "I seek forgiveness from Allah.",
     target: 3,
   }),
   dhikr("after-salah", {
     id: "after-salah-antas-salam",
     arabic:
-      "ٱللَّٰهُمَّ أَنْتَ ٱلسَّلَامُ وَمِنْكَ ٱلسَّلَامُ تَبَارَكْتَ يَا ذَا ٱلْجَلَالِ وَٱلْإِكْرَامِ",
-    transliteration: "Allahumma Antas-Salam wa minkas-salam tabarakta ya Dhal-Jalali wal-Ikram",
-    meaning: "O Allah, You are Peace and from You is peace",
+      "ٱللَّٰهُمَّ أَنْتَ ٱلسَّلَامُ وَمِنْكَ ٱلسَّلَامُ تَبَارَكْتَ ذَا ٱلْجَلَالِ وَٱلْإِكْرَامِ",
+    transliteration:
+      "Allāhumma anta as-salāmu wa minka as-salām, tabārakta dhā al-jalāli wal-ikrām.",
+    meaning:
+      "O Allah, You are Peace and peace comes from You. Blessed are You, Possessor of majesty and honour.",
     target: 1,
   }),
   dhikr("after-salah", {
@@ -511,31 +523,32 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     id: "after-salah-la-ilaha-wahdahu",
     arabic: "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ",
     transliteration: "La ilaha illAllahu wahdahu la shareeka lah, lahul-mulku wa lahul-hamd",
-    meaning: "There is no god but Allah alone",
+    meaning: "There is no god but Allah alone, without partner. Dominion and praise belong to Him.",
     target: 1,
   }),
   dhikr("after-salah", {
     id: "after-salah-ayat-kursi",
     arabic:
-      "ٱللَّٰهُ لَا إِلَٰهَ إِلَّا هُوَ ٱلْحَيُّ ٱلْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَّهُ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلْأَرْضِ مَن ذَا ٱلَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ وَلَا يَئُودُهُ حِفْظُهُمَا وَهُوَ ٱلْعَلِيُّ ٱلْعَظِيمُ",
+      "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
     transliteration:
       "Allahu la ilaha illa Huwal-Hayyul-Qayyum. La ta'khudhahu sinatun wa la nawm. Lahu ma fis-samawati wa ma fil-ard. Man dhalladhi yashfa'u indahu illa bi-idhnih. Ya'lamu ma bayna aydihim wa ma khalfahum. Wa la yuhituna bishay'in min ilmihi illa bima sha'. Wasi'a kursiyyuhus-samawati wal-ard. Wa la ya'uduhu hifzuhuma. Wa Huwal-Aliyyul-Azeem.",
-    meaning: "Ayat al-Kursi after salah",
+    meaning:
+      "Allah! There is no god but Him, the Ever-Living, the Sustainer. Neither drowsiness nor sleep overtakes Him. To Him belongs all that is in the heavens and earth. Who can intercede with Him except by His permission? He knows what lies before them and behind them. They grasp nothing of His knowledge except what He wills. His Kursi encompasses the heavens and earth. Guarding them does not tire Him. He is the Most High, the Magnificent.",
     target: 1,
   }),
-
   dhikr("tawbah", {
     id: "tawbah-astaghfirullah-al-azeem",
     arabic: "أَسْتَغْفِرُ ٱللَّٰهَ ٱلْعَظِيمَ ٱلَّذِي لَا إِلَٰهَ إِلَّا هُوَ وَأَتُوبُ إِلَيْهِ",
     transliteration: "Astaghfirullahal-'Azeem alladhi la ilaha illa Huwa wa atubu ilayh",
-    meaning: "I seek forgiveness from Allah the Mighty and repent to Him",
+    meaning:
+      "I seek forgiveness from Allah the Magnificent, besides whom there is no god, and I repent to Him.",
     target: 100,
   }),
   dhikr("tawbah", {
     id: "tawbah-rabbighfir-warham",
     arabic: "رَبِّ ٱغْفِرْ وَٱرْحَمْ وَأَنْتَ خَيْرُ ٱلرَّاحِمِينَ",
     transliteration: "Rabbi-ghfir warham wa Anta khayrur-rahimeen",
-    meaning: "My Lord, forgive and have mercy",
+    meaning: "My Lord, forgive and show mercy. You are the best of those who show mercy.",
     target: 7,
   }),
   dhikr("tawbah", {
@@ -544,14 +557,15 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
       "رَبَّنَا ظَلَمْنَا أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ ٱلْخَاسِرِينَ",
     transliteration:
       "Rabbana zalamna anfusana wa in lam taghfir lana wa tarhamna lanakuunanna minal-khasiriin.",
-    meaning: "Our Lord, we have wronged ourselves",
+    meaning:
+      "Our Lord, we have wronged ourselves. If You do not forgive us and have mercy on us, we will certainly be among the losers.",
     target: 7,
   }),
   dhikr("tawbah", {
     id: "tawbah-la-ilaha-illa-anta",
     arabic: "لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ ٱلظَّالِمِينَ",
     transliteration: "La ilaha illa Anta subhanaka inni kuntu minaz-zalimeen",
-    meaning: "There is no god but You; I was among the wrongdoers",
+    meaning: "There is no god but You. Glory be to You. I was indeed among the wrongdoers.",
     target: 40,
   }),
   dhikr("tawbah", {
@@ -568,7 +582,6 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     meaning: "My Lord, I have wronged myself, so forgive me",
     target: 7,
   }),
-
   dhikr("stress-relief", {
     id: "stress-hasbunallah",
     arabic: "حَسْبُنَا ٱللَّٰهُ وَنِعْمَ ٱلْوَكِيلُ",
@@ -594,21 +607,22 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     id: "stress-allahumma-rahmataka",
     arabic: "ٱللَّٰهُمَّ رَحْمَتَكَ أَرْجُو فَلَا تَكِلْنِي إِلَىٰ نَفْسِي طَرْفَةَ عَيْنٍ",
     transliteration: "Allahumma rahmataka arju fala takilni ila nafsi tarfata 'ayn",
-    meaning: "O Allah, I hope for Your mercy; do not leave me to myself",
+    meaning:
+      "O Allah, I hope for Your mercy. Do not leave me to myself even for the blink of an eye.",
     target: 7,
   }),
   dhikr("stress-relief", {
     id: "stress-la-ilaha-anta",
     arabic: "لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ ٱلظَّالِمِينَ",
     transliteration: "La ilaha illa Anta subhanaka inni kuntu minaz-zalimeen",
-    meaning: "A supplication of relief and return",
+    meaning: "There is no god but You. Glory be to You. I was indeed among the wrongdoers.",
     target: 40,
   }),
   dhikr("stress-relief", {
     id: "stress-hasbi-allahu",
     arabic: "حَسْبِيَ ٱللَّٰهُ لَا إِلَٰهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ",
     transliteration: "HasbiyAllahu la ilaha illa Huwa 'alayhi tawakkalt",
-    meaning: "Allah is sufficient for me; upon Him I rely",
+    meaning: "Allah is enough for me. There is no god but Him. In Him I trust.",
     target: 7,
   }),
   dhikr("stress-relief", {
@@ -618,7 +632,6 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     meaning: "Indeed we belong to Allah and to Him we return",
     target: 7,
   }),
-
   dhikr("study-focus", {
     id: "study-rabbi-zidni-ilma",
     arabic: "رَبِّ زِدْنِي عِلْمًا",
@@ -639,7 +652,7 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
       "ٱللَّٰهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا",
     transliteration:
       "Allahumma inni as'aluka 'ilman nafi'an wa rizqan tayyiban wa 'amalan mutaqabbala",
-    meaning: "O Allah, I ask You for beneficial knowledge",
+    meaning: "O Allah, I ask You for beneficial knowledge, wholesome provision and accepted deeds.",
     target: 7,
   }),
   dhikr("study-focus", {
@@ -663,7 +676,6 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     meaning: "O Allah, grant me understanding of the religion",
     target: 11,
   }),
-
   dhikr("gratitude", {
     id: "gratitude-alhamdulillah",
     arabic: "ٱلْحَمْدُ لِلَّٰهِ",
@@ -706,7 +718,6 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     meaning: "Glory and praise be to Allah",
     target: 100,
   }),
-
   dhikr("tawakkul", {
     id: "tawakkul-tawakkaltu-alallah",
     arabic: "تَوَكَّلْتُ عَلَى ٱللَّٰهِ",
@@ -723,24 +734,24 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
   }),
   dhikr("tawakkul", {
     id: "tawakkul-bismillah-tawakkaltu",
-    arabic:
-      "بِسْمِ ٱللَّٰهِ تَوَكَّلْتُ عَلَى ٱللَّٰهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّٰهِ",
-    transliteration: "Bismillah, tawakkaltu 'ala Allah, wa la hawla wa la quwwata illa billah",
-    meaning: "In Allah's name, I rely upon Allah",
+    arabic: "بِسْمِ ٱللَّٰهِ تَوَكَّلْتُ عَلَى ٱللَّٰهِ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّٰهِ",
+    transliteration: "Bismillāh, tawakkaltu ʿalā Allāh, lā ḥawla wa lā quwwata illā billāh.",
+    meaning:
+      "In Allah’s name, I trust in Allah. There is no power or strength except through Allah.",
     target: 1,
   }),
   dhikr("tawakkul", {
     id: "tawakkul-hasbi-allahu",
     arabic: "حَسْبِيَ ٱللَّٰهُ لَا إِلَٰهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ",
     transliteration: "HasbiyAllahu la ilaha illa Huwa 'alayhi tawakkalt",
-    meaning: "Allah is sufficient for me; upon Him I rely",
+    meaning: "Allah is enough for me. There is no god but Him. In Him I trust.",
     target: 7,
   }),
   dhikr("tawakkul", {
     id: "tawakkul-afawwidu-amri",
     arabic: "وَأُفَوِّضُ أَمْرِي إِلَى ٱللَّٰهِ إِنَّ ٱللَّٰهَ بَصِيرٌ بِٱلْعِبَادِ",
     transliteration: "Wa ufawwidu amri ila Allah, inna Allaha Baseerun bil-'ibad",
-    meaning: "I entrust my affair to Allah",
+    meaning: "I entrust my affairs to Allah. Allah sees His servants.",
     target: 7,
   }),
   dhikr("tawakkul", {
@@ -750,14 +761,14 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     meaning: "If Allah helps you, none can overcome you",
     target: 7,
   }),
-
   dhikr("dhul-hijjah", {
     id: "dhul-hijjah-takbir",
     arabic:
       "ٱللَّٰهُ أَكْبَرُ ٱللَّٰهُ أَكْبَرُ لَا إِلَٰهَ إِلَّا ٱللَّٰهُ وَٱللَّٰهُ أَكْبَرُ ٱللَّٰهُ أَكْبَرُ وَلِلَّٰهِ ٱلْحَمْدُ",
     transliteration:
-      "Allahu akbar, Allahu akbar, la ilaha illAllah, wallahu akbar, wa lillahil-hamd",
-    meaning: "The takbir of Dhul Hijjah",
+      "Allāhu akbar, Allāhu akbar, lā ilāha illā Allāh, wallāhu akbar, Allāhu akbar, wa lillāhi l-ḥamd.",
+    meaning:
+      "Allah is the Greatest, Allah is the Greatest. There is no god but Allah. Allah is the Greatest, Allah is the Greatest, and all praise belongs to Allah.",
     target: 33,
   }),
   dhikr("dhul-hijjah", {
@@ -792,11 +803,10 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     id: "dhul-hijjah-talbiya",
     arabic: "لَبَّيْكَ ٱللَّٰهُمَّ لَبَّيْكَ لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ",
     transliteration: "Labbayka Allahumma labbayk, labbayka la shareeka laka labbayk",
-    meaning: "The talbiyah of Hajj",
+    meaning:
+      "Here I am at Your service, O Allah, here I am. Here I am, You have no partner, here I am.",
     target: 33,
   }),
-
-  // ===== Expansion: additional authentic adhkar =====
   dhikr("tasbeeh", {
     id: "tasbeeh-subhanallah-adada",
     arabic:
@@ -835,7 +845,6 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     meaning: "O Allah, help me to remember You, thank You, and worship You well",
     target: 7,
   }),
-
   dhikr("istighfar", {
     id: "istighfar-allahumma-anta-rabbi",
     arabic: "ٱللَّٰهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ",
@@ -864,7 +873,6 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     meaning: "I seek Allah my Lord's forgiveness from every sin and turn to Him",
     target: 33,
   }),
-
   dhikr("salawat", {
     id: "salawat-allahumma-salli-wa-baarik",
     arabic: "ٱللَّٰهُمَّ صَلِّ وَبَارِكْ عَلَىٰ سَيِّدِنَا مُحَمَّدٍ",
@@ -875,8 +883,10 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
   dhikr("salawat", {
     id: "salawat-afdal",
     arabic: "ٱللَّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ ٱلنَّبِيِّ ٱلْأُمِّيِّ وَعَلَىٰ آلِهِ وَسَلِّمْ",
-    transliteration: "Allahumma salli 'ala Muhammadinin-nabiyyil-ummiyyi wa 'ala alihi wa sallim",
-    meaning: "O Allah, bless Muhammad ﷺ the unlettered Prophet and his family",
+    transliteration:
+      "Allāhumma ṣalli ʿalā Muḥammadin an-nabiyyi al-ummiyyi wa ʿalā ālihi wa sallim.",
+    meaning:
+      "O Allah, send prayers and peace upon Muhammad, the unlettered Prophet, and his family.",
     target: 33,
   }),
   dhikr("salawat", {
@@ -886,12 +896,11 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     meaning: "O Allah, bless the light of lights, our master Muhammad ﷺ",
     target: 33,
   }),
-
   dhikr("morning", {
     id: "morning-subhanallahi-wa-bihamdihi",
     arabic: "سُبْحَانَ ٱللَّٰهِ وَبِحَمْدِهِ",
     transliteration: "SubhanAllahi wa bihamdihi",
-    meaning: "Glory and praise to Allah (100x in morning)",
+    meaning: "Glory and praise be to Allah.",
     target: 100,
   }),
   dhikr("morning", {
@@ -900,7 +909,8 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
       "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
     transliteration:
       "La ilaha illAllahu wahdahu la shareeka lah, lahul-mulku wa lahul-hamd, wa Huwa 'ala kulli shay'in Qadeer",
-    meaning: "Recited 100x in the morning for great reward",
+    meaning:
+      "There is no god but Allah alone, without partner. Dominion and praise belong to Him. He has power over everything.",
     target: 100,
   }),
   dhikr("morning", {
@@ -912,12 +922,11 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     meaning: "O Allah, grant me well-being in my body, hearing, and sight",
     target: 3,
   }),
-
   dhikr("evening", {
     id: "evening-subhanallahi-wa-bihamdihi",
     arabic: "سُبْحَانَ ٱللَّٰهِ وَبِحَمْدِهِ",
     transliteration: "SubhanAllahi wa bihamdihi",
-    meaning: "Glory and praise to Allah (100x in evening)",
+    meaning: "Glory and praise be to Allah.",
     target: 100,
   }),
   dhikr("evening", {
@@ -926,7 +935,8 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
       "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
     transliteration:
       "La ilaha illAllahu wahdahu la shareeka lah, lahul-mulku wa lahul-hamd, wa Huwa ala kulli shay'in Qadeer.",
-    meaning: "Tahlil — equivalent to freeing 10 slaves",
+    meaning:
+      "There is no god but Allah alone, without partner. Dominion and praise belong to Him. He has power over everything.",
     target: 10,
   }),
   dhikr("evening", {
@@ -935,15 +945,16 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
       "حَسْبِيَ ٱللَّٰهُ لَا إِلَٰهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ ٱلْعَرْشِ ٱلْعَظِيمِ",
     transliteration:
       "HasbiyAllahu la ilaha illa Huwa 'alayhi tawakkalt wa Huwa Rabbul-'Arshil-'Azeem",
-    meaning: "Allah is sufficient for me (7x)",
+    meaning:
+      "Allah is enough for me. There is no god but Him. I trust in Him and He is Lord of the magnificent Throne.",
     target: 7,
   }),
-
   dhikr("sleep", {
     id: "sleep-alhamdulillahilladhi",
     arabic: "ٱلْحَمْدُ لِلَّٰهِ ٱلَّذِي أَطْعَمَنَا وَسَقَانَا وَكَفَانَا وَآوَانَا",
     transliteration: "Alhamdulillahilladhi at'amana wa saqana wa kafana wa awana",
-    meaning: "Praise be to Allah who has fed, given drink, sufficed, and sheltered us",
+    meaning:
+      "Praise belongs to Allah who fed us, gave us drink, provided enough for us and sheltered us.",
     target: 1,
   }),
   dhikr("sleep", {
@@ -953,7 +964,6 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     meaning: "O Allah, I submit myself to You and entrust my affair to You",
     target: 1,
   }),
-
   dhikr("after-salah", {
     id: "after-salah-la-hawla",
     arabic: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّٰهِ",
@@ -968,7 +978,6 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     meaning: "O Allah, help me remember You, thank You, and worship You well",
     target: 1,
   }),
-
   dhikr("tawbah", {
     id: "tawbah-rabbi-tubt",
     arabic: "رَبِّ تُبْتُ إِلَيْكَ فَتُبْ عَلَيَّ",
@@ -990,7 +999,6 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     meaning: "O Allah, I ask You for sincere repentance",
     target: 11,
   }),
-
   dhikr("stress-relief", {
     id: "stress-allahumma-inni-aoodhu",
     arabic: "ٱللَّٰهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ ٱلْهَمِّ وَٱلْحَزَنِ",
@@ -1004,17 +1012,10 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
       "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ ٱلْعَظِيمُ ٱلْحَلِيمُ، لَا إِلَٰهَ إِلَّا ٱللَّٰهُ رَبُّ ٱلْعَرْشِ ٱلْعَظِيمِ",
     transliteration:
       "La ilaha illAllahul-'Azeemul-Haleem, la ilaha illAllahu Rabbul-'Arshil-'Azeem",
-    meaning: "Du'a of distress",
+    meaning:
+      "There is no god but Allah, the Magnificent, the Forbearing. There is no god but Allah, Lord of the magnificent Throne.",
     target: 3,
   }),
-  dhikr("stress-relief", {
-    id: "stress-allahumma-rahmataka",
-    arabic: "ٱللَّٰهُمَّ رَحْمَتَكَ أَرْجُو",
-    transliteration: "Allahumma rahmataka arju",
-    meaning: "O Allah, I hope for Your mercy",
-    target: 33,
-  }),
-
   dhikr("study-focus", {
     id: "study-allahumma-la-sahla",
     arabic: "ٱللَّٰهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا",
@@ -1027,10 +1028,10 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     arabic:
       "ٱللَّٰهُمَّ ٱنْفَعْنِي بِمَا عَلَّمْتَنِي وَعَلِّمْنِي مَا يَنْفَعُنِي وَزِدْنِي عِلْمًا",
     transliteration: "Allahumma anfa'ni bima 'allamtani wa 'allimni ma yanfa'uni wa zidni 'ilma",
-    meaning: "O Allah, benefit me with what You have taught me, and increase me in knowledge",
+    meaning:
+      "O Allah, benefit me through what You taught me, teach me what benefits me, and increase me in knowledge.",
     target: 3,
   }),
-
   dhikr("gratitude", {
     id: "gratitude-alhamdulillah-hamdan",
     arabic: "ٱلْحَمْدُ لِلَّٰهِ حَمْدًا يُوَافِي نِعَمَهُ وَيُكَافِئُ مَزِيدَهُ",
@@ -1045,7 +1046,6 @@ export const DHIKR_DATABASE: LibraryEntry[] = [
     meaning: "O Most Appreciative",
     target: 33,
   }),
-
   dhikr("tawakkul", {
     id: "tawakkul-rabbi-hasbi",
     arabic: "حَسْبِيَ ٱللَّٰهُ",
