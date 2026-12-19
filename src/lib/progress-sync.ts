@@ -46,7 +46,10 @@ export function startSync() {
   started = true;
   cloud.client.auth.onAuthStateChange((event, session) => {
     const next = session?.user.id ?? null;
-    if (event === "SIGNED_OUT") localStorage.removeItem(key);
+    if (event === "SIGNED_OUT") {
+      window.dispatchEvent(new Event("dhikr:signed-out"));
+      localStorage.removeItem(key);
+    }
     if (owner === next) return;
     owner = next;
     sequence++;

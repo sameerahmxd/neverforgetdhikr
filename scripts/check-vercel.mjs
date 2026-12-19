@@ -85,6 +85,13 @@ for (const path of [
     }
     assert.ok(!home.includes('class="counter"'), "Counter should wait for a choice");
   }
+  if (
+    home.includes("Continue with Google") &&
+    ["/library", "/names", "/duas", "/settings", "/stats"].includes(path)
+  ) {
+    assert.ok(html.includes("Continue as guest"), "Missing entry gate on " + path);
+    assert.ok(!html.includes('class="dock"'), "App navigation exposed on " + path);
+  }
   assert.match(html, /<main\b/);
   assert.match(html, /<h1\b/);
   const policy = response.headers.get("content-security-policy");

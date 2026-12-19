@@ -36,7 +36,7 @@ export function Account({ onEnter }: { onEnter?: () => void }) {
   useEffect(() => {
     try {
       const result = location.hash;
-      if (result === "#auth-error" || result === "#signed-in") {
+      if (result === "#auth-error" || (!onEnter && result === "#signed-in")) {
         history.replaceState(history.state, "", location.pathname);
         if (result === "#auth-error")
           setMessage("Sign-in didn’t finish. Try again or request a new email link.");
@@ -49,7 +49,7 @@ export function Account({ onEnter }: { onEnter?: () => void }) {
     } catch {
       setMessage("Allow browser storage to sign in.");
     }
-  }, []);
+  }, [onEnter]);
   useEffect(() => {
     if (!started || !configured) return;
     let disposed = false;
