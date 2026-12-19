@@ -2,7 +2,7 @@ import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/
 import { AppLogo } from "./AppLogo";
 import { Link } from "@tanstack/react-router";
 import { Home, BarChart3, Settings, Library, Heart, BookOpen, Moon } from "lucide-react";
-import { useRef } from "react";
+import { useRef, memo } from "react";
 
 interface Props {
   onFocusMode: () => void;
@@ -22,7 +22,7 @@ const items = [
   { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
-export function SideDrawer({ onFocusMode, open, onClose, streak, todayCount, dailyGoal }: Props) {
+function Drawer({ onFocusMode, open, onClose, streak, todayCount, dailyGoal }: Props) {
   const start = useRef<{ x: number; y: number } | null>(null);
   return (
     <Sheet
@@ -99,3 +99,6 @@ export function SideDrawer({ onFocusMode, open, onClose, streak, todayCount, dai
     </Sheet>
   );
 }
+
+// The closed sheet has no visible stats. Read fresh props when it opens.
+export const SideDrawer = memo(Drawer, (before, after) => !before.open && !after.open);

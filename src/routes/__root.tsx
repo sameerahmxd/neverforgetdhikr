@@ -3,7 +3,7 @@ import { authKey, configured } from "@/lib/cloud-config";
 import { Account } from "@/components/Account";
 import { AppLogo } from "@/components/AppLogo";
 import { Dock } from "@/components/Dock";
-import { useDhikrStore } from "@/lib/dhikr-store";
+import { useDeviceSettings, useStorageNotice } from "@/lib/dhikr-store";
 import amiri from "@fontsource/amiri/files/amiri-arabic-400-normal.woff2?url";
 import {
   Outlet,
@@ -154,11 +154,11 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 function DeviceStatus() {
-  const { state, notice } = useDhikrStore();
-  const theme = state.settings.theme;
+  const { theme, ambient } = useDeviceSettings();
+  const notice = useStorageNotice();
   useEffect(() => {
-    document.documentElement.dataset.ambient = state.settings.ambient === false ? "off" : "on";
-  }, [state.settings.ambient]);
+    document.documentElement.dataset.ambient = ambient === false ? "off" : "on";
+  }, [ambient]);
   useEffect(() => {
     if (!theme) return;
     document.documentElement.dataset.theme = theme;
@@ -207,6 +207,7 @@ function RootComponent() {
     const code = params.get("code");
     const failed = params.has("error") || location.hash.startsWith("#error=");
     if (
+      import.meta.env.MODE !== "android" &&
       ["/auth/callback", "/", "/settings"].includes(location.pathname) &&
       (location.pathname === "/auth/callback" || code || failed)
     ) {
@@ -250,9 +251,11 @@ function RootComponent() {
         <div className="mist" />
         <div className="ridge" />
       </div>
-      <div className="splash" aria-hidden="true">
-        <AppLogo />
-      </div>
+      {import.meta.env.MODE !== "android" && (
+        <div className="splash" aria-hidden="true">
+          <AppLogo />
+        </div>
+      )}
       <DeviceStatus />
       {showWelcome ? (
         <main className="welcome">

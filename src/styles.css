@@ -744,7 +744,7 @@ body {
 }
 .page > header,
 .session-bar {
-  animation: glide-in 0.5s ease-out;
+  animation: glide-in 220ms ease-out;
 }
 @keyframes glide-in {
   from {
@@ -754,7 +754,7 @@ body {
 }
 @media (prefers-reduced-motion: no-preference) {
   .dock a[aria-current] svg {
-    animation: float-icon 330ms ease-out;
+    animation: float-icon 230ms ease-out;
   }
   .indicator::after {
     content: "";
@@ -824,7 +824,7 @@ a {
 .search-glass,
 .pack,
 .session-bar .circle-action {
-  backdrop-filter: blur(18px) saturate(112%);
+  backdrop-filter: blur(10px);
 }
 .dock {
   position: fixed;
@@ -985,7 +985,7 @@ body:has([data-focus="true"]) .dock {
     color-mix(in srgb, var(--primary) 35%, transparent),
     transparent 65%
   );
-  animation: burst 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: burst 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes burst {
   from {
@@ -1008,8 +1008,8 @@ body:has([data-focus="true"]) .dock {
   transform-box: fill-box;
   transform-origin: center;
   transition:
-    transform 0.35s ease-out,
-    opacity 0.35s ease-out;
+    transform 190ms ease-out,
+    opacity 190ms ease-out;
 }
 .counter-bead.lit {
   opacity: 1;
@@ -1719,4 +1719,55 @@ body:has(.page) .mist {
 }
 .information {
   overflow-wrap: anywhere;
+}
+
+/* Keep the reading surface quiet and touch controls easy to reach. */
+.legal-links summary,
+.settings button,
+.search-glass button,
+.filters select,
+.page > header [aria-label^="Back"],
+.welcome button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.legal-links summary {
+  cursor: pointer;
+  padding-block: 12px;
+  font-weight: 550;
+}
+.legal-links[open] summary {
+  color: var(--primary);
+}
+.page .font-arabic,
+.verse .font-arabic {
+  letter-spacing: normal;
+  text-wrap: pretty;
+}
+.welcome input,
+.settings input:not([type="checkbox"]) {
+  font-size: 1rem;
+}
+:where(button, a, summary, select, input):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  .dock,
+  .search-glass,
+  .drawer,
+  .detail {
+    backdrop-filter: none;
+    background: color-mix(in srgb, var(--background) 93%, var(--primary) 7%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .library article,
+  .library .pack-row,
+  .legal-links nav {
+    animation: rise 180ms ease-out;
+  }
+  .search-glass:focus-within {
+    transform: translateY(-1px);
+  }
 }

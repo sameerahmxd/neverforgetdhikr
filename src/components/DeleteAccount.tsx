@@ -32,7 +32,7 @@ export function DeleteAccount() {
     setBusy(true);
     setStatus("");
     try {
-      const { client, callbackUrl } = await import("@/lib/cloud");
+      const { client, google } = await import("@/lib/cloud");
       const user = (await client.auth.getSession()).data.session?.user;
       if (!user?.email || user.email !== email) throw Error();
       if (action === "delete") {
@@ -52,14 +52,8 @@ export function DeleteAccount() {
       sessionStorage.setItem(marker, user.id);
       if (action === "google") {
         sessionStorage.setItem(authKey + "-delete-return", String(Date.now() + 600000));
-        const result = await client.auth.signInWithOAuth({
-          provider: "google",
-          options: {
-            redirectTo: callbackUrl,
-            queryParams: { prompt: "select_account", max_age: "0" },
-          },
-        });
-        if (result.error) throw result.error;
+        if (!(await google(true))) throw Error();
+        setStatus("Complete verification in your browser. If you cancelled, you can try again.");
       } else {
         const result = await client.auth.signInWithPassword({ email: user.email, password: value });
         if (result.error || result.data.user?.id !== user.id) throw Error();

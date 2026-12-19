@@ -1,7 +1,7 @@
 import * as cloud from "./cloud";
 import { getProgress, restoreSession, subscribe, type AppState } from "./dhikr-store";
 import { exportBackup } from "./persistence";
-import { syncPlan, type Checkpoint } from "./sync-plan";
+import { reconcileConflict, syncPlan, type Checkpoint } from "./sync-plan";
 import { authKey } from "./cloud-config";
 
 const key = authKey + "-sync";
@@ -33,11 +33,22 @@ async function digest(state: AppState) {
 let owner: string | null = null;
 let sequence = 0;
 let started = false;
+let queued = false;
+let lastState: AppState | undefined;
+let lastDigest: Promise<string> | undefined;
+function fingerprint(state: AppState) {
+  if (state !== lastState) {
+    lastState = state;
+    lastDigest = digest(state);
+  }
+  return lastDigest!;
+}
 let timer: number | undefined;
 function schedule(delay = 1600) {
-  if (!owner) return;
+  if (!owner || document.hidden || !navigator.onLine) return;
   window.clearTimeout(timer);
   timer = window.setTimeout(() => {
+    timer = undefined;
     void run("refresh");
   }, delay);
 }
@@ -53,32 +64,41 @@ export function startSync() {
     if (owner === next) return;
     owner = next;
     sequence++;
+    queued = false;
+    lastState = undefined;
+    lastDigest = undefined;
     window.clearTimeout(timer);
     report({ copy: undefined, enabled: false, status: "off", busy: false });
-    if (owner) schedule(0);
+    if (owner) {
+      if (navigator.onLine) schedule(0);
+      else report({ status: "waiting" });
+    }
   });
   subscribe(() => {
-    if (view.enabled) schedule();
+    if (view.enabled && view.status !== "conflict") schedule();
   });
   window.addEventListener("online", () => schedule(0));
   window.addEventListener("focus", () => {
-    if (view.enabled) schedule(200);
+    if (view.enabled || view.status === "waiting") schedule(200);
   });
   window.addEventListener("storage", (e) => {
     if (e.key === key) schedule(100);
   });
   document.addEventListener("visibilitychange", () => {
-    if (view.enabled) schedule(0);
+    window.clearTimeout(timer);
+    if (!document.hidden) schedule(100);
   });
-  window.setInterval(() => {
-    if (owner && !document.hidden && (view.enabled || view.status === "waiting"))
-      void run("refresh");
-  }, 30000);
 }
 
 export async function run(action: Action, expectedOwner?: string) {
   const id = owner;
-  if (!id || (expectedOwner && id !== expectedOwner) || view.busy) return;
+  if (!id || (expectedOwner && id !== expectedOwner)) return;
+  if (view.busy) {
+    if (action === "refresh") queued = true;
+    return;
+  }
+  window.clearTimeout(timer);
+  timer = undefined;
   const ticket = ++sequence;
   const valid = () => ticket === sequence && owner === id;
   const previous = view.copy;
@@ -109,7 +129,7 @@ export async function run(action: Action, expectedOwner?: string) {
       report({ copy, status: "off" });
       return;
     }
-    let hash = await digest(local);
+    let hash = await fingerprint(local);
     if (!unchanged()) return;
     const plan =
       action === "save"
@@ -122,14 +142,22 @@ export async function run(action: Action, expectedOwner?: string) {
       report({ copy: null, enabled: false, status: "removed" });
       return;
     }
-    if (plan === "upload") {
+    if (plan === "conflict" && copy) {
+      const remote = await cloud.download(id, copy);
+      const match = reconcileConflict(hash, await digest(remote));
+      if (!unchanged()) return;
+      if (match === "conflict") {
+        report({ copy, status: "conflict" });
+        return;
+      }
+    } else if (plan === "upload") {
       copy = await cloud.upload(id, local, copy);
     } else if (plan === "download" && copy) {
       const incoming = await cloud.download(id, copy);
       hash = await digest(incoming);
       if (!unchanged() || !restoreSession(incoming, local)) throw Error();
     } else {
-      report({ copy, status: plan === "conflict" ? "conflict" : "current" });
+      report({ copy, status: "current" });
       return;
     }
     if (!unchanged() || !copy) return;
@@ -139,6 +167,15 @@ export async function run(action: Action, expectedOwner?: string) {
   } catch {
     if (valid()) report({ status: "waiting", copy: undefined });
   } finally {
-    if (valid()) report({ busy: false });
+    if (valid()) {
+      report({ busy: false });
+      if (queued) schedule(500);
+      else if (view.status === "waiting") schedule(30000);
+      else if (view.enabled && view.status === "current") {
+        // Keep any earlier debounce scheduled by taps during a request.
+        if (timer === undefined) schedule(120000);
+      }
+      queued = false;
+    }
   }
 }

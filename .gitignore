@@ -33,3 +33,9 @@ dist-ssr
 
 # Local Vercel output and project metadata
 .vercel/
+
+# Never commit Android signing material
+*.jks
+*.keystore
+*.p12
+key.properties

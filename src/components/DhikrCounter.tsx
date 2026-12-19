@@ -118,10 +118,12 @@ function motionAllowed() {
   return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+// Avoid synchronous animation enumeration on every rapid tap.
+const pulses = new WeakMap<Element, Animation>();
 function pop(element: Element | null | undefined, scale: number, duration: number) {
   if (!element?.animate) return;
-  element.getAnimations().forEach((animation) => animation.cancel());
-  element.animate(
+  pulses.get(element)?.cancel();
+  const animation = element.animate(
     [
       { transform: "scale(1)" },
       { transform: "scale(" + scale + ")", offset: 0.4 },
@@ -129,6 +131,7 @@ function pop(element: Element | null | undefined, scale: number, duration: numbe
     ],
     { duration, easing: "ease-out" },
   );
+  pulses.set(element, animation);
 }
 
 export function DhikrCounter({
@@ -186,7 +189,7 @@ export function DhikrCounter({
   function resetRound() {
     finishTransition();
     cancel();
-    if (vibration) vibrate([40, 30, 40]);
+    if (vibration) vibrate(18, "confirm");
     setFeedback("Count reset");
     onReset?.();
   }
@@ -222,21 +225,12 @@ export function DhikrCounter({
     const completed = onTap();
     setFeedback(completed ? "Round complete" : "");
     if (motionAllowed()) {
-      pop(face.current?.querySelector(".round"), completed ? 1.06 : 0.94, completed ? 900 : 250);
-      pop(face.current?.querySelector(".digit"), 1.18, 220);
+      pop(face.current?.querySelector(".round"), completed ? 1.045 : 0.967, completed ? 285 : 170);
+      pop(face.current?.querySelector(".digit"), 1.07, 180);
     }
     if (completed && sound && !focus) chime();
     if (vibration) {
-      const n = count + 1;
-      vibrate(
-        completed
-          ? [40, 50, 80, 50, 40]
-          : n === 99
-            ? [40, 50, 80, 50, 80]
-            : n === 33 || n === 66
-              ? [30, 40, 60]
-              : 12,
-      );
+      vibrate(completed ? [18, 32, 24] : 10, completed ? "complete" : "tap");
     }
   }
   const reading = useRef<HTMLDivElement>(null);
@@ -264,10 +258,10 @@ export function DhikrCounter({
     if (!verse) return;
     verse.scrollTop = 0;
     if (!next || !motionAllowed() || !verse.animate) return;
-    const offset = next === "left" ? 26 : -26;
+    const offset = next === "left" ? 22 : -22;
     const slide = verse.animate(
       [
-        { opacity: 0.42, transform: "translate3d(" + offset + "px,0,0)" },
+        { opacity: 0.65, transform: "translate3d(" + offset + "px,0,0)" },
         { opacity: 1, transform: "none" },
       ],
       { duration: 180, easing: "cubic-bezier(.2,.75,.25,1)" },

@@ -5,6 +5,7 @@
 <p align="center"><strong>Remember Allah. Wherever life takes you.</strong></p>
 <p align="center">
   <a href="https://neverforgetdhikr.vercel.app/">Open the app</a> ·
+  <a href="https://github.com/sameerahmxd/neverforgetdhikr/actions/runs/50522689415/artifacts/17323934749">Download Android APK</a> ·
   <a href="https://neverforgetdhikr.vercel.app/sources">Sources</a> ·
   <a href="DEPLOYMENT.md">Deployment</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
@@ -31,6 +32,12 @@ NeverForgetDhikr is a quiet space for daily remembrance. Start a session as a gu
 - **Make it comfortable.** Choose from five themes, turn off ambient animation or use your device’s reduced motion preference.
 - **Pick up on another device.** Export a JSON backup or sign in with Google or email and password to enable optional sync.
 
+### Android v1.1 · Debug build
+
+Sign in to GitHub, [download the Android ZIP](https://github.com/sameerahmxd/neverforgetdhikr/actions/runs/50522689415/artifacts/17323934749), extract it and install `app-debug.apk`. This test build includes Supabase sign-in and guest mode. The download expires on 19 March 2027.
+
+**Back up your progress before uninstalling.** If Android reports a signing conflict, export your JSON backup from the installed app first.
+
 ### Install and use offline
 
 Open the app online and let the service worker finish caching. Choose **Install app** in a supporting browser or **Share → Add to Home Screen** in Safari on iOS. Counting and cached readings work offline. Signing in, syncing, submitting corrections and opening external sources require a connection.
@@ -42,6 +49,12 @@ Guest progress lives in browser storage for this specific origin and profile. Be
 Supabase handles accounts and optional cloud storage. If two devices edit independently, sync pauses so you can choose which copy to keep. Signing out or deleting an account leaves local progress and exported files on the device. Take care on shared devices.
 
 [Privacy policy](https://neverforgetdhikr.vercel.app/privacy) · [Account deletion](https://neverforgetdhikr.vercel.app/delete-account) · [Security reporting](SECURITY.md)
+
+## Android
+
+The [Android build guide](ANDROID.md) covers installation, local builds, Supabase callbacks and signing. The [GitHub Actions workflow](.github/workflows/android.yml) produces a debug APK with the frontend bundled locally. The Android app adds system back handling, theme-aware bars, native haptics and a private JSON share sheet. Guest use works without cloud settings. Sign-in requires a configured build and provider redirects.
+
+Export your progress before changing APK signing keys or uninstalling. Browser storage and Android app storage are separate.
 
 ## How it works
 

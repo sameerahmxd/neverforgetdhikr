@@ -17,3 +17,9 @@ export function syncPlan(
   if (base.revision !== remote) return base.digest === local ? "download" : "conflict";
   return base.digest === local ? "current" : "upload";
 }
+
+// An interrupted upload may already be committed. Identical snapshots
+// can safely adopt that revision without uploading or replacing progress.
+export function reconcileConflict(local: string, remote: string) {
+  return local === remote ? "current" : "conflict";
+}

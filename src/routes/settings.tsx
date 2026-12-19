@@ -215,14 +215,16 @@ function SettingsPage() {
       </header>
 
       <Account />
-      <h2>Legal & Information</h2>
-      <nav className="grid gap-1">
-        {(Object.keys(pages) as (keyof typeof pages)[]).map((k) => (
-          <Link className="py-3 border-b" key={k} to={`/${k}`}>
-            {pages[k]}
-          </Link>
-        ))}
-      </nav>
+      <details className="legal-links mb-6">
+        <summary>Legal &amp; Information</summary>
+        <nav className="grid gap-1">
+          {(Object.keys(pages) as (keyof typeof pages)[]).map((k) => (
+            <Link className="py-3 border-b" key={k} to={`/${k}`}>
+              {pages[k]}
+            </Link>
+          ))}
+        </nav>
+      </details>
       <section>
         <h2>Appearance</h2>
         <div className="grid grid-cols-3 gap-2 mb-6">

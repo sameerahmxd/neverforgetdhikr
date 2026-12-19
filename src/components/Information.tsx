@@ -6,16 +6,16 @@ import { DeleteAccount } from "./DeleteAccount";
 const copy: Record<keyof typeof pages, string[][]> = {
   privacy: [
     [
-      "On your device",
-      "As a guest, your counts, streaks, reading history, favourites, personal text, packs and preferences stay in browser storage. These details can reveal religious practice. Anyone with access to this browser profile may see them. Offline files are cached by a service worker. Browser storage can be cleared or lost. Export a backup before switching devices.",
+      "Cookies and local storage",
+      "As a guest, your counts, streaks, reading history, favourites, personal text, packs and preferences stay in local browser or Android app storage. These details can reveal religious practice. Anyone with access to this browser profile may see them. The website caches offline files with a service worker. Android bundles them in the app. Their storage is separate. Clearing site data or uninstalling the app can erase progress. We do not use advertising or analytics cookies. External sign-in providers may use cookies. Export a backup before switching devices.",
     ],
     [
       "Accounts and sync",
-      "Signing in is optional. Supabase Auth handles email and password or Google OAuth. Google may share your email, name, picture and account identifier. A session is stored in this browser until sign-out or expiry. The app uses session storage during deletion. When you opt in, sync saves a progress backup to Supabase, including personal text and preferences, and checks for changes while active. Manage sync and cloud copies in Settings. Signing out leaves local progress in place.",
+      "Signing in is optional. Supabase Auth handles email and password or Google OAuth. Google may share your email, name, picture and account identifier. A session is stored in this browser or Android WebView until sign-out or expiry. The app uses session storage during deletion. On Android, Google sign-in opens an external browser. The app keeps a short-lived request identifier and a verification key locally to finish sign-in. When you opt in, sync saves a progress backup to Supabase, including personal text and preferences, and checks for changes while active. Manage sync and cloud copies in Settings. Signing out leaves local progress in place.",
     ],
     [
       "Requests and retention",
-      "Private forms send your account ID, timestamp, message, optional email and evidence, and for corrections the reading ID and citation. These are used for review, support and abuse prevention. Account data and requests may remain until removed or your account is deleted. Removing a cloud copy alone leaves your account and reports. Provider logs and backups may persist under provider policies. There is no automatic deletion of files you export.",
+      "Private forms send your account ID, timestamp, message, optional email and evidence, and for corrections the reading ID and citation. These are used for review, support and abuse prevention. Account data and requests may remain until removed or your account is deleted. Removing a cloud copy alone leaves your account and reports. Provider logs and backups may persist under provider policies. Exported JSON includes personal readings, settings and progress. Keep files private. Android sharing creates a temporary cache file, cleaned on a later launch after an hour. Files you save or share elsewhere are outside the app’s control.",
     ],
     [
       "Service providers",
@@ -99,7 +99,9 @@ export function Information({ page }: { page: keyof typeof pages }) {
         ← Settings
       </Link>
       <h1 className="text-2xl mt-5">{pages[page]}</h1>
-      <p className="text-xs text-muted-foreground mt-2 mb-6">Updated 18 December 2026</p>
+      <p className="text-xs text-muted-foreground mt-2 mb-6">
+        Updated {page === "privacy" ? "19" : "18"} December 2026
+      </p>
       {copy[page].map(([title, text]) => (
         <section key={title} className="mb-6">
           <h2 className="font-medium mb-2">{title}</h2>

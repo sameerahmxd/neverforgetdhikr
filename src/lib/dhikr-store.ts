@@ -1,3 +1,4 @@
+import { device, type Pulse } from "./device.ts";
 import { resolveActivePack, chooseNextDhikr } from "./active-pack.ts";
 import { useSyncExternalStore } from "react";
 import { readSession, saveSession, STORAGE_KEY } from "./persistence.ts";
@@ -166,9 +167,11 @@ export const DHUL_HIJJAH_DHIKRS: Dhikr[] = [
 ];
 
 export function dayKey(date = new Date(), offset = 0) {
-  const day = new Date(date);
-  day.setHours(12, 0, 0, 0);
-  day.setDate(day.getDate() + offset);
+  const day = offset ? new Date(date) : date;
+  if (offset) {
+    day.setHours(12, 0, 0, 0);
+    day.setDate(day.getDate() + offset);
+  }
   return [
     day.getFullYear(),
     String(day.getMonth() + 1).padStart(2, "0"),
@@ -334,7 +337,7 @@ function watch() {
     midnight.setHours(24, 0, 0, 0);
     if (dirty && !blocked && write(snapshot.state)) publish(snapshot.state);
     update((s) => s);
-    timer = window.setTimeout(refresh, Math.min(midnight.getTime() - now.getTime(), 60000));
+    if (!document.hidden) timer = window.setTimeout(refresh, midnight.getTime() - now.getTime());
   }
   function sync(event: StorageEvent) {
     if (event.key === STORAGE_KEY && !dirty && event.newValue !== persisted) hydrate();
@@ -349,6 +352,22 @@ function watch() {
     window.removeEventListener("focus", refresh);
     document.removeEventListener("visibilitychange", refresh);
   };
+}
+
+// Stable settings objects avoid repainting the shell on every count.
+export function useDeviceSettings() {
+  return useSyncExternalStore(
+    subscribe,
+    () => snapshot.state.settings,
+    () => initial.state.settings,
+  );
+}
+export function useStorageNotice() {
+  return useSyncExternalStore(
+    subscribe,
+    () => snapshot.notice,
+    () => initial.notice,
+  );
 }
 
 export function useDhikrStore() {
@@ -375,7 +394,12 @@ export function isDhulHijjahFirst10(date = new Date()): boolean {
   }
 }
 
-export function vibrate(pattern: number | number[] = 12) {
+export function vibrate(pattern: number | number[] = 12, kind: Pulse = "tap") {
+  if (!snapshot.state.settings.vibration) return;
+  if (device) {
+    void device.pulse({ kind }).catch(() => undefined);
+    return;
+  }
   if (typeof navigator !== "undefined" && "vibrate" in navigator) {
     try {
       navigator.vibrate(pattern);
