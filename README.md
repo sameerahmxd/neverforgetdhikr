@@ -5,6 +5,7 @@
 <p align="center"><strong>Remember Allah. Wherever life takes you.</strong></p>
 <p align="center">
   <a href="https://neverforgetdhikr.vercel.app/">Open the app</a> ·
+  <a href="https://github.com/sameerahmxd/neverforgetdhikr/actions/runs/50522689415/artifacts/17323934749">Download Android APK</a> ·
   <a href="https://neverforgetdhikr.vercel.app/sources">Sources</a> ·
   <a href="DEPLOYMENT.md">Deployment</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
@@ -30,6 +31,12 @@ NeverForgetDhikr is a quiet space for daily remembrance. Start a session as a gu
 - **Read and explore.** Search the library, browse duas and the Names of Allah, and open reference notes where available.
 - **Make it comfortable.** Choose from five themes, turn off ambient animation or use your device’s reduced motion preference.
 - **Pick up on another device.** Export a JSON backup or sign in with Google or email and password to enable optional sync.
+
+### Android v1.1 · Debug build
+
+Sign in to GitHub, [download the Android ZIP](https://github.com/sameerahmxd/neverforgetdhikr/actions/runs/50522689415/artifacts/17323934749), extract it and install `app-debug.apk`. This test build includes Supabase sign-in and guest mode. The download expires on 19 March 2027.
+
+**Back up your progress before uninstalling.** If Android reports a signing conflict, export your JSON backup from the installed app first.
 
 ### Install and use offline
 
