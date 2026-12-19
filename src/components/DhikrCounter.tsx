@@ -148,7 +148,9 @@ export function DhikrCounter({
   onSwitch,
 }: Props) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const origin = useRef<{ x: number; y: number; time: number; id: number } | null>(null);
+  const origin = useRef<{ x: number; y: number; time: number; id: number; dial: boolean } | null>(
+    null,
+  );
   const suppress = useRef(false);
   const [feedback, setFeedback] = useState("");
   function cancel() {
@@ -192,8 +194,9 @@ export function DhikrCounter({
     cancel();
     suppress.current = true;
     if (!e.isPrimary || e.button !== 0) return;
-    origin.current = { x: e.clientX, y: e.clientY, time: e.timeStamp, id: e.pointerId };
-    if (e.target instanceof Element && e.target.closest(".counter")) {
+    const dial = e.target instanceof Element && !!e.target.closest(".counter");
+    origin.current = { x: e.clientX, y: e.clientY, time: e.timeStamp, id: e.pointerId, dial };
+    if (dial) {
       timer.current = setTimeout(resetRound, holdDelay);
     }
   }
@@ -208,7 +211,11 @@ export function DhikrCounter({
     } else if (e.type === "pointerup") {
       clearTimeout(timer.current);
       origin.current = null;
-      suppress.current = false;
+      // Mobile browsers can omit the first synthetic click after a swipe.
+      // Consume a valid dial touch here and suppress its compatibility click.
+      // Mouse and keyboard activation continue through the native button.
+      suppress.current = point.dial && e.pointerType === "touch";
+      if (suppress.current) tap();
     }
   }
   function tap() {
