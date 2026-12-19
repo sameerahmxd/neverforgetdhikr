@@ -1,0 +1,25 @@
+name: Feature request
+description: Suggest an improvement to the experience.
+title: '[Feature request] '
+body:
+- type: markdown
+  attributes:
+    value: This issue is public. Omit personal data and credentials. Use the private in-app contact form for security concerns.
+- type: textarea
+  id: field-1
+  attributes:
+    label: What problem are you trying to solve?
+  validations:
+    required: true
+- type: textarea
+  id: field-2
+  attributes:
+    label: How would the change help?
+  validations:
+    required: true
+- type: textarea
+  id: field-3
+  attributes:
+    label: Optional alternatives or accessibility considerations
+  validations:
+    required: false

@@ -2,17 +2,13 @@
 
 ## Release target
 
-The application uses the existing Vercel project renamed to `neverforgetdhikr`. The preferred production hostname is `neverforgetdhikr.vercel.app`. The original GitLab repository is retained. Direct source deployments are independent of Git-based auto-deployment.
+Use the existing `neverforgetdhikr` project, `release` branch and `https://neverforgetdhikr.vercel.app` origin. Direct uploads are independent of Git deployments.
 
-## What changed
+## Build and caching
 
-- The Lovable Vite wrapper already registers React, Tailwind, TanStack Start and Nitro. The default build now selects Nitro's Vercel preset. The existing `src/server.ts` entry still streams server-rendered pages and handles errors. The six routes use one Node.js 24 function. Nitro writes Vercel Build Output API v3 files under `.vercel/output`. Vercel serves the static files first and routes remaining requests to the function. An SPA rewrite would break direct page rendering.
-- Lovable sandbox builds and the explicit Cloudflare build still use `cloudflare-module`, `wrangler.jsonc` and `.output/public`. Vite selects the corresponding Workbox destination. The Lovable template metadata stays intact. Generated Vercel files are excluded from Git, formatting and lint.
-- The Bun lockfile now resolves through the public npm registry. TanStack Start 1.168.60 fixes the Vercel security block. React Router 1.170.41 and the router plugin 1.168.42 match that release. No new service, dependency, environment secret, database or account is needed by the app.
-- The root no longer initializes an unused React Query provider. The CSS bundles WOFF2 for Amiri Arabic, Inter Latin and Latin Extended, and Cormorant Garamond Latin and Latin Extended. The head preloads Amiri. Other scripts remain split by route. The main client chunk went from 138.60 to 135.79 kB gzipped and the final Workbox manifest from 1,318.02 to 1,158.71 KiB in local builds. These measurements describe the generated files.
-- The manifest has a stable root ID, standalone launch, theme colors and real 192 and 512 px PNG icons. The 512 px file was a JPEG with a PNG extension. Apple touch devices use the 192 px PNG. Workbox precaches six public HTML shells, icons, fonts and hashed assets. A completed online visit is required before offline use. The service worker intentionally skips embedded and Lovable preview contexts.
-- Vercel output rules set HSTS, MIME sniffing protection, frame denial, referrer policy and permissions restrictions. Hashed assets use immutable caching. The manifest and service worker must revalidate. The production Vercel SSR handler creates a fresh CSP nonce for each network response. TanStack carries it through the streamed scripts and hydration. Inline styles support component layout and progress display. The error page uses a standard retry link. Test in a top-level tab because the production policy blocks framing.
-- The storage module and all religious data are unchanged. Personal state is loaded on the client after SSR. Keep that boundary if adding new features. Personalized server responses must never be put in the public shell cache.
+The Vite configuration integrates TanStack Start and Nitro. The default target emits static files and one SSR function under `.vercel/output`. Keep the generated routing and security headers. An SPA rewrite would bypass server rendering. Never cache personalized responses as public HTML.
+
+The manifest retains the root app ID. Standard icons are 192 and 512 px, the separate Android maskable asset is 512 px and the Apple touch icon is 180 px. Workbox revisions update cached artwork after an online visit. Browser and OS launcher caches may refresh later. The 1280 × 640 social banner is served on demand. For GitHub, upload [the banner](public/social-preview.png) under Settings → General → Social preview.
 
 ## Local verification
 
@@ -34,10 +30,10 @@ For the separate Cloudflare path use `npm run build:cloudflare` followed by `npm
 
 ## Release procedure after approval
 
-1. Review the branch diff against the intended base. The current GitLab default branch may predate the reliability changes. Back up user data as described below. Merge the approved changes into the intended production branch only when ready to release.
-2. In a personal Vercel Hobby account, connect the personal repository and select the repository root. For an existing project check the Git integration, production branch, domain, and dashboard build overrides first. A merge to a connected production branch can start a build immediately.
+1. Review changes against `release`. Check the existing Vercel Git integration, production branch, domains and environment scopes. A connected production branch can deploy on merge.
+2. Check the public Supabase configuration below. Keep production data separate from development testing.
 3. Use **Other** for the framework preset, Node.js **24.x**, install command `bun install --frozen-lockfile` and build command `npm run build`. Leave the Output Directory override **off**. The generated `.vercel/output/config.json` describes both files and functions. Do not set the output to `dist`, `.output/public` or just the static folder. Do not set `DHIKR_TARGET`, `LOVABLE_SANDBOX`, `DEV_SERVER__PROJECT_PATH` or a conflicting Nitro preset.
-4. Where possible validate an approved preview on a separate non-production branch before promoting it. The original deployment/vercel-hobby branch has automatic deployments disabled. Verify the preview's commit SHA, then check the production branch and aliases before any promotion.
+4. Validate a preview from the intended revision before publishing. Check production aliases after deployment.
 5. Hobby is intended for personal, non-commercial use and remains subject to Vercel's usage limits and Git author permissions. Use a personal Git namespace for private Hobby projects. Use the connected owner's authorized commits. Check eligibility again if moving it to a group. The build uses a single small function, static delivery, no cron jobs and no paid add-ons. Monitor requests, transfer and compute as usage grows.
 
 ## Data continuity and rollback
@@ -53,8 +49,6 @@ For rollback, restore the last known-good deployment or revert the release commi
 - Inspect direct loads of `/`, `/library`, `/duas`, `/names`, `/stats` and `/settings`. Verify real HTML in View Source, no hydration or CSP errors, functioning taps, undo and reload persistence. Verify CSP, frame denial and cache headers on the actual Vercel hostname.
 - In Chromium's Application panel check manifest icons and worker activation. Test installation from a normal profile on HTTPS. On iOS use Safari's Add to Home Screen. Open the installed app, go offline, load each route directly and confirm a new count survives reload.
 - Repeat on an existing profile. Check a second release online so a stale worker or mismatched assets do not prevent startup.
-
-Local checks passed for both build targets, TypeScript, 14 regression tests, all six SSR pages, Chromium manifest and installability checks, offline navigation and counting, and hydration with sample v1–v3 storage. Lint reported six existing React Fast Refresh warnings and zero errors. Build tools also reported non-blocking dependency and browser-data warnings. Live Vercel headers, account limits and physical-device installation still need verification after approval.
 
 See [TanStack Start on Vercel](https://vercel.com/docs/frameworks/full-stack/tanstack-start), [Build Output API](https://vercel.com/docs/build-output-api), [Git configuration](https://vercel.com/docs/project-configuration/git-configuration), [Hobby plan](https://vercel.com/docs/plans/hobby).
 
@@ -77,3 +71,13 @@ Use the existing Supabase project and browser variables. Apply migrations in ord
 Review dhikr_private.requests with a restricted administrator account in Supabase. Treat all fields and URLs as untrusted. Triage privacy and support separately. Check the submitted ID, Arabic, grade and direct citation before making any correction in Git. Never publish contact data. There are no email notifications or automated publication. Remove resolved personal data consistent with your retention policy. Confirm legal wording, contact routes, provider retention and Indian privacy obligations with counsel.
 
 Account deletion requires two distinct sessions for one user, a ten-minute window and explicit confirmation. Auth, the cloud copy and the user's reports are removed together. Local progress and exported files remain. Existing signed access tokens may remain valid until expiry. Keep foreign keys, live-session checks and RLS intact. Test OAuth on the configured domain with disposable accounts before changing providers. Public information routes are precached. Submissions and account actions require a connection.
+
+## GitHub presentation
+
+In the repository sidebar, edit **About** with the following values.
+
+- **Description** — Remember Allah. Wherever life takes you. An offline-capable dhikr counter with duas, source references and optional progress sync.
+- **Website** — https://neverforgetdhikr.vercel.app/
+- **Topics** — `dhikr`, `adhkar`, `dua`, `islam`, `pwa`, `react`, `typescript`, `tanstack-start`, `supabase`
+
+Upload [social-preview.png](public/social-preview.png) under **Settings → General → Social preview**. The site uses this file directly for Open Graph and Twitter cards.

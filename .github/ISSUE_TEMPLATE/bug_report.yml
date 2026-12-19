@@ -1,0 +1,43 @@
+name: Bug report
+description: Report a reproducible problem in the app.
+title: '[Bug report] '
+body:
+- type: markdown
+  attributes:
+    value: This issue is public. Omit personal data and credentials. Use the private in-app contact form for security concerns.
+- type: textarea
+  id: field-1
+  attributes:
+    label: Steps to reproduce
+  validations:
+    required: true
+- type: textarea
+  id: field-2
+  attributes:
+    label: Expected behaviour
+  validations:
+    required: true
+- type: textarea
+  id: field-3
+  attributes:
+    label: Actual behaviour
+  validations:
+    required: true
+- type: textarea
+  id: field-4
+  attributes:
+    label: Device, operating system and browser
+  validations:
+    required: true
+- type: textarea
+  id: field-5
+  attributes:
+    label: Online or offline, installed or browser tab
+  validations:
+    required: true
+- type: textarea
+  id: field-6
+  attributes:
+    label: Optional screenshots with personal data removed
+  validations:
+    required: false

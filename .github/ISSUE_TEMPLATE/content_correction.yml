@@ -1,0 +1,43 @@
+name: Religious content correction
+description: Request review of a reading, translation, reference or practice.
+title: '[Religious content correction] '
+body:
+- type: markdown
+  attributes:
+    value: This issue is public. Omit personal data and credentials. Use the private in-app contact form for security concerns.
+- type: textarea
+  id: field-1
+  attributes:
+    label: Entry ID or exact title and location
+  validations:
+    required: true
+- type: textarea
+  id: field-2
+  attributes:
+    label: Current wording and citation
+  validations:
+    required: true
+- type: textarea
+  id: field-3
+  attributes:
+    label: What needs correction and why?
+  validations:
+    required: true
+- type: textarea
+  id: field-4
+  attributes:
+    label: Proposed change
+  validations:
+    required: true
+- type: textarea
+  id: field-5
+  attributes:
+    label: Direct verse or narration URL
+  validations:
+    required: true
+- type: textarea
+  id: field-6
+  attributes:
+    label: Optional edition, grading authority or evidence for repetition and occasion
+  validations:
+    required: false
