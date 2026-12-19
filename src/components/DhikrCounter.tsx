@@ -10,7 +10,7 @@ interface Props {
   dhikr: Dhikr;
   count: number;
   goldMode: boolean;
-  skipDirection?: "left" | "right" | null;
+  direction: React.RefObject<"left" | "right" | null>;
   onTap: () => boolean;
   sound: boolean;
   vibration: boolean;
@@ -135,7 +135,7 @@ export function DhikrCounter({
   dhikr,
   count,
   goldMode,
-  skipDirection,
+  direction,
   onTap,
   sound,
   vibration,
@@ -172,7 +172,6 @@ export function DhikrCounter({
   }, [feedback]);
   // Reset and undo must show the new value immediately, even mid-swipe.
   function finishTransition() {
-    setLeaving(null);
     reading.current?.getAnimations?.().forEach((a) => a.cancel());
     for (const node of [
       face.current,
@@ -251,40 +250,26 @@ export function DhikrCounter({
     };
   }, [dhikr.id]);
   const face = useRef<HTMLSpanElement>(null);
-  const previous = useRef({ dhikr, count });
-  const [leaving, setLeaving] = useState<Frame | null>(null);
   useLayoutEffect(() => {
-    const old = previous.current;
-    previous.current = { dhikr, count };
-    if (old.dhikr.id === dhikr.id) return;
-    if (reading.current) reading.current.scrollTop = 0;
-    if (!skipDirection || !motionAllowed()) {
-      setLeaving(null);
-      return;
-    }
-    setLeaving(old);
-    const offset = skipDirection === "left" ? 32 : -32;
-    for (const el of [reading.current, face.current]) {
-      if (!el?.animate) continue;
-      el.getAnimations().forEach((a) => a.cancel());
-      el.animate(
-        [
-          { opacity: 0, transform: "translateX(" + offset + "px) scale(.96)" },
-          { opacity: 1, transform: "none" },
-        ],
-        { duration: 340, delay: 80, fill: "backwards", easing: "cubic-bezier(.22,1,.36,1)" },
-      );
-    }
-  }, [dhikr, count, skipDirection]);
-  useEffect(() => {
-    if (!leaving) return;
-    const timer = setTimeout(() => setLeaving(null), 260);
-    return () => clearTimeout(timer);
-  }, [leaving]);
+    const verse = reading.current;
+    const next = direction.current;
+    direction.current = null;
+    if (!verse) return;
+    verse.scrollTop = 0;
+    if (!next || !motionAllowed() || !verse.animate) return;
+    const offset = next === "left" ? 26 : -26;
+    const slide = verse.animate(
+      [
+        { opacity: 0.42, transform: "translate3d(" + offset + "px,0,0)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 180, easing: "cubic-bezier(.2,.75,.25,1)" },
+    );
+    return () => slide.cancel();
+  }, [dhikr.id, direction]);
   return (
     <div
       className="practice"
-      data-swipe={skipDirection}
       data-testid="dhikr-live-card"
       onPointerDownCapture={start}
       onPointerUpCapture={track}
@@ -302,11 +287,6 @@ export function DhikrCounter({
       }}
     >
       <div className="reading">
-        {leaving && (
-          <div key={leaving.dhikr.id} aria-hidden="true" className="verse leaving">
-            <Words dhikr={leaving.dhikr} goldMode={goldMode} />
-          </div>
-        )}
         {!focus && totalDhikrs > 1 && (
           <button
             className="circle-action"
@@ -368,11 +348,6 @@ export function DhikrCounter({
         onClick={tap}
       >
         <span className="sr-only">Count {dhikr.transliteration}. Hold to reset.</span>
-        {leaving && (
-          <span key={leaving.dhikr.id} aria-hidden="true" className="face leaving">
-            <Face {...leaving} />
-          </span>
-        )}
         <span className="face" ref={face}>
           <Face dhikr={dhikr} count={count} />
         </span>

@@ -1,3 +1,4 @@
+import { isSwipe } from "@/lib/gestures";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import numerals from "@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2?url";
@@ -51,7 +52,7 @@ function DhikrPage() {
       );
     };
   }, [focus]);
-  const [skipDirection, setSkipDirection] = useState<"left" | "right" | null>(null);
+  const direction = useRef<"left" | "right" | null>(null);
 
   const pack = resolveActivePack(state);
   const dhikrs = pack.dhikrs;
@@ -64,18 +65,20 @@ function DhikrPage() {
   const last = useRef<CountChange | null>(null);
   const [announcement, announce] = useState("");
   function undo() {
-    setSkipDirection(null);
+    direction.current = null;
     const change = last.current;
     if (!change) return;
     const result = setState((s) => undoCount(s, change));
     last.current = null;
     if (result === change.before) announce("Last count undone");
   }
-  const gesture = useRef<{ x: number; y: number } | null>(null);
+  const gesture = useRef<{ x: number; y: number; time: number; verse: HTMLElement | null } | null>(
+    null,
+  );
   const moved = useRef(false);
   const switchDhikr = (dx: number) => {
     if (dhikrs.length < 2) return;
-    setSkipDirection(dx < 0 ? "left" : "right");
+    direction.current = dx < 0 ? "left" : "right";
     if (state.settings.vibration) vibrate(10);
     setState((s) => {
       if (s.settings.rotationMode !== "focused") {
@@ -101,39 +104,57 @@ function DhikrPage() {
     });
   };
 
-  function settleSwipe(el: HTMLElement) {
-    el.removeAttribute("data-dragging");
-    el.style.removeProperty("--drag");
+  function settleSwipe(committed = false) {
+    const verse = gesture.current?.verse;
+    if (verse?.style.transform) {
+      const from = verse.style.transform;
+      verse.style.removeProperty("transform");
+      if (!committed)
+        verse.animate?.([{ transform: from }, { transform: "none" }], {
+          duration: 145,
+          easing: "ease-out",
+        });
+    }
+    gesture.current = null;
   }
   function trackSwipe(e: React.TouchEvent<HTMLElement>) {
     const start = gesture.current;
-    if (!start || e.touches.length !== 1 || dhikrs.length < 2) return;
+    if (!start || e.touches.length !== 1) return;
     const dx = e.touches[0].clientX - start.x;
     const dy = e.touches[0].clientY - start.y;
-    if (Math.hypot(dx, dy) > 10) moved.current = true;
-    if (!moved.current || Math.abs(dx) < Math.abs(dy) || (start.x < 40 && dx > 0 && !focus)) {
-      settleSwipe(e.currentTarget);
+    if (Math.hypot(dx, dy) <= 10 && !moved.current) return;
+    moved.current = true;
+    if (Math.abs(dy) > Math.abs(dx) * 1.25) {
+      settleSwipe();
       return;
     }
-    e.currentTarget.dataset.dragging = "true";
-    e.currentTarget.style.setProperty("--drag", 60 * Math.tanh(dx / 80) + "px");
+    const verse = start.verse;
+    if (!verse || dhikrs.length < 2 || (start.x < 40 && dx > 0 && !focus)) return;
+    // Track only the text layer, without invalidating the whole session on every move.
+    if (!verse.style.transform) verse.getAnimations().forEach((a) => a.cancel());
+    verse.style.transform = "translate3d(" + 80 * Math.tanh(dx / 88) + "px,0,0)";
   }
   function startSwipe(e: React.TouchEvent<HTMLElement>) {
-    settleSwipe(e.currentTarget);
-    const { clientX: x, clientY: y } = e.touches[0];
-    gesture.current = e.touches.length === 1 ? { x, y } : null;
+    settleSwipe();
     moved.current = e.touches.length !== 1;
+    if (moved.current || !e.currentTarget.contains(e.target as Node)) return;
+    const { clientX: x, clientY: y } = e.touches[0];
+    const verse = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? null
+      : e.currentTarget.querySelector<HTMLElement>(".verse");
+    gesture.current = { x, y, time: e.timeStamp, verse };
   }
   function endSwipe(e: React.TouchEvent<HTMLElement>) {
-    settleSwipe(e.currentTarget);
     const start = gesture.current;
-    gesture.current = null;
     if (!start) return;
     const dx = e.changedTouches[0].clientX - start.x;
     const dy = e.changedTouches[0].clientY - start.y;
     moved.current ||= Math.hypot(dx, dy) > 10;
-    if (Math.abs(dx) <= 60 || Math.abs(dx) <= Math.abs(dy)) return;
-    if (dx > 0 && start.x < 40 && !focus) setDrawerOpen(true);
+    const drawer = dx > 0 && start.x < 40 && !focus;
+    const commit = isSwipe(dx, dy, e.timeStamp - start.time) && (drawer || dhikrs.length > 1);
+    settleSwipe(commit);
+    if (!commit) return;
+    if (drawer) setDrawerOpen(true);
     else switchDhikr(dx);
   }
   const keys = useEffectEvent((e: KeyboardEvent) => {
@@ -182,16 +203,9 @@ function DhikrPage() {
       return change.after;
     });
     const complete = after.currentCount === 0 && last.current?.before !== after;
-    if (complete) setSkipDirection("left");
+    if (complete) direction.current = "left";
     return complete;
   }
-
-  // The slide class is applied once per transition, then cleared.
-  useEffect(() => {
-    if (!skipDirection) return;
-    const t = setTimeout(() => setSkipDirection(null), 400);
-    return () => clearTimeout(t);
-  }, [skipDirection]);
 
   // Ensure the active session always points to a valid dhikr when pack/settings change.
   useEffect(() => {
@@ -246,9 +260,8 @@ function DhikrPage() {
         onTouchStart={startSwipe}
         onTouchMove={trackSwipe}
         onTouchEnd={endSwipe}
-        onTouchCancel={(e) => {
-          settleSwipe(e.currentTarget);
-          gesture.current = null;
+        onTouchCancel={() => {
+          settleSwipe();
           moved.current = true;
         }}
         onPointerDownCapture={() => {
@@ -293,7 +306,7 @@ function DhikrPage() {
           dhikr={current}
           count={state.currentCount}
           goldMode={goldMode}
-          skipDirection={skipDirection}
+          direction={direction}
           onTap={handleTap}
           onUndo={last.current?.after === state ? undo : undefined}
           sound={state.settings.sound}
