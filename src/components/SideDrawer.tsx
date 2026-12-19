@@ -1,5 +1,5 @@
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
-import { Rosette } from "./Rosette";
+import { AppLogo } from "./AppLogo";
 import { Link } from "@tanstack/react-router";
 import { Home, BarChart3, Settings, Library, Heart, BookOpen, Moon } from "lucide-react";
 import { useRef } from "react";
@@ -51,7 +51,7 @@ export function SideDrawer({ onFocusMode, open, onClose, streak, todayCount, dai
         }}
       >
         <SheetTitle className="wordmark">
-          <Rosette />
+          <AppLogo />
           NeverForgetDhikr
         </SheetTitle>
         <SheetDescription className="text-sm text-muted-foreground -mt-3">

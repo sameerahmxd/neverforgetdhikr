@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="120 126 1008 1008" width="1008" height="1008">
+  <title>NeverForgetDhikr — golden prayer beads</title>
+  <defs>
+    <linearGradient id="edge" x2=".15" y2="1">
+      <stop stop-color="#737273"/><stop offset=".15" stop-color="#2b2b2e"/>
+      <stop offset=".54" stop-color="#18181b"/><stop offset="1" stop-color="#242426"/>
+    </linearGradient>
+    <linearGradient id="tile" x1=".28" y1="0" x2=".56" y2="1">
+      <stop stop-color="#1c1c1f"/><stop offset=".33" stop-color="#101014"/>
+      <stop offset="1" stop-color="#07080d"/>
+    </linearGradient>
+    <linearGradient id="rim" x1=".23" y1="0" x2=".75" y2="1">
+      <stop stop-color="#fff6e1"/><stop offset=".38" stop-color="#edbc79"/>
+      <stop offset=".75" stop-color="#aa7540"/><stop offset="1" stop-color="#ebba79"/>
+    </linearGradient>
+    <linearGradient id="gold" x1=".19" y1=".1" x2=".8" y2=".94">
+      <stop stop-color="#fff0d3"/><stop offset=".2" stop-color="#f5cb8f"/>
+      <stop offset=".58" stop-color="#d1a36d"/><stop offset=".79" stop-color="#c49662"/>
+      <stop offset=".94" stop-color="#efc689"/><stop offset="1" stop-color="#be874b"/>
+    </linearGradient>
+    <radialGradient id="shine" cx=".32" cy=".15" r=".68">
+      <stop stop-color="white"/><stop offset=".37" stop-color="#fff7e9" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#ffe5af" stop-opacity="0"/>
+    </radialGradient>
+    <filter color-interpolation-filters="sRGB" id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter color-interpolation-filters="sRGB" id="polish" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter color-interpolation-filters="sRGB" id="shadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="9" dy="15" stdDeviation="11" flood-color="#000" flood-opacity=".94"/>
+    </filter>
+    <g id="bead">
+      <circle r="50.5" fill="url(#rim)" stroke="url(#rim)" stroke-width="1.6"/>
+      <circle cy="-1" r="48.5" fill="url(#gold)"/>
+      <circle cy="-1" r="44" fill="url(#shine)"/>
+      <path d="M-42 4A43 43 0 0 1 13-41" stroke="white" stroke-width="6" fill="none" opacity=".83" filter="url(#polish)"/>
+      <path d="M9 41Q35 35 42 8" stroke="#ffe2ae" stroke-width="4" fill="none" opacity=".7" filter="url(#polish)"/>
+    </g>
+  </defs>
+  <rect x="120" y="129" width="1008" height="1002" rx="300" fill="#0b0b0e"/>
+  <rect x="128" y="137" width="992" height="986" rx="292" fill="url(#edge)" filter="url(#soft)"/>
+  <rect x="143" y="158" width="961" height="952" rx="276" fill="url(#tile)" stroke="#141418" stroke-width="1"/>
+  <g filter="url(#shadow)">
+    <use xlink:href="#bead" x="572" y="377"/><use xlink:href="#bead" x="694" y="377"/>
+    <use xlink:href="#bead" x="799" y="440"/><use xlink:href="#bead" x="855" y="545"/>
+    <use xlink:href="#bead" x="852" y="662"/><use xlink:href="#bead" x="792" y="763"/>
+    <use xlink:href="#bead" x="688" y="817"/><use xlink:href="#bead" x="572" y="819"/>
+    <use xlink:href="#bead" x="468" y="763"/><use xlink:href="#bead" x="407" y="660"/>
+    <use xlink:href="#bead" x="407" y="545"/><use xlink:href="#bead" x="467" y="439"/>
+    <path d="M315 860L413 796Q416 794 419 798L432 811Q435 814 432 819L373 920L352 905L383 868L363 854L329 881Z" fill="url(#gold)" stroke="url(#rim)" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M321 861L412 801M355 902L380 872" fill="none" stroke="#fff6df" stroke-width="6" filter="url(#polish)"/>
+  </g>
+</svg>

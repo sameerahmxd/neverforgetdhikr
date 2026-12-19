@@ -1,7 +1,7 @@
 import { pages } from "@/lib/pages";
 import { authKey, configured } from "@/lib/cloud-config";
 import { Account } from "@/components/Account";
-import { Rosette } from "@/components/Rosette";
+import { AppLogo } from "@/components/AppLogo";
 import { Dock } from "@/components/Dock";
 import { useDhikrStore } from "@/lib/dhikr-store";
 import amiri from "@fontsource/amiri/files/amiri-arabic-400-normal.woff2?url";
@@ -103,8 +103,8 @@ export const Route = createRootRoute({
       { rel: "preload", as: "font", type: "font/woff2", href: amiri, crossOrigin: "anonymous" },
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/manifest.json" },
-      { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
-      { rel: "apple-touch-icon", href: "/icon-192.png" },
+      { rel: "icon", href: "/tasbih.svg", type: "image/svg+xml" },
+      { rel: "apple-touch-icon", href: "/tasbih-192.png" },
     ],
   }),
   shellComponent: RootShell,
@@ -233,14 +233,14 @@ function RootComponent() {
         <div className="ridge" />
       </div>
       <div className="splash" aria-hidden="true">
-        <Rosette />
+        <AppLogo />
       </div>
       <DeviceStatus />
       {showWelcome ? (
         <main className="welcome">
           <div className="welcome-content">
             <header>
-              <Rosette />
+              <AppLogo />
               <h1>NeverForgetDhikr</h1>
               <p>Remember Allah. Wherever life takes you.</p>
             </header>
