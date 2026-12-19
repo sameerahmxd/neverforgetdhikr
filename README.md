@@ -43,6 +43,12 @@ Supabase handles accounts and optional cloud storage. If two devices edit indepe
 
 [Privacy policy](https://neverforgetdhikr.vercel.app/privacy) · [Account deletion](https://neverforgetdhikr.vercel.app/delete-account) · [Security reporting](SECURITY.md)
 
+## Android
+
+The [Android build guide](ANDROID.md) covers installation, local builds, Supabase callbacks and signing. The [GitHub Actions workflow](.github/workflows/android.yml) produces a debug APK with the frontend bundled locally. The Android app adds system back handling, theme-aware bars, native haptics and a private JSON share sheet. Guest use works without cloud settings. Sign-in requires a configured build and provider redirects.
+
+Export your progress before changing APK signing keys or uninstalling. Browser storage and Android app storage are separate.
+
 ## How it works
 
 | Layer | Responsibilities |
