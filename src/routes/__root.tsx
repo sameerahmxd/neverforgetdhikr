@@ -125,7 +125,7 @@ export const Route = createRootRoute({
       { rel: "apple-touch-icon", href: "/tasbih-180.png", sizes: "180x180" },
     ],
   }),
-  shellComponent: RootShell,
+  shellComponent: import.meta.env.MODE === "android" ? undefined : RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
   errorComponent: ErrorComponent,
@@ -200,7 +200,7 @@ function RootComponent() {
   }, []);
 
   useEffect(() => {
-    if (import.meta.env.PROD) registerServiceWorker();
+    if (import.meta.env.PROD && import.meta.env.MODE !== "android") registerServiceWorker();
     // Supabase may fall back to the site root when an email redirect is restricted.
     if (processingCallback) return;
     const params = new URLSearchParams(location.search);
