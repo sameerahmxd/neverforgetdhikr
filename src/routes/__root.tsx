@@ -207,6 +207,7 @@ function RootComponent() {
     const code = params.get("code");
     const failed = params.has("error") || location.hash.startsWith("#error=");
     if (
+      import.meta.env.MODE !== "android" &&
       ["/auth/callback", "/", "/settings"].includes(location.pathname) &&
       (location.pathname === "/auth/callback" || code || failed)
     ) {

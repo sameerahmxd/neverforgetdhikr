@@ -1,3 +1,4 @@
+import { device, type Pulse } from "./device.ts";
 import { resolveActivePack, chooseNextDhikr } from "./active-pack.ts";
 import { useSyncExternalStore } from "react";
 import { readSession, saveSession, STORAGE_KEY } from "./persistence.ts";
@@ -391,7 +392,12 @@ export function isDhulHijjahFirst10(date = new Date()): boolean {
   }
 }
 
-export function vibrate(pattern: number | number[] = 12) {
+export function vibrate(pattern: number | number[] = 12, kind: Pulse = "tap") {
+  if (!snapshot.state.settings.vibration) return;
+  if (device) {
+    void device.pulse({ kind }).catch(() => undefined);
+    return;
+  }
   if (typeof navigator !== "undefined" && "vibrate" in navigator) {
     try {
       navigator.vibrate(pattern);

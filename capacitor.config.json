@@ -1,5 +1,6 @@
 {
   "appId": "app.neverforgetdhikr.android",
   "appName": "NeverForgetDhikr",
+  "loggingBehavior": "none",
   "webDir": "dist/android"
 }

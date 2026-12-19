@@ -186,7 +186,7 @@ export function DhikrCounter({
   function resetRound() {
     finishTransition();
     cancel();
-    if (vibration) vibrate([40, 30, 40]);
+    if (vibration) vibrate(18, "confirm");
     setFeedback("Count reset");
     onReset?.();
   }
@@ -227,16 +227,7 @@ export function DhikrCounter({
     }
     if (completed && sound && !focus) chime();
     if (vibration) {
-      const n = count + 1;
-      vibrate(
-        completed
-          ? [40, 50, 80, 50, 40]
-          : n === 99
-            ? [40, 50, 80, 50, 80]
-            : n === 33 || n === 66
-              ? [30, 40, 60]
-              : 12,
-      );
+      vibrate(completed ? [18, 32, 24] : 10, completed ? "complete" : "tap");
     }
   }
   const reading = useRef<HTMLDivElement>(null);

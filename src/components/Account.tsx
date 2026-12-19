@@ -1,3 +1,4 @@
+import { pendingKey } from "@/lib/native-auth";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { Cloud, Mail, UserRound } from "lucide-react";
@@ -33,6 +34,13 @@ export function Account({ onEnter }: { onEnter?: () => void }) {
   const [message, setMessage] = useState("");
   const [sync, setSync] = useState<Sync>();
   const [started, setStarted] = useState(false);
+  useEffect(() => {
+    function cancelled() {
+      setMessage("Sign-in cancelled. You can try again or continue as a guest.");
+    }
+    window.addEventListener("dhikr:auth-cancelled", cancelled);
+    return () => window.removeEventListener("dhikr:auth-cancelled", cancelled);
+  }, []);
   useEffect(() => {
     try {
       const result = location.hash;
@@ -104,6 +112,7 @@ export function Account({ onEnter }: { onEnter?: () => void }) {
       const auth = cloud.client.auth;
       const address = email.trim();
       const password = String(form?.get("password") ?? "");
+      localStorage.removeItem(pendingKey);
       if (action !== "recover") localStorage.removeItem(authKey + "-recovery");
       if (action === "google") {
         if (!(await cloud.google())) setMessage("Google is unavailable. Try email instead.");
@@ -124,7 +133,7 @@ export function Account({ onEnter }: { onEnter?: () => void }) {
         const { data, error } = await auth.signUp({
           email: address,
           password,
-          options: { emailRedirectTo: cloud.callbackUrl },
+          options: { emailRedirectTo: cloud.callbackUrl("signup") },
         });
         if (error)
           setMessage(
@@ -134,16 +143,16 @@ export function Account({ onEnter }: { onEnter?: () => void }) {
           );
         else if (!data.session) {
           change("login");
-          setMessage("Check your email. Open the confirmation link in this browser, then sign in.");
+          setMessage("Check your email. Open the confirmation link on this device, then sign in.");
         } else change("options");
       } else if (action === "recover") {
         const { error } = await auth.resetPasswordForEmail(address, {
-          redirectTo: cloud.callbackUrl,
+          redirectTo: cloud.callbackUrl("recover"),
         });
         if (error) throw error;
         localStorage.setItem(authKey + "-recovery", "1");
         change("login");
-        setMessage("If the account exists, open the reset link in this browser.");
+        setMessage("If the account exists, open the reset link on this device.");
       } else {
         const { error } = await auth.updateUser(
           action === "profile"
