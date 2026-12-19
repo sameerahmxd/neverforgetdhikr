@@ -167,9 +167,11 @@ export const DHUL_HIJJAH_DHIKRS: Dhikr[] = [
 ];
 
 export function dayKey(date = new Date(), offset = 0) {
-  const day = new Date(date);
-  day.setHours(12, 0, 0, 0);
-  day.setDate(day.getDate() + offset);
+  const day = offset ? new Date(date) : date;
+  if (offset) {
+    day.setHours(12, 0, 0, 0);
+    day.setDate(day.getDate() + offset);
+  }
   return [
     day.getFullYear(),
     String(day.getMonth() + 1).padStart(2, "0"),

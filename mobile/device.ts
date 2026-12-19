@@ -54,7 +54,17 @@ export function installDevice(goHome: () => void) {
     else if (history.state?.__TSR_index > 0) history.back();
     else goHome();
   });
-  new MutationObserver(updateBack).observe(document.body, {
+  // Text nodes change with every count. Only structural changes affect back handling.
+  new MutationObserver((records) => {
+    if (
+      records.some(
+        (r) =>
+          r.type === "attributes" ||
+          [...r.addedNodes, ...r.removedNodes].some((node) => node.nodeType === Node.ELEMENT_NODE),
+      )
+    )
+      updateBack();
+  }).observe(document.body, {
     subtree: true,
     childList: true,
     attributes: true,

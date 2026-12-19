@@ -118,10 +118,12 @@ function motionAllowed() {
   return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+// Avoid synchronous animation enumeration on every rapid tap.
+const pulses = new WeakMap<Element, Animation>();
 function pop(element: Element | null | undefined, scale: number, duration: number) {
   if (!element?.animate) return;
-  element.getAnimations().forEach((animation) => animation.cancel());
-  element.animate(
+  pulses.get(element)?.cancel();
+  const animation = element.animate(
     [
       { transform: "scale(1)" },
       { transform: "scale(" + scale + ")", offset: 0.4 },
@@ -129,6 +131,7 @@ function pop(element: Element | null | undefined, scale: number, duration: numbe
     ],
     { duration, easing: "ease-out" },
   );
+  pulses.set(element, animation);
 }
 
 export function DhikrCounter({

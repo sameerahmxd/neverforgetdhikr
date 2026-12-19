@@ -744,7 +744,7 @@ body {
 }
 .page > header,
 .session-bar {
-  animation: glide-in 0.5s ease-out;
+  animation: glide-in 220ms ease-out;
 }
 @keyframes glide-in {
   from {
@@ -754,7 +754,7 @@ body {
 }
 @media (prefers-reduced-motion: no-preference) {
   .dock a[aria-current] svg {
-    animation: float-icon 330ms ease-out;
+    animation: float-icon 230ms ease-out;
   }
   .indicator::after {
     content: "";
@@ -1763,7 +1763,7 @@ body:has(.page) .mist {
 }
 @media (prefers-reduced-motion: no-preference) {
   .library article,
-  .library .pack,
+  .library .pack-row,
   .legal-links nav {
     animation: rise 180ms ease-out;
   }
