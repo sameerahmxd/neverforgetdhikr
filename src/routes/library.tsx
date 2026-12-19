@@ -15,7 +15,7 @@ import {
   Star,
   ChevronRight,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useDeferredValue } from "react";
 import {
   BALANCED_LIBRARY_PACK_ID,
   LIBRARY_PACKS,
@@ -65,7 +65,8 @@ function LibraryPage() {
   const navigate = useNavigate();
   const [activeCat, setActiveCat] = useState<string>("All");
   const [limit, setLimit] = useState(16);
-  const [query, setQuery] = useState("");
+  const [input, setQuery] = useState("");
+  const query = useDeferredValue(input);
   const [openCategoryId, setOpenCategoryId] = useState<string | null>(null);
 
   const filteredPacks = useMemo(() => {
@@ -238,7 +239,7 @@ function LibraryPage() {
           <div className="search-glass">
             <Search size={19} />
             <input
-              value={query}
+              value={input}
               type="search"
               onFocus={() => void loadReadings().catch(() => undefined)}
               dir="auto"
@@ -249,7 +250,7 @@ function LibraryPage() {
               aria-label="Search library"
               placeholder="Search adhkar…"
             />
-            {query && (
+            {input && (
               <button aria-label="Clear search" onClick={() => setQuery("")}>
                 <X size={18} />
               </button>
@@ -307,7 +308,7 @@ function LibraryPage() {
               )}
               {searchResults.length === 0 && (
                 <p className="text-xs text-muted-foreground text-center py-6 italic">
-                  No matches. Try a different word.
+                  No matches. Try a different word or clear the filters.
                 </p>
               )}
             </div>

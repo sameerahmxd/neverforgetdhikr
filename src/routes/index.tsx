@@ -119,7 +119,12 @@ function DhikrPage() {
   }
   function trackSwipe(e: React.TouchEvent<HTMLElement>) {
     const start = gesture.current;
-    if (!start || e.touches.length !== 1) return;
+    if (!start) return;
+    if (e.touches.length !== 1) {
+      moved.current = true;
+      settleSwipe();
+      return;
+    }
     const dx = e.touches[0].clientX - start.x;
     const dy = e.touches[0].clientY - start.y;
     if (Math.hypot(dx, dy) <= 10 && !moved.current) return;
@@ -139,6 +144,7 @@ function DhikrPage() {
     moved.current = e.touches.length !== 1;
     if (moved.current || !e.currentTarget.contains(e.target as Node)) return;
     const { clientX: x, clientY: y } = e.touches[0];
+    if (import.meta.env.MODE === "android" && (x < 22 || x > window.innerWidth - 22)) return;
     const verse = window.matchMedia("(prefers-reduced-motion: reduce)").matches
       ? null
       : e.currentTarget.querySelector<HTMLElement>(".verse");

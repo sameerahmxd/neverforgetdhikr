@@ -222,8 +222,8 @@ export function DhikrCounter({
     const completed = onTap();
     setFeedback(completed ? "Round complete" : "");
     if (motionAllowed()) {
-      pop(face.current?.querySelector(".round"), completed ? 1.06 : 0.94, completed ? 900 : 250);
-      pop(face.current?.querySelector(".digit"), 1.18, 220);
+      pop(face.current?.querySelector(".round"), completed ? 1.045 : 0.967, completed ? 285 : 170);
+      pop(face.current?.querySelector(".digit"), 1.07, 180);
     }
     if (completed && sound && !focus) chime();
     if (vibration) {
@@ -264,10 +264,10 @@ export function DhikrCounter({
     if (!verse) return;
     verse.scrollTop = 0;
     if (!next || !motionAllowed() || !verse.animate) return;
-    const offset = next === "left" ? 26 : -26;
+    const offset = next === "left" ? 22 : -22;
     const slide = verse.animate(
       [
-        { opacity: 0.42, transform: "translate3d(" + offset + "px,0,0)" },
+        { opacity: 0.65, transform: "translate3d(" + offset + "px,0,0)" },
         { opacity: 1, transform: "none" },
       ],
       { duration: 180, easing: "cubic-bezier(.2,.75,.25,1)" },

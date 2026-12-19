@@ -334,7 +334,7 @@ function watch() {
     midnight.setHours(24, 0, 0, 0);
     if (dirty && !blocked && write(snapshot.state)) publish(snapshot.state);
     update((s) => s);
-    timer = window.setTimeout(refresh, Math.min(midnight.getTime() - now.getTime(), 60000));
+    if (!document.hidden) timer = window.setTimeout(refresh, midnight.getTime() - now.getTime());
   }
   function sync(event: StorageEvent) {
     if (event.key === STORAGE_KEY && !dirty && event.newValue !== persisted) hydrate();
@@ -349,6 +349,22 @@ function watch() {
     window.removeEventListener("focus", refresh);
     document.removeEventListener("visibilitychange", refresh);
   };
+}
+
+// Stable settings objects avoid repainting the shell on every count.
+export function useDeviceSettings() {
+  return useSyncExternalStore(
+    subscribe,
+    () => snapshot.state.settings,
+    () => initial.state.settings,
+  );
+}
+export function useStorageNotice() {
+  return useSyncExternalStore(
+    subscribe,
+    () => snapshot.notice,
+    () => initial.notice,
+  );
 }
 
 export function useDhikrStore() {
