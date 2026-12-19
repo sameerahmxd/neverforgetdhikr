@@ -14,7 +14,7 @@ export const Route = createFileRoute("/stats")({
         content: "See your dhikr count for today and your daily streak.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Statistics — NeverForgetDhikr" },
       { name: "twitter:title", content: "Statistics — NeverForgetDhikr" },
       { name: "description", content: "See your dhikr count for today and your daily streak." },

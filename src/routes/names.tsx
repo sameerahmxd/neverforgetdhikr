@@ -18,7 +18,7 @@ export const Route = createFileRoute("/names")({
           "Explore the 99 beautiful names of Allah (Asma ul Husna) with Arabic, transliteration, and meaning.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "99 Names of Allah — NeverForgetDhikr" },
       { name: "twitter:title", content: "99 Names of Allah — NeverForgetDhikr" },
       {

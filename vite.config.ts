@@ -30,7 +30,7 @@ const vercel = {
           headers: { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" },
         },
         {
-          src: "/(sw[.]js|manifest[.]json)",
+          src: "/(sw[.]js|manifest[.]json|favicon[.]ico|tasbih[^/]*[.](png|svg)|social-preview[.]png)",
           continue: true,
           headers: { "Cache-Control": "public, max-age=0, must-revalidate" },
         },
@@ -83,6 +83,8 @@ export default defineConfig({
             },
           ],
           navigateFallback: null,
+          // Link previews fetch the banner directly. Keep it out of the offline download.
+          globIgnores: ["**/node_modules/**/*", "**/social-preview.png"],
           globPatterns: ["**/*.{js,css,html,svg,png,ico,woff,woff2,json}"],
           runtimeCaching: [
             {

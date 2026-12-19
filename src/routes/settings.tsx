@@ -27,7 +27,7 @@ export const Route = createFileRoute("/settings")({
         content: "Create, edit, reorder and set targets for your dhikr.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Settings — NeverForgetDhikr" },
       { name: "twitter:title", content: "Settings — NeverForgetDhikr" },
       { name: "description", content: "Create, edit, reorder and set targets for your dhikr." },

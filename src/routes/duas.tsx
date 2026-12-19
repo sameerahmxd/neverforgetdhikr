@@ -20,7 +20,7 @@ export const Route = createFileRoute("/duas")({
           "A collection of supplications with source notes for morning, evening, protection, gratitude, and more.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Daily Duas — NeverForgetDhikr" },
       { name: "twitter:title", content: "Daily Duas — NeverForgetDhikr" },
       {

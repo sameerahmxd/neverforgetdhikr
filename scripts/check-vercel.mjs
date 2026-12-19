@@ -53,6 +53,32 @@ const callback = await handler.fetch(
 assert.equal(callback.status, 200);
 assert.match(await callback.text(), /Finishing sign-in/);
 console.log("Verified uncached login callback");
+const mask = manifest.icons.find((icon) => icon.purpose === "maskable");
+assert.equal(mask?.sizes, "512x512");
+const icons = [
+  ...manifest.icons.map((icon) => icon.src),
+  "/favicon.ico",
+  ...[16, 32, 48, 180].map((size) => "/tasbih-" + size + ".png"),
+];
+for (const path of icons) {
+  const bytes = readFileSync(resolve(output, "static" + path));
+  assert.ok(worker.includes(path.slice(1)), "Missing offline icon " + path);
+  assert.match(headers(path).get("cache-control"), /must-revalidate/);
+  if (path.endsWith(".png")) {
+    const size = Number(path.match(/-(\d+)[.]png$/)[1]);
+    assert.equal(bytes.readUInt32BE(16), size);
+    assert.equal(bytes.readUInt32BE(20), size);
+    if (path === mask.src) assert.equal(bytes[25], 2, "Use opaque RGB for the maskable tile");
+  }
+}
+const ico = readFileSync(resolve(output, "static/favicon.ico"));
+assert.equal(ico.readUInt16LE(2), 1);
+assert.equal(ico.readUInt16LE(4), 3);
+assert.deepEqual([ico[6], ico[22], ico[38]], [16, 32, 48]);
+const banner = readFileSync(resolve(output, "static/social-preview.png"));
+assert.equal(banner.readUInt32BE(16), 1280);
+assert.equal(banner.readUInt32BE(20), 640);
+assert.ok(!worker.includes("social-preview.png"));
 const nonces = new Set();
 let home;
 for (const path of [
@@ -78,7 +104,19 @@ for (const path of [
   );
   assert.equal(response.status, 200, path);
   const html = await response.text();
-  if (path === "/") home = html;
+  if (path === "/") {
+    home = html;
+    for (const file of [
+      "favicon.ico",
+      "tasbih-16.png",
+      "tasbih-32.png",
+      "tasbih-48.png",
+      "tasbih-180.png",
+      "tasbih.svg",
+      "social-preview.png",
+    ])
+      assert.ok(html.includes(file), "Missing head asset " + file);
+  }
   if (path === "/settings" && html.includes("Continue with Google")) {
     for (const label of ["Continue with Google", "Continue with email", "Continue as guest"]) {
       assert.ok(home.includes(label), "Missing welcome option " + label);

@@ -37,7 +37,7 @@ export const Route = createFileRoute("/library")({
           "Browse adhkar by category, search any dhikr, mark favorites, and manage custom packs.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Library — NeverForgetDhikr" },
       { name: "twitter:title", content: "Library — NeverForgetDhikr" },
       {

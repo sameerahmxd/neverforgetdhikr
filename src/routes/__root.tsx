@@ -76,6 +76,10 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   );
 }
 
+const appImage = "https://neverforgetdhikr.vercel.app/social-preview.png";
+const imageDescription =
+  "NeverForgetDhikr — golden prayer beads on charcoal. Remember Allah. Wherever life takes you.";
+
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -91,11 +95,18 @@ export const Route = createRootRoute({
       { name: "application-name", content: "NeverForgetDhikr" },
       { title: "NeverForgetDhikr" },
       { name: "description", content: "Remember Allah. Wherever life takes you." },
+      { property: "og:image", content: appImage },
+      { property: "og:image:width", content: "1280" },
+      { property: "og:image:height", content: "640" },
+      { property: "og:image:type", content: "image/png" },
+      { property: "og:image:alt", content: imageDescription },
+      { name: "twitter:image", content: appImage },
+      { name: "twitter:image:alt", content: imageDescription },
       { property: "og:site_name", content: "NeverForgetDhikr" },
       { property: "og:title", content: "NeverForgetDhikr" },
       { property: "og:description", content: "Remember Allah. Wherever life takes you." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "NeverForgetDhikr" },
       { name: "twitter:description", content: "Remember Allah. Wherever life takes you." },
     ],
@@ -103,8 +114,15 @@ export const Route = createRootRoute({
       { rel: "preload", as: "font", type: "font/woff2", href: amiri, crossOrigin: "anonymous" },
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/manifest.json" },
-      { rel: "icon", href: "/tasbih.svg", type: "image/svg+xml" },
-      { rel: "apple-touch-icon", href: "/tasbih-192.png" },
+      { rel: "icon", href: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      ...[16, 32, 48].map((size) => ({
+        rel: "icon",
+        href: `/tasbih-${size}.png`,
+        sizes: `${size}x${size}`,
+        type: "image/png",
+      })),
+      { rel: "icon", href: "/tasbih.svg", type: "image/svg+xml", sizes: "any" },
+      { rel: "apple-touch-icon", href: "/tasbih-180.png", sizes: "180x180" },
     ],
   }),
   shellComponent: RootShell,
